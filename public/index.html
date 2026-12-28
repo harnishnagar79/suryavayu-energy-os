@@ -956,7 +956,7 @@
         <label class="form-label" data-lang="fullName">Full Name *</label>
         <div class="input-group">
           <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person-fill"></i></span>
-          <input class="form-control border-start-0" id="leadName" type="text" placeholder="Enter your full name" data-lang="fullName"/>
+          <input class="form-control border-start-0" id="leadName" type="text" maxlength="60" autocomplete="name" placeholder="Enter your full name" data-lang="fullName"/>
         </div>
         <div class="invalid-feedback d-block text-danger small mt-1" id="err-leadName"></div>
       </div>
@@ -965,7 +965,7 @@
         <label class="form-label" data-lang="mobileNumber">Mobile Number *</label>
         <div class="input-group">
           <span class="input-group-text bg-light text-muted border-end-0">🇮🇳 +91</span>
-          <input class="form-control border-start-0" id="leadPhone" type="tel" placeholder="10-digit mobile number" inputmode="tel" data-lang="mobileNumber"/>
+          <input class="form-control border-start-0" id="leadPhone" type="tel" maxlength="10" minlength="10" inputmode="tel" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="normalizeLeadPhoneInput(this)" data-lang="mobileNumber"/>
         </div>
         <div class="invalid-feedback d-block text-danger small mt-1" id="err-leadPhone"></div>
       </div>
@@ -974,7 +974,7 @@
         <label class="form-label" data-lang="email">Email Address <span class="text-muted fw-normal">(Optional)</span></label>
         <div class="input-group">
           <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope-fill"></i></span>
-          <input class="form-control border-start-0" id="leadEmail" type="email" placeholder="you@domain.com"/>
+          <input class="form-control border-start-0" id="leadEmail" type="email" maxlength="150" autocomplete="email" placeholder="you@domain.com"/>
         </div>
         <div class="invalid-feedback d-block text-danger small mt-1" id="err-leadEmail"></div>
       </div>
@@ -1097,6 +1097,11 @@
 <script>
 let leadSubmitting = false;
 
+function normalizeLeadPhoneInput(input) {
+  if (!input) return;
+  input.value = String(input.value || '').replace(/\D/g, '').slice(0, 10);
+}
+
 async function submitLead() {
   if (leadSubmitting) return;
 
@@ -1111,18 +1116,27 @@ async function submitLead() {
   const email = document.getElementById('leadEmail').value.trim();
   const state = document.getElementById('leadState').value;
 
+  const phoneDigits = phone.replace(/\D/g,'');
   let hasError = false;
   if (!name) {
     document.getElementById('err-leadName').textContent = 'Please enter your full name';
     document.getElementById('leadName').classList.add('is-invalid');
     hasError = true;
+  } else if (name.length > 60) {
+    document.getElementById('err-leadName').textContent = 'Please enter a name of 60 characters or less';
+    document.getElementById('leadName').classList.add('is-invalid');
+    hasError = true;
   }
-  if (!/^\d{10}$/.test(phone.replace(/\D/g,''))) {
+  if (!/^\d{10}$/.test(phoneDigits)) {
     document.getElementById('err-leadPhone').textContent = 'Please enter a valid 10-digit mobile number';
     document.getElementById('leadPhone').classList.add('is-invalid');
     hasError = true;
   }
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email && email.length > 150) {
+    document.getElementById('err-leadEmail').textContent = 'Please enter an email address of 150 characters or less';
+    document.getElementById('leadEmail').classList.add('is-invalid');
+    hasError = true;
+  } else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     document.getElementById('err-leadEmail').textContent = 'Please enter a valid email address';
     document.getElementById('leadEmail').classList.add('is-invalid');
     hasError = true;
@@ -1136,7 +1150,7 @@ async function submitLead() {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting enquiry...';
 
   try {
-    const d = await api('/api/leads', 'POST', { name, phone, email, state });
+    const d = await api('/api/leads', 'POST', { name, phone: phoneDigits, email, state });
     if (d.success) {
       showToast('Enquiry recorded. The operator will review availability.', 'success');
       ['leadName','leadPhone','leadEmail'].forEach(id => document.getElementById(id).value = '');

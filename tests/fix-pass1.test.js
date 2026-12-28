@@ -256,3 +256,65 @@ test('Dashboard stays open for boss and staff and hides customer-only sections',
     }finally{dom.window.close();}
   }
 });
+
+test('Server page guard protects all listed pages and blocks customers from staff pages',()=>{
+  const app=read('app.js');
+  for(const page of ['admin','dashboard','field','technician','sales','accounting','operations','service','support','subsidy-manage','iot']){
+    assert.ok(app.includes(`'/pages/${page}.html'`),'missing protected page: '+page);
+  }
+  assert.match(app,/if\(!user\) return res\.redirect\(302,'\/pages\/login\.html'\)/);
+  assert.match(app,/user\.role!=='boss' && user\.role!=='employee'/);
+  assert.match(app,/res\.redirect\(302,'\/pages\/dashboard\.html'\)/);
+  assert.ok(app.indexOf('protectedPages = new Set') < app.indexOf("express.static(path.join(__dirname,'public')"), 'page guard must run before static files');
+});
+
+test('Free audit form limits phone, name and email input and strips non-digits',()=>{
+  const html=read('public/index.html');
+  assert.match(html,/id="leadName"[^>]*maxlength="60"/);
+  assert.match(html,/id="leadPhone"[^>]*maxlength="10"[^>]*inputmode="tel"[^>]*oninput="normalizeLeadPhoneInput\(this\)"/);
+  assert.match(html,/id="leadEmail"[^>]*maxlength="150"/);
+  assert.match(html,/function normalizeLeadPhoneInput\(input\)/);
+  assert.match(html,/replace\(\/\\D\/g, ''\)\.slice\(0, 10\)/);
+  assert.match(html,/name\.length > 60/);
+  assert.match(html,/email\.length > 150/);
+});
+
+test('Lead API validates long fields and notifies boss plus Sales/Admin staff in-app',()=>{
+  const leads=read('routes/leads.js');
+  assert.match(leads,/cleanName\.length > 60/);
+  assert.match(leads,/digits\.length > 12/);
+  assert.match(leads,/cleanEmail\.length > 150/);
+  assert.match(leads,/createInAppNotification/);
+  assert.match(leads,/New free audit request: \$\{name\}, \$\{phone\}/);
+  assert.match(leads,/u\.role = 'boss'/);
+  assert.match(leads,/LIKE '%sales%'/);
+  assert.match(leads,/LIKE '%admin%'/);
+  assert.doesNotMatch(leads,/sendEmail\(/,'lead route must not email the customer');
+});
+
+test('Admin audit count and list share one response, with polling and visibility refresh',async()=>{
+  const html=read('public/pages/admin.html');
+  assert.match(html,/id="st-leads"/);
+  assert.match(html,/id="leadsCount"/);
+  assert.match(html,/setInterval\(refreshAdminData, 30000\)/);
+  assert.match(html,/addEventListener\('visibilitychange'/);
+  assert.match(html,/id="adminNotifBadge"/);
+  assert.match(html,/loadNotifications\(\);/);
+  const source=html.slice(html.indexOf('async function loadLeads()'),html.indexOf('async function updateLeadStatus'));
+  const dom=new JSDOM('<span id="st-leads"></span><span id="leadsCount"></span><table><tbody id="leadsTbody"></tbody></table>',{runScripts:'dangerously',url:'http://audit.invalid/'});
+  try{
+    const w=dom.window;
+    w.eval(read('public/js/main.js').match(/function escapeHtml\(value\) \{[^\n]+/)[0]);
+    const leads=[
+      {id:1,name:'Asha Lead',phone:'9876500001',email:'',state:'Gujarat',status:'new',created_at:'2026-12-28T00:00:00Z'},
+      {id:2,name:'Bharat Lead',phone:'9876500002',email:'b@example.invalid',state:'Gujarat',status:'new',created_at:'2026-12-28T00:01:00Z'}
+    ];
+    w.api=async()=>({success:true,leads});
+    w.eval(source);
+    await w.loadLeads();
+    assert.equal(w.document.getElementById('st-leads').textContent,'2');
+    assert.equal(w.document.getElementById('leadsCount').textContent,'2');
+    assert.equal(w.document.querySelectorAll('#leadsTbody tr').length,2);
+    assert.match(w.document.getElementById('leadsTbody').textContent,/Asha Lead/);
+  }finally{dom.window.close();}
+});

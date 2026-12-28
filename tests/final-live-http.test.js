@@ -45,6 +45,15 @@ test('Final live HTTP flow: starter accounts, customer signup/OTP/login/reset, s
   try{
     const [[count]]=await db.query('SELECT COUNT(*) n FROM users');assert.equal(Number(count.n),0,'Fresh migration must not seed demo rows');
 
+    // Protected page shells redirect guests to login before static HTML is served.
+    for(const page of ['admin','dashboard','field','technician','sales','accounting','operations','service','support','subsidy-manage','iot']){
+      const r=await nativeFetch(base+'/pages/'+page+'.html',{redirect:'manual'});
+      assert.equal(r.status,302,'guest must redirect: '+page);
+      assert.equal(r.headers.get('location'),'/pages/login.html');
+    }
+    assert.equal((await nativeFetch(base+'/pages/login.html',{redirect:'manual'})).status,200,'login page stays public');
+    assert.equal((await nativeFetch(base+'/pages/index.html',{redirect:'manual'})).status,200,'home page stays public');
+
     // Starter accounts: idempotent, real password logins, exactly the requested roles and customers.
     process.env.BOOTSTRAP_ACCOUNTS='true';
     process.env.BOOTSTRAP_STAFF_PASSWORD='Staff-Pass-2026';
@@ -64,12 +73,52 @@ test('Final live HTTP flow: starter accounts, customer signup/OTP/login/reset, s
     assert.equal(staffLogin.status,200);assert.equal(staffLogin.data.user.role,'employee');
     await clearLimits();
 
+    // Customers cannot open staff shells; signed-in users can open shared customer pages.
+    for(const page of ['admin','field','technician','sales','accounting','operations']){
+      const r=await nativeFetch(base+'/pages/'+page+'.html',{headers:{Cookie:seededCustomer.cookie},redirect:'manual'});
+      assert.equal(r.status,302,'customer must be blocked from '+page);
+      assert.equal(r.headers.get('location'),'/pages/dashboard.html');
+    }
+    for(const page of ['dashboard','service','support','subsidy-manage','iot']){
+      const r=await nativeFetch(base+'/pages/'+page+'.html',{headers:{Cookie:seededCustomer.cookie},redirect:'manual'});
+      assert.equal(r.status,200,'signed-in customer can open '+page);
+    }
+    assert.equal((await nativeFetch(base+'/pages/admin.html',{headers:{Cookie:siteEngineer.cookie},redirect:'manual'})).status,200,'staff can open admin shell');
+
     // Boss account from env.
     process.env.BOOTSTRAP_ADMIN_NAME='Live Owner';
     process.env.BOOTSTRAP_ADMIN_PHONE='9111111111';
     process.env.BOOTSTRAP_ADMIN_PASSWORD='Owner-Pass-2026';
     const adminResult=await bootstrap.bootstrapAdminFromEnv();assert.equal(adminResult.created,true);
     const boss=await client();assert.equal((await boss.staffLogin('9111111111','Owner-Pass-2026')).status,200);
+    await clearLimits();
+    assert.equal((await nativeFetch(base+'/pages/admin.html',{headers:{Cookie:boss.cookie},redirect:'manual'})).status,200,'boss can open admin shell');
+
+    // Free audit validation, saved lead, and in-app notification for boss + Sales staff.
+    const salesStaff=await client();assert.equal((await salesStaff.staffLogin('8800000004','Staff-Pass-2026')).status,200);
+    const publicLead=await client();
+    const badLeads=[
+      [{name:'N'.repeat(61),phone:'9876511111',email:'',state:'Gujarat'},'name'],
+      [{name:'Phone Long',phone:'+91 9876511112 9',email:'',state:'Gujarat'},'phone'],
+      [{name:'Email Long',phone:'9876511113',email:'a'.repeat(145)+'@example.invalid',state:'Gujarat'},'email']
+    ];
+    for(const [payload,field] of badLeads){
+      const r=await publicLead.request('/api/leads','POST',payload);
+      assert.equal(r.status,400,'invalid lead must fail: '+field);
+      assert.equal(r.data.error,'Please fix the highlighted fields');
+      assert.ok(r.data.fields[field],'field error missing: '+field);
+    }
+    const savedLead=await publicLead.request('/api/leads','POST',{name:'  Phone Lead  ',phone:'+91 98765 43210',email:'lead@example.invalid',state:'Gujarat'});
+    assert.equal(savedLead.status,200,JSON.stringify(savedLead.data));
+    for(const account of [boss,salesStaff]){
+      const list=await account.request('/api/notifications');
+      assert.equal(list.status,200);
+      assert.ok(list.data.notifications.some(n=>n.message==='New free audit request: Phone Lead, 9876543210'),'audit notification missing');
+      const unread=await account.request('/api/notifications/unread-count');
+      assert.ok(Number(unread.data.count)>=1,'unread audit notification missing');
+    }
+    const engineerNotifs=await siteEngineer.request('/api/notifications');
+    assert.equal(engineerNotifs.data.notifications.some(n=>String(n.message).includes('Phone Lead')),false,'non-sales staff should not receive audit notification');
     await clearLimits();
 
     // Customer signup with email OTP and password, then login with phone and email.

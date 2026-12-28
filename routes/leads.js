@@ -8,9 +8,33 @@ const express = require('express');
 const router  = express.Router();
 const db      = require('../config/db');
 const { requireBoss, requireStaff } = require('../middleware/auth');
+const { createInAppNotification } = require('../services/notifications');
+const { safeError } = require('../services/logger');
 
 const PHONE_RE = /^\d{10}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Notify the boss and active Sales/Admin staff about a new free audit request.
+async function notifyNewLead(name, phone) {
+  try {
+    const [recipients] = await db.query(
+      `SELECT DISTINCT u.id FROM users u
+       LEFT JOIN employees e ON e.user_id = u.id
+       WHERE u.role = 'boss'
+          OR (u.role = 'employee' AND e.active = 1 AND (
+            LOWER(COALESCE(e.designation, '')) LIKE '%sales%' OR
+            LOWER(COALESCE(e.department, '')) LIKE '%sales%' OR
+            LOWER(COALESCE(e.designation, '')) LIKE '%admin%' OR
+            LOWER(COALESCE(e.department, '')) LIKE '%admin%'
+          ))`
+    );
+    const title = 'New free audit request';
+    const message = `New free audit request: ${name}, ${phone}`;
+    await Promise.all((recipients || []).map(row => createInAppNotification(row.id, 'lead', title, message)));
+  } catch (err) {
+    safeError('lead_notification_failed', err);
+  }
+}
 
 // ── POST /api/leads ───────────────────────────
 // Public — submit a "Get Free Audit" request
@@ -18,14 +42,20 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 router.post('/', async (req, res) => {
   const { name, phone, email, state } = req.body;
 
+  const cleanName = typeof name === 'string' ? name.trim() : '';
+  const rawPhone = typeof phone === 'string' ? phone : '';
+  const cleanEmail = typeof email === 'string' ? email.trim() : '';
+  const digits = rawPhone.replace(/\D/g, '');
   const errors = {};
-  if (!name || !name.trim()) errors.name = 'Name is required';
-  const digits = (phone || '').replace(/\D/g, '');
-  if (!PHONE_RE.test(digits.slice(-10)) || digits.length < 10) errors.phone = 'Enter a valid 10-digit mobile number';
-  if (email && !EMAIL_RE.test(email)) errors.email = 'Enter a valid email address';
+  if (!cleanName) errors.name = 'Name is required';
+  else if (cleanName.length > 60) errors.name = 'Name must be 60 characters or less';
+  if (!PHONE_RE.test(digits.slice(-10)) || digits.length < 10 || digits.length > 12) errors.phone = 'Enter a valid 10-digit mobile number';
+  if (cleanEmail && cleanEmail.length > 150) errors.email = 'Email must be 150 characters or less';
+  else if (cleanEmail && !EMAIL_RE.test(cleanEmail)) errors.email = 'Enter a valid email address';
   if (Object.keys(errors).length) return res.status(400).json({ error: 'Please fix the highlighted fields', fields: errors });
 
   const cleanPhone = digits.slice(-10);
+  const cleanState = typeof state === 'string' && state.trim() ? state.trim() : 'Gujarat';
 
   try {
     // Duplicate-submission prevention — same phone number in the last 10 minutes
@@ -39,11 +69,12 @@ router.post('/', async (req, res) => {
 
     await db.query(
       `INSERT INTO leads (name, phone, email, state, status) VALUES (?,?,?,?,'new')`,
-      [name.trim(), cleanPhone, email || null, state || 'Gujarat']
+      [cleanName, cleanPhone, cleanEmail || null, cleanState]
     );
+    await notifyNewLead(cleanName, cleanPhone);
     res.json({ success: true, message: 'Thanks! Our team will call you within 24 hours for your free solar audit.' });
   } catch (err) {
-    require('../services/logger').safeError('operation_failed', err);
+    safeError('operation_failed', err);
     res.status(500).json({ error: 'Something went wrong. Please try again in a moment.' });
   }
 });

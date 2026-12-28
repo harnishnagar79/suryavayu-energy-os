@@ -28,6 +28,18 @@ function createApp() {
   app.use('/api',refreshIdentity,csrf,rateLimit('api',600,60));
   for(const name of ['auth','bookings','employees','tasks','users','leads','solar','service','notifications','iot','subsidy','commercial','properties','field','crm','support','work']) app.use(`/api/${name}`,require(`./routes/${name}`));
   app.use('/api',(req,res)=>res.status(404).json({error:'API endpoint not found'}));
+  // Protected page shells: require a signed-in session before serving the page.
+  const protectedPages = new Set(['/pages/admin.html','/pages/dashboard.html','/pages/field.html','/pages/technician.html','/pages/sales.html','/pages/accounting.html','/pages/operations.html','/pages/service.html','/pages/support.html','/pages/subsidy-manage.html','/pages/iot.html']);
+  const staffOnlyPages = new Set(['/pages/admin.html','/pages/field.html','/pages/technician.html','/pages/sales.html','/pages/accounting.html','/pages/operations.html']);
+  app.use((req,res,next)=>{
+    if(req.method!=='GET' && req.method!=='HEAD') return next();
+    const page = req.path.toLowerCase().replace(/\/+$/,'');
+    if(!protectedPages.has(page)) return next();
+    const user = req.session && req.session.user;
+    if(!user) return res.redirect(302,'/pages/login.html');
+    if(staffOnlyPages.has(page) && user.role!=='boss' && user.role!=='employee') return res.redirect(302,'/pages/dashboard.html');
+    return next();
+  });
   app.use(express.static(path.join(__dirname,'public'),{dotfiles:'deny'}));
   app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
   app.use((error,req,res,next)=>{safeError('request_failed',error);if(res.headersSent)return next(error);const status=error.type==='entity.too.large'?413:error instanceof SyntaxError || error.code?.startsWith('LIMIT_')?400:500;res.status(status).json({error:status===413?'Request too large':status===400?'Invalid request':'Something went wrong on the server',requestId:req.requestId});});

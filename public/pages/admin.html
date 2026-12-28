@@ -77,6 +77,20 @@
         <span class="text-dark small fw-bold" id="adminRoleBadge">Authenticating...</span>
       </div>
 
+      <div class="dropdown">
+        <button class="btn btn-outline-secondary btn-sm position-relative rounded-circle p-2" data-bs-toggle="dropdown" aria-label="Notifications" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center">
+          <i class="bi bi-bell-fill text-muted"></i>
+          <span id="adminNotifBadge" class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill" style="display:none;font-size:0.65rem"></span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end p-3 shadow-lg border-0" id="adminNotifDropdown" style="width:340px;max-height:380px;overflow-y:auto;border-radius:18px">
+          <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+            <span class="fw-bold small text-dark">Notifications</span>
+            <span class="text-muted" style="font-size:0.75rem">Recent updates</span>
+          </div>
+          <p class="text-muted small text-center py-3 mb-0">No notifications</p>
+        </div>
+      </div>
+
       <a href="https://wa.me/919484855042" target="_blank" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1 shadow-sm" title="WhatsApp (+91 94848 55042)">
         <i class="bi bi-whatsapp"></i><span class="d-none d-md-inline">WhatsApp</span>
       </a>
@@ -229,6 +243,10 @@
         <div class="card stat-card stat-gold p-3 text-center">
           <div class="stat-num text-warning-emphasis" id="st-service">—</div>
           <div class="text-muted small mt-1">Open Maintenance</div>
+        </div>
+        <div class="card stat-card stat-gold p-3 text-center boss-only">
+          <div class="stat-num text-warning-emphasis" id="st-leads">—</div>
+          <div class="text-muted small mt-1">Free Audit Leads</div>
         </div>
       </div>
 
@@ -429,6 +447,7 @@
           <span class="section-badge badge-amber"><i class="bi bi-funnel-fill me-1"></i>INBOUND LEADS</span>
           <h4 class="fw-bold mb-0">Free Energy Audit Consultation Leads</h4>
         </div>
+        <span class="badge bg-warning text-dark">Total: <span id="leadsCount">—</span></span>
       </div>
 
       <div class="card">
@@ -1132,12 +1151,62 @@ function showSec(name, el) {
   if (name === 'fieldops') loadFieldOps();
   if (name === 'crm') loadCrm();
   if (name === 'work') loadWorkEntries();
-  if (name === 'overview' && CU?.role === 'boss') loadStats();
+  if (name === 'overview' && CU?.role === 'boss') {
+    loadStats();
+    loadLeads();
+  }
 }
 
 document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
 const ovEl = document.getElementById('sec-overview');
 if (ovEl) ovEl.style.display = 'block';
+
+async function loadNotifications() {
+  try {
+    const d = await api('/api/notifications');
+    const badge = document.getElementById('adminNotifBadge');
+    const dropdown = document.getElementById('adminNotifDropdown');
+    if (!d.success || !badge || !dropdown) return;
+
+    const unread = d.notifications.filter(n => !n.read_at);
+    if (unread.length) {
+      badge.style.display = 'block';
+      badge.textContent = unread.length;
+    } else {
+      badge.style.display = 'none';
+    }
+
+    if (!d.notifications.length) {
+      dropdown.innerHTML = '<p class="text-muted small text-center py-3 mb-0">No notifications</p>';
+      return;
+    }
+
+    dropdown.innerHTML = `
+      <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+        <span class="fw-bold small text-dark">Notifications</span>
+        <span class="badge bg-light text-dark border">${unread.length} new</span>
+      </div>` + d.notifications.map(n => `
+      <div class="p-2 rounded-3 mb-2" style="background:${n.read_at ? '#FFFFFF' : '#FEF3C7'};border:1px solid ${n.read_at ? '#EDF4F0' : 'rgba(245,158,11,0.3)'};cursor:pointer" onclick="markNotifRead(${Number(n.id)})">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <p class="fw-bold mb-0 small text-dark">${escapeHtml(n.title)}</p>
+          ${!n.read_at ? '<span class="badge bg-warning text-dark" style="font-size:0.62rem">NEW</span>' : ''}
+        </div>
+        <p class="text-muted mb-1" style="font-size:0.78rem;line-height:1.35">${escapeHtml(n.message || '')}</p>
+        <small class="text-muted" style="font-size:0.68rem">${new Date(n.created_at).toLocaleString('en-IN')}</small>
+      </div>`).join('');
+  } catch (err) {
+    console.error('[Admin] Error loading notifications:', err);
+  }
+}
+
+async function markNotifRead(id) {
+  try {
+    await api(`/api/notifications/${id}/read`, 'PUT');
+    loadNotifications();
+  } catch (err) {
+    console.warn('[Admin] Could not mark notification read:', err.message);
+  }
+}
 
 async function loadStats() {
   try {
@@ -1479,11 +1548,17 @@ async function loadLeads() {
   const tbody = document.getElementById('leadsTbody');
   try {
     const d = await api('/api/leads');
-    if (!d.success || !d.leads.length) {
+    const leads = d.success && Array.isArray(d.leads) ? d.leads : [];
+    const count = leads.length;
+    const stLeads = document.getElementById('st-leads');
+    const leadsCount = document.getElementById('leadsCount');
+    if (stLeads) stLeads.textContent = count;
+    if (leadsCount) leadsCount.textContent = count;
+    if (!d.success || !count) {
       tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No inbound audit leads recorded</td></tr>';
       return;
     }
-    tbody.innerHTML = d.leads.map(l => `
+    tbody.innerHTML = leads.map(l => `
       <tr>
         <td><strong class="text-dark">${escapeHtml(l.name)}</strong></td>
         <td><i class="bi bi-telephone me-1 text-muted"></i>${escapeHtml(l.phone)}</td>
@@ -1505,6 +1580,7 @@ async function updateLeadStatus(id, status) {
   try {
     const d = await api(`/api/leads/${id}/status`, 'PUT', { status });
     showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    if (d.success) loadLeads();
   } catch (err) {
     showToast('Failed to update lead status', 'danger');
   }
@@ -2408,6 +2484,25 @@ window.addEventListener('DOMContentLoaded', () => {
   if (dateInput && !dateInput.value) dateInput.value = todayWorkDate();
 });
 
+// Auto-refresh while admin page is open: light poll plus refresh on tab return.
+let adminRefreshStarted = false;
+function refreshAdminData() {
+  if (document.hidden || !CU) return;
+  loadNotifications();
+  if (CU.role === 'boss') {
+    loadStats();
+    loadLeads();
+  }
+}
+function startAdminAutoRefresh() {
+  if (adminRefreshStarted) return;
+  adminRefreshStarted = true;
+  setInterval(refreshAdminData, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshAdminData();
+  });
+}
+
 // INITIALIZATION
 window.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -2425,7 +2520,12 @@ window.addEventListener('DOMContentLoaded', async () => {
       document.querySelectorAll('.boss-only, .boss-tab').forEach(el => el.style.display = 'none');
       showSec('work', document.getElementById('navWork'));
     }
-    if (user.role === 'boss') loadStats();
+    if (user.role === 'boss') {
+      loadStats();
+      loadLeads();
+    }
+    loadNotifications();
+    startAdminAutoRefresh();
   } catch (err) {
     console.error('[Admin] Init error:', err);
   }
