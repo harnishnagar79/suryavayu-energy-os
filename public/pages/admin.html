@@ -85,8 +85,8 @@
         <i class="bi bi-shield-lock-fill text-warning"></i><span>My Password</span>
       </button>
 
-      <a href="dashboard.html" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex">
-        <i class="bi bi-speedometer2 me-1"></i>My Dashboard
+      <a href="dashboard.html" id="adminDashboardLink" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
       </a>
 
       <button class="btn btn-outline-danger btn-sm" onclick="logout()" title="Sign Out">
@@ -139,11 +139,8 @@
       <button class="nav-link text-start" onclick="showSec('svcreq',this)">
         <i class="bi bi-tools"></i><span>Service Tickets</span>
       </button>
-      <button class="nav-link text-start" onclick="showSec('solar',this)">
-        <i class="bi bi-sun-fill"></i><span>Solar Telemetry</span>
-      </button>
       <a class="nav-link text-start" href="iot.html">
-        <i class="bi bi-cpu-fill"></i><span>IoT Solar Monitor</span>
+        <i class="bi bi-sun-fill"></i><span>Solar Telemetry / IoT Solar Monitor</span>
       </a>
       <button class="nav-link text-start boss-only" onclick="showSec('leads',this)">
         <i class="bi bi-clipboard2-data-fill"></i><span>Free Audit Leads</span>
@@ -2420,7 +2417,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     CU = user;
-    const label = user.role === 'boss' ? '👑 Executive / Boss' : '👷 ' + user.name;
+    const label = user.role === 'boss' ? 'Executive / Boss' : '👷 ' + user.name;
     document.getElementById('sideRoleLabel').textContent = label;
     document.getElementById('adminRoleBadge').textContent = label;
 

@@ -52,7 +52,7 @@
         <span class="text-dark small fw-bold" id="navUserName">Loading...</span>
       </div>
 
-      <a href="booking.html" class="btn btn-warning btn-sm fw-bold px-3 shadow-sm">
+      <a href="booking.html" id="dashBookVisit" class="btn btn-warning btn-sm fw-bold px-3 shadow-sm">
         <i class="bi bi-plus-lg me-1"></i>Book Visit
       </a>
       <button class="btn btn-outline-danger btn-sm px-2 px-md-3" onclick="logout()" title="Sign Out">
@@ -70,7 +70,7 @@
       <div>
         <div class="d-inline-flex align-items-center gap-2 mb-1">
           <span class="pulse-dot"></span>
-          <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size:0.72rem">Customer Portal</span>
+          <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" id="portalBadge" style="font-size:0.72rem">Customer Portal</span>
         </div>
         <h3 class="fw-bold mb-1" style="font-family:'Syne',sans-serif">
           Good day, <span id="greetName" class="gradient-text">Clean Energy User</span>!
@@ -221,7 +221,7 @@
       </div>
     </div>
     <!-- MY BOOKINGS TABLE -->
-    <div class="card p-4" style="border-radius:22px">
+    <div class="card p-4" id="sec-bookings" style="border-radius:22px">
       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
           <h5 class="fw-bold mb-0"><i class="bi bi-calendar-check me-2 text-warning"></i>My Site Appointments & Surveys</h5>
@@ -258,18 +258,30 @@ window.addEventListener('DOMContentLoaded', async () => {
       window.location.href = 'login.html';
       return;
     }
-    if (user.role !== 'customer') {
-      // Customer-only portal: staff go to their own staff workspace.
-      window.location.href = (user.role === 'boss' || user.role === 'employee') ? 'admin.html' : 'login.html';
+    const isCustomer = user.role === 'customer';
+    const isStaff = user.role === 'boss' || user.role === 'employee';
+    if (!isCustomer && !isStaff) {
+      window.location.href = 'login.html';
       return;
     }
     CU = user;
-    await loadCustomerProperties();
-    await loadOwnProfile();
     document.getElementById('greetName').textContent = user.name ? user.name.split(' ')[0] : 'User';
     document.getElementById('navUserName').textContent = user.name || 'Account';
+    document.getElementById('portalBadge').textContent = isCustomer
+      ? 'Customer Portal'
+      : (user.role === 'boss' ? 'Executive Dashboard' : 'Staff Dashboard');
 
+    if (isCustomer) {
+      await loadCustomerProperties();
+    } else {
+      document.getElementById('sec-properties').classList.add('d-none');
+      document.getElementById('sec-bookings').classList.add('d-none');
+      document.getElementById('dashBookVisit').classList.add('d-none');
+    }
+    await loadOwnProfile();
     loadNotifications();
+    if (!isCustomer) return;
+
     loadSolarData();
 
     // Load customer bookings

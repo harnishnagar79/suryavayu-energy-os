@@ -161,7 +161,7 @@ test('Fix Pass 1: admin staff access requests show count and approve with chosen
   }finally{dom.window.close();}
 });
 
-test('Fix Pass 1: staff pages use the safe directory and customer dashboard redirects staff',async()=>{
+test('Fix Pass 1: staff pages use the safe directory and dashboard keeps boss and staff on the page',async()=>{
   const operations=read('public/pages/operations.html');
   assert.match(operations,/\/api\/employees\/directory/);
   assert.doesNotMatch(operations,/api\('\/api\/employees'\)/);
@@ -172,8 +172,10 @@ test('Fix Pass 1: staff pages use the safe directory and customer dashboard redi
   assert.match(accounting,/canSeePayroll/);
   assert.match(accounting,/Restricted/);
   const dashboard=read('public/pages/dashboard.html');
-  assert.match(dashboard,/if \(user\.role !== 'customer'\)/);
-  assert.match(dashboard,/admin\.html/);
+  assert.match(dashboard,/const isStaff = user\.role === 'boss' \|\| user\.role === 'employee'/);
+  assert.match(dashboard,/if \(!isCustomer && !isStaff\)/);
+  assert.doesNotMatch(dashboard,/window\.location\.href = \(user\.role === 'boss' \|\| user\.role === 'employee'\) \? 'admin\.html'/);
+  assert.doesNotMatch(dashboard,/Customer-only portal: staff go/);
   const booking=read('public/pages/booking.html');
   assert.doesNotMatch(booking,/textContent\s*=.*&bull;/i);
   assert.match(booking,/confContact'\)\.textContent = .*•/);
@@ -194,4 +196,63 @@ test('Fix Pass 1: accounting page gives staff the safe list and hides salary dat
     assert.doesNotMatch(w.document.getElementById('payrollTbody').textContent,/₹/);
     assert.equal(w.document.getElementById('kpiTotalSalary').textContent,'Restricted');
   }finally{dom.window.close();}
+});
+
+test('Admin sidebar has the exact Executive / Boss section, item order and working targets',()=>{
+  const dom=new JSDOM(read('public/pages/admin.html'));
+  try{
+    const d=dom.window.document;
+    const nav=d.querySelector('.admin-sidebar nav.nav.flex-column');
+    assert.ok(nav,'desktop sidebar navigation exists');
+    const items=[...nav.children].filter(el=>el.matches('a.nav-link, button.nav-link'));
+    assert.deepEqual(items.map(el=>el.textContent.replace(/\s+/g,' ').trim()),[
+      'Executive Overview','My Work Entries','Site Bookings','Support Tickets','Service Tickets',
+      'Solar Telemetry / IoT Solar Monitor','Free Audit Leads','Field Engineers','Customer Database',
+      'Customer 360','Payroll & Salary','Operational Tasks','Field Visits & Expenses','Sales CRM'
+    ]);
+    for(const el of items){
+      const target=(el.getAttribute('onclick')||'').match(/showSec\('([^']+)'/);
+      if(target)assert.ok(d.getElementById('sec-'+target[1]),'menu target exists: '+target[1]);
+      const href=el.getAttribute('href');
+      if(href)assert.ok(fs.existsSync(path.join(__dirname,'..','public','pages',href)),'menu link exists: '+href);
+    }
+    for(const label of ['Free Audit Leads','Field Engineers','Customer Database','Customer 360','Payroll & Salary','Field Visits & Expenses']){
+      assert.ok(items.find(el=>el.textContent.replace(/\s+/g,' ').trim()===label).classList.contains('boss-only'),'boss-only role check kept: '+label);
+    }
+    const workspaces=nav.querySelector('div.mt-3');
+    assert.ok(workspaces,'Employee Workspaces block exists');
+    assert.equal(workspaces.querySelector('div').textContent.trim(),'Employee Workspaces');
+    const workspaceLinks=[...workspaces.querySelectorAll('a')];
+    assert.deepEqual(workspaceLinks.map(el=>el.textContent.replace(/\s+/g,' ').trim()),[
+      'Field Engineer','Sales Executive','Service Technician','Operations Manager','Accountant & Finance'
+    ]);
+    for(const el of workspaceLinks)assert.ok(fs.existsSync(path.join(__dirname,'..','public','pages',el.getAttribute('href'))),'workspace link exists: '+el.getAttribute('href'));
+    const dash=d.getElementById('adminDashboardLink');
+    assert.ok(dash);
+    assert.equal(dash.getAttribute('href'),'dashboard.html');
+    assert.equal(dash.textContent.replace(/\s+/g,' ').trim(),'Dashboard');
+    assert.match(read('public/pages/admin.html'),/const label = user\.role === 'boss' \? 'Executive \/ Boss'/);
+  }finally{dom.window.close();}
+});
+
+test('Dashboard stays open for boss and staff and hides customer-only sections',async()=>{
+  for(const [role,badge,name] of [['boss','Executive Dashboard','Boss User'],['employee','Staff Dashboard','Staff User']]){
+    const {w,dom,calls}=await page('dashboard.html',{
+      '/api/auth/me':{user:{id:1,name,role,phone:'9000000001'}},
+      '/api/users/me':{success:true,user:{id:1,name,role,phone:'9000000001',state:'Gujarat'}},
+      '/api/notifications':{success:true,notifications:[]}
+    });
+    try{
+      assert.equal(w.document.getElementById('portalBadge').textContent,badge);
+      assert.equal(w.document.getElementById('greetName').textContent,name.split(' ')[0]);
+      assert.ok(w.document.getElementById('sec-properties').classList.contains('d-none'));
+      assert.ok(w.document.getElementById('sec-bookings').classList.contains('d-none'));
+      assert.ok(w.document.getElementById('dashBookVisit').classList.contains('d-none'));
+      assert.ok(calls.some(c=>c.url==='/api/users/me'));
+      assert.ok(calls.some(c=>c.url==='/api/notifications'));
+      assert.equal(calls.some(c=>c.url.startsWith('/api/properties')),false);
+      assert.equal(calls.some(c=>c.url.startsWith('/api/bookings')),false);
+      assert.equal(calls.some(c=>c.url==='/api/solar/my-system'),false);
+    }finally{dom.window.close();}
+  }
 });
