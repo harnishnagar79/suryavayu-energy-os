@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+storage
+backups
+test-results
+*.log
+deploy/download-site

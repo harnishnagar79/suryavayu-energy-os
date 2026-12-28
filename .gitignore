@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+storage/
+backups/
+coverage/
+test-results/
+*.log
+
+!.env.supabase.example
+supabase/.temp/

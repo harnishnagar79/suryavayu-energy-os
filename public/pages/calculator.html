@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Interactive Solar & Wind Plan Explorer — SuryaVayu</title>
+<meta name="description" content="Simulate system capacity, clean energy generation, DISCOM export credits, PM Surya Ghar subsidy, and loan EMI with SuryaVayu."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<style>
+.calc-page {
+  padding-top: 100px;
+  background: linear-gradient(180deg, #F8FAF8 0%, #EEF6F1 50%, #FFFBEB 100%);
+  min-height: 100vh;
+}
+.calc-hero { padding: 24px 0 20px; }
+.calc-panel {
+  background: #FFFFFF;
+  border: 1.5px solid var(--sv-border);
+  border-radius: 24px;
+  box-shadow: 0 16px 48px rgba(7, 25, 18, 0.08);
+}
+.calc-panel-head {
+  padding: 22px 28px;
+  border-bottom: 1px solid #EDF4F0;
+}
+.calc-panel-body { padding: 28px; }
+.calc-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--sv-dark);
+}
+.calc-label output {
+  color: var(--sv-green);
+  font-family: var(--sv-font-display);
+  font-weight: 800;
+  font-size: 1rem;
+}
+.calc-range {
+  accent-color: var(--sv-green);
+  height: 6px;
+  border-radius: 4px;
+}
+.tier {
+  border: 1.5px solid var(--sv-border);
+  border-radius: 14px;
+  padding: 12px;
+  background: #FFFFFF;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  height: 100%;
+  transition: var(--sv-transition);
+}
+.tier:hover {
+  border-color: var(--sv-green2);
+  transform: translateY(-2px);
+}
+.tier.active {
+  border-color: var(--sv-green);
+  background: #ECFDF5;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+.tier strong { display: block; font-size: 0.95rem; color: var(--sv-dark); }
+.tier small { display: block; color: #647E70; font-size: 0.75rem; }
+
+/* Result Telemetry Dashboard Card */
+.calc-result {
+  padding: 26px;
+  background: linear-gradient(145deg, #071912 0%, #0B2B1E 60%, #103626 100%);
+  color: #FFFFFF;
+  border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  height: 100%;
+}
+.calc-result .muted { color: #A7C5B6; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.calc-result .big { font-family: var(--sv-font-display); font-size: 2.5rem; font-weight: 800; color: #FFFFFF; line-height: 1.1; }
+.calc-result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.calc-tile {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.calc-tile strong { display: block; font-family: var(--sv-font-display); font-size: 1.1rem; color: #FFFFFF; }
+.calc-accent { color: var(--sv-gold-light) !important; font-weight: 800; }
+
+.calc-formulas {
+  background: #F4FAF6;
+  border: 1px solid #DDF0E4;
+  border-radius: 16px;
+  padding: 16px;
+}
+.calc-formulas code { color: #047857; font-size: 0.82rem; font-weight: 600; }
+.calc-note { font-size: 0.78rem; color: #647E70; }
+
+.bar-chart {
+  height: 200px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 16px 8px 30px;
+  border-bottom: 1.5px solid var(--sv-border);
+}
+.bar-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  position: relative;
+}
+.bar-col span {
+  display: block;
+  flex: 1;
+  border-radius: 6px 6px 0 0;
+  transition: height 0.4s var(--sv-ease);
+}
+.bar-col .prod { background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%); }
+.bar-col .use { background: linear-gradient(180deg, #34D399 0%, #059669 100%); }
+.bar-col small {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #647E70;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+@media (max-width: 991px) {
+  .calc-panel { margin-top: 24px; }
+}
+</style>
+</head>
+<body style="background:#F8FAF8">
+
+<div id="navbarMount" data-theme="light"></div>
+
+<main class="calc-page pb-5">
+  <section class="calc-hero">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <!-- Hero Introduction -->
+        <div class="col-lg-5">
+          <span class="section-badge badge-amber"><i class="bi bi-cpu-fill me-1"></i>PRECISION SOLAR ALGORITHM</span>
+          <h1 class="display-4 fw-bold mb-3" style="letter-spacing:-0.04em">Make your roof <span class="gradient-text">make sense.</span></h1>
+          <p class="text-muted" style="font-size:1.05rem;line-height:1.65">
+            Simulate indicative system sizing, generation vs consumption, DISCOM export revenue, Central PM Surya Ghar subsidies, and payback timeline in real-time.
+          </p>
+
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <span class="badge rounded-pill bg-white text-success border px-3 py-2 fw-semibold"><i class="bi bi-check2-circle me-1"></i>Editable Tariff Assumptions</span>
+            <span class="badge rounded-pill bg-white text-success border px-3 py-2 fw-semibold"><i class="bi bi-check2-circle me-1"></i>PM Surya Ghar DBT</span>
+            <span class="badge rounded-pill bg-white text-success border px-3 py-2 fw-semibold"><i class="bi bi-check2-circle me-1"></i>Bank EMI Sizing</span>
+          </div>
+
+          <div class="d-flex flex-column gap-3 mt-4 pt-2">
+            <div class="d-flex align-items-center gap-3 p-2 rounded-3 bg-white border">
+              <span class="badge rounded-pill bg-warning text-dark fw-bold px-3 py-2">1</span>
+              <div><strong class="d-block text-dark small">Size the Hardware</strong><small class="calc-note">Monthly bill, roof space, and sun exposure.</small></div>
+            </div>
+            <div class="d-flex align-items-center gap-3 p-2 rounded-3 bg-white border">
+              <span class="badge rounded-pill bg-success text-white fw-bold px-3 py-2">2</span>
+              <div><strong class="d-block text-dark small">Calculate Financials</strong><small class="calc-note">Net savings, DISCOM export credit, and direct subsidies.</small></div>
+            </div>
+            <div class="d-flex align-items-center gap-3 p-2 rounded-3 bg-white border">
+              <span class="badge rounded-pill bg-primary text-white fw-bold px-3 py-2">3</span>
+              <div><strong class="d-block text-dark small">Deploy with Confidence</strong><small class="calc-note">Schedule a qualified site assessment.</small></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Calculator Panel -->
+        <div class="col-lg-7">
+          <div class="calc-panel">
+            <div class="calc-panel-head d-flex justify-content-between align-items-center gap-3">
+              <div>
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 mb-1">INTERACTIVE SIMULATOR</span>
+                <h2 class="h5 fw-bold mb-0">System Parameters</h2>
+              </div>
+              <span class="badge rounded-pill text-success bg-white border px-3 py-2">
+                <span class="pulse-dot me-1"></span>Live Sizing
+              </span>
+            </div>
+
+            <div class="calc-panel-body">
+              <div class="row g-4">
+                <!-- Controls Column: 6 Friendly Consumer Inputs -->
+                <div class="col-md-7">
+                  <div class="mb-3">
+                    <label class="calc-label" for="calcBill">
+                      <span>1. Monthly Electricity Bill</span>
+                      <output id="calcBillOut">₹6,000</output>
+                    </label>
+                    <input class="form-range calc-range mt-2" id="calcBill" type="range" min="1000" max="35000" step="500" value="6000"/>
+                    <div class="d-flex gap-2 mt-2">
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size:0.75rem" onclick="setBillPreset(2500)">₹2,500</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size:0.75rem" onclick="setBillPreset(5000)">₹5,000</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size:0.75rem" onclick="setBillPreset(8000)">₹8,000</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size:0.75rem" onclick="setBillPreset(15000)">₹15,000</button>
+                    </div>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-6">
+                      <label class="form-label small fw-bold" for="calcProperty">2. Property Type</label>
+                      <select class="form-select form-select-sm" id="calcProperty">
+                        <option value="Home" selected>Home / Residential</option>
+                        <option value="Shop">Shop / Retail Store</option>
+                        <option value="Office">Commercial Office</option>
+                        <option value="Factory">Factory / Industrial</option>
+                        <option value="Farm">Farm / Agricultural</option>
+                      </select>
+                    </div>
+
+                    <div class="col-6">
+                      <label class="form-label small fw-bold" for="calcLocation">3. City / Pincode</label>
+                      <input class="form-control form-control-sm" id="calcLocation" type="text" placeholder="e.g. Ahmedabad, 380015" value="Ahmedabad, 380015"/>
+                    </div>
+
+                    <div class="col-6">
+                      <label class="calc-label" for="calcRoof">
+                        <span>4. Usable Roof Area</span>
+                        <output id="calcRoofOut">650 sq ft</output>
+                      </label>
+                      <input class="form-range calc-range mt-2" id="calcRoof" type="range" min="150" max="3500" step="50" value="650"/>
+                      <div class="d-flex justify-content-between calc-note"><span>150 sq ft</span><span>3,500 sq ft</span></div>
+                    </div>
+
+                    <div class="col-6">
+                      <label class="calc-label" for="calcUnits">
+                        <span>6. Monthly Consumption</span>
+                        <output id="calcUnitsOut">840 kWh</output>
+                      </label>
+                      <input class="form-range calc-range mt-2" id="calcUnits" type="range" min="100" max="4500" step="20" value="840"/>
+                      <div class="d-flex justify-content-between calc-note"><span>Bill estimate or actual units</span><span>Editable</span></div>
+                    </div>
+
+                    <div class="col-12">
+                      <label class="form-label small fw-bold" for="calcState">State for household subsidy rules</label>
+                      <select class="form-select form-select-sm" id="calcState">
+                        <option data-tariff="7.1" data-export="3.5" selected>Gujarat (UGVCL / DGVCL / PGVCL / MGVCL)</option>
+                        <option data-tariff="8.2" data-export="4.1">Maharashtra (MSEDCL / Adani)</option>
+                        <option data-tariff="6.8" data-export="3.4">Rajasthan (JVVNL / AVVNL / JdVVNL)</option>
+                        <option data-tariff="7.0" data-export="3.8">Karnataka (BESCOM / MESCOM)</option>
+                        <option data-tariff="5.8" data-export="3.0">Uttar Pradesh (UPPCL)</option>
+                        <option data-tariff="6.5" data-export="3.2">Madhya Pradesh (MPPKVVCL)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row g-3 mt-2">
+                    <div class="col-6"><label for="calcImportRate" class="form-label small">Avoided import tariff (₹/kWh)</label><input class="form-control" id="calcImportRate" type="number" min="0" max="1000" step="0.01" value="7.1"></div>
+                    <div class="col-6"><label for="calcExportRate" class="form-label small">Export credit (₹/kWh)</label><input class="form-control" id="calcExportRate" type="number" min="0" max="1000" step="0.01" value="0"></div>
+                    <div class="col-12"><label for="calcCo2Factor" class="form-label small">Verified emissions factor (kg CO₂/kWh; optional)</label><input class="form-control" id="calcCo2Factor" type="number" min="0" max="2" step="0.001" placeholder="Enter a sourced factor to estimate CO₂"></div>
+                    <p class="small text-muted" id="calcModelNote" role="status"></p>
+                    <p class="small text-muted">Assumptions: 4.8 peak-sun-hours/day, 30 days/month, selected performance ratio, 75% self-use capped by consumption, 90 sq ft/kW and 550 W panels. Rates and costs are planning inputs, not current DISCOM quotes. Export credit defaults to zero. Simple payback excludes degradation, maintenance, replacements, loan costs and tariff changes. Subsidy is conditional household CFA, not approval. Battery cost does not model backup duration or extra savings. Bars illustrate the monthly plan, not measured daily history.</p>
+                  </div>
+                  <!-- 5. Backup Required Switch -->
+                  <div class="form-check form-switch mt-3 p-3 rounded-3 bg-light border">
+                    <input class="form-check-input" type="checkbox" id="calcBattery"/>
+                    <label class="form-check-label ps-2" for="calcBattery">
+                      <strong class="text-dark small d-block">5. Power Backup Required? (Add LiFePO4 Battery)</strong>
+                      <span class="calc-note">Adds emergency storage reserve &bull; Backup depends on load, inverter compatibility and battery sizing.</span>
+                    </label>
+                  </div>
+
+                  <!-- Plan Quality Tier -->
+                  <div class="mt-3">
+                    <label class="form-label small fw-bold mb-1">Planning system option</label>
+                    <div class="row g-2">
+                      <div class="col-6">
+                        <button type="button" class="tier active" data-eff=".80" data-price="62000">
+                          <strong>Mono PERC High-Yield</strong>
+                          <small>Planning ratio 0.80 &bull; ₹62,000/kW assumption</small>
+                        </button>
+                      </div>
+                      <div class="col-6">
+                        <button type="button" class="tier" data-eff=".88" data-price="74000">
+                          <strong>Tier-1 Bifacial Dual-Glass</strong>
+                          <small>Planning ratio 0.88 &bull; confirm site-specific gain</small>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Live Results Telemetry Card -->
+                <div class="col-md-5">
+                  <div class="calc-result d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="muted">Recommended System</span>
+                        <span class="badge" style="background:rgba(245,158,11,0.2);color:#FBBF24">Quotation Preview</span>
+                      </div>
+
+                      <div class="big" id="calcSystem">—</div>
+                      <div class="muted small mt-1" id="calcPanels">—</div>
+
+                      <div class="calc-result-grid mt-3">
+                        <div class="calc-tile">
+                          <span class="muted">Monthly Generation</span>
+                          <strong id="calcGeneration">—</strong>
+                        </div>
+                        <div class="calc-tile">
+                          <span class="muted">Annual Yield</span>
+                          <strong id="calcAnnual">—</strong>
+                        </div>
+                        <div class="calc-tile">
+                          <span class="muted">Monthly Savings</span>
+                          <strong id="calcSavings" style="color:#34D399">—</strong>
+                        </div>
+                        <div class="calc-tile">
+                          <span class="muted">Estimated Payback</span>
+                          <strong id="calcPayback">—</strong>
+                        </div>
+                        <div class="calc-tile">
+                          <span class="muted">CO₂ Reduction</span>
+                          <strong id="calcCo2">Factor required</strong>
+                        </div>
+                        <div class="calc-tile">
+                          <span class="muted">Battery Backup</span>
+                          <strong id="calcBatteryLabel" class="small">Grid-Tie Only</strong>
+                        </div>
+                      </div>
+
+                      <hr style="border-color:rgba(255,255,255,0.15);margin:1rem 0"/>
+
+                      <div class="d-flex justify-content-between text-white-70 small">
+                        <span>Gross System Cost:</span>
+                        <strong id="calcCost" class="text-white">—</strong>
+                      </div>
+                      <div class="d-flex justify-content-between text-white-70 small mt-1">
+                        <span>PM Surya Ghar Subsidy:</span>
+                        <strong class="calc-accent" id="calcSubsidy">—</strong>
+                      </div>
+                      <div class="d-flex justify-content-between text-white-70 small mt-1 pb-1 border-bottom border-secondary border-opacity-25">
+                        <span class="fw-bold text-white">Your Net Contribution:</span>
+                        <strong id="calcNetCost" class="text-warning fw-bold fs-6">—</strong>
+                      </div>
+                    </div>
+
+                    <!-- Get Personalized Plan Button -->
+                    <div class="mt-3">
+                      <button type="button" class="btn btn-warning w-100 py-3 fw-bold shadow-lg" onclick="openPlanModal()">
+                        <i class="bi bi-file-earmark-pdf-fill me-1"></i>
+                        <span>Get My Personalized Solar Plan</span>
+                      </button>
+                      <small class="text-white-50 text-center d-block mt-2" style="font-size:0.7rem">
+                        *Non-binding planning estimate &bull; 100% free of charge
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mathematical Transparency -->
+              <div class="calc-formulas mt-4">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <i class="bi bi-calculator text-success"></i>
+                  <strong class="small text-dark">Engineering Formula Breakdown</strong>
+                </div>
+                <div class="row g-2 mt-1">
+                  <div class="col-md-4"><code>Gen = kW × sun_hrs × 30 × eff</code></div>
+                  <div class="col-md-4"><code>Export = Gen − (Gen × self_ratio)</code></div>
+                  <div class="col-md-4"><code>EMI = P × r × (1+r)^n / ((1+r)^n − 1)</code></div>
+                </div>
+              </div>
+
+              <p class="calc-note mt-3 mb-0">
+                *Values are technical planning estimations based on standard solar insolation indices. Actual performance varies with rooftop inclination, seasonal weather patterns, and specific DISCOM net-metering schedules.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Energy Flow & Financing Summary Section -->
+  <section class="container mt-4">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card p-4 h-100" style="border-radius:22px">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <span class="section-badge"><i class="bi bi-bar-chart-fill me-1"></i>WEEKLY GENERATION PATTERN</span>
+              <h3 class="h5 fw-bold mb-0">Solar Generation vs Household Consumption</h3>
+            </div>
+            <div class="calc-note">
+              <span class="legend-dot" style="background:#F59E0B"></span>Produced
+              <span class="legend-dot ms-2" style="background:#10B981"></span>Used
+            </div>
+          </div>
+
+          <div class="bar-chart" id="calcBars"></div>
+
+          <div class="d-flex justify-content-between calc-note mt-3">
+            <span>Estimated Monthly Generation: <strong id="chartProduction" class="text-dark">—</strong></span>
+            <span>Estimated Monthly Self-Use: <strong id="chartSelf" class="text-dark">—</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card p-4 h-100" style="border-radius:22px">
+          <span class="section-badge badge-amber"><i class="bi bi-piggy-bank-fill me-1"></i>FINANCING & SUBSIDY</span>
+          <h3 class="h5 fw-bold mb-3">Funding Structure & Next Steps</h3>
+
+          <div class="p-3 rounded-3 mb-3" style="background:var(--sv-green-soft);border:1px solid rgba(5,150,105,0.2)">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small fw-semibold text-dark">PM Surya Ghar Subsidy Band:</span>
+              <strong id="calcBand" class="text-success">—</strong>
+            </div>
+            <small class="calc-note d-block mt-1">Our regulatory team submits your DBT documentation directly to the national portal upon meter inspection.</small>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between border-bottom py-2">
+              <span class="calc-note">Down Payment Assumed:</span>
+              <strong id="calcDown">—</strong>
+            </div>
+            <div class="d-flex justify-content-between border-bottom py-2">
+              <span class="calc-note">Net Loan Principal:</span>
+              <strong id="calcPrincipal">—</strong>
+            </div>
+            <div class="d-flex justify-content-between py-2">
+              <span class="calc-note">Total Repayment (Principal + Interest):</span>
+              <strong id="calcRepayment">—</strong>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap mt-3">
+            <button class="btn btn-outline-secondary btn-sm" id="printEstimate">
+              <i class="bi bi-printer me-1"></i>Print Estimate
+            </button>
+            <a class="btn btn-primary btn-sm fw-bold flex-grow-1" href="booking.html">
+              <i class="bi bi-calendar-check me-1"></i>Book Site Survey
+            </a>
+          </div>
+
+          <a class="text-success small fw-bold text-decoration-none mt-3 d-inline-flex align-items-center gap-1" href="https://pmsuryaghar.gov.in/" target="_blank" rel="noopener">
+            <span>Verify on National PM Surya Ghar Portal</span>
+            <i class="bi bi-box-arrow-up-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     PERSONALIZED SOLAR PLAN / QUOTATION PREVIEW MODAL
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="planModal" tabindex="-1" aria-labelledby="planModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+      <div class="modal-header text-white p-4" style="background:linear-gradient(135deg,#072419 0%,#0D3B2A 100%)">
+        <div>
+          <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold mb-1">OFFICIAL QUOTATION PREVIEW</span>
+          <h4 class="modal-title fw-bold" id="planModalLabel" style="font-family:'Syne',sans-serif">SuryaVayu Personalized Solar Plan</h4>
+          <small class="text-white-75">Clean-Tech Sizing &amp; Financial Return Assessment</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 p-md-5">
+        <div class="row g-4 mb-4">
+          <div class="col-md-6 border-end-md">
+            <h6 class="fw-bold text-dark text-uppercase small" style="letter-spacing:0.05em">Property &amp; Sizing Specs</h6>
+            <table class="table table-sm table-borderless mt-2 small">
+              <tr><td class="text-muted">Property Type:</td><td class="fw-bold text-end" id="qpProperty">Residential</td></tr>
+              <tr><td class="text-muted">Location / DISCOM:</td><td class="fw-bold text-end" id="qpLocation">Ahmedabad, Gujarat</td></tr>
+              <tr><td class="text-muted">Monthly Bill:</td><td class="fw-bold text-end" id="qpBill">₹6,000</td></tr>
+              <tr><td class="text-muted">Recommended Capacity:</td><td class="fw-bold text-success text-end" id="qpSystem">3.3 kW Array</td></tr>
+              <tr><td class="text-muted">Panel Count:</td><td class="fw-bold text-end" id="qpPanels">6 Panels</td></tr>
+              <tr><td class="text-muted">Estimated Monthly Yield:</td><td class="fw-bold text-end" id="qpMonthlyGen">420 kWh</td></tr>
+              <tr><td class="text-muted">Battery Storage:</td><td class="fw-bold text-end" id="qpBattery">Grid-Tie Only</td></tr>
+            </table>
+          </div>
+
+          <div class="col-md-6">
+            <h6 class="fw-bold text-dark text-uppercase small" style="letter-spacing:0.05em">Financial Investment Breakdown</h6>
+            <div class="p-3 rounded-3 bg-light border mb-3">
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Gross Project Cost:</span>
+                <strong class="text-dark" id="qpGrossCost">₹2,04,600</strong>
+              </div>
+              <div class="d-flex justify-content-between small text-success mb-1">
+                <span>PM Surya Ghar DBT Subsidy:</span>
+                <strong id="qpSubsidy">− ₹78,000</strong>
+              </div>
+              <hr class="my-2"/>
+              <div class="d-flex justify-content-between">
+                <strong class="text-dark">Your Net Investment:</strong>
+                <strong class="text-success fs-5" id="qpNetCost">₹1,26,600</strong>
+              </div>
+            </div>
+
+            <div class="row g-2 text-center small">
+              <div class="col-6 p-2 rounded bg-success bg-opacity-10 border border-success border-opacity-25">
+                <span class="text-muted d-block">Monthly Savings</span>
+                <strong class="text-success fs-6" id="qpSavings">₹2,980</strong>
+              </div>
+              <div class="col-6 p-2 rounded bg-warning bg-opacity-10 border border-warning border-opacity-25">
+                <span class="text-muted d-block">Payback Period</span>
+                <strong class="text-dark fs-6" id="qpPayback">3.8 Yrs</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-warning py-2 px-3 small rounded-3 d-flex align-items-center gap-2 mb-4">
+          <i class="bi bi-info-circle-fill text-warning fs-5 flex-shrink-0"></i>
+          <div>
+            <strong>Transparent Planning Disclaimer:</strong> These are preliminary estimates using the displayed fixed assumptions, not a location-specific irradiance model. A qualified survey must assess orientation, shading, structure and sanctioned load; official DISCOM approval is separate.
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 flex-wrap">
+          <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Close</button>
+          <a class="btn btn-warning px-4 py-2 fw-bold shadow" id="qpProceedBtn" href="booking.html">
+            <i class="bi bi-calendar-check-fill me-1"></i>Book Free Audit with This Plan →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/energy-calculations.js"></script>
+<script src="../js/main.js"></script>
+<script>
+(() => {
+  let tier = { eff: 0.80, price: 62000 };
+  const $ = id => document.getElementById(id);
+  const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const fmt = n => Math.round(n).toLocaleString('en-IN');
+
+  let currentActualKw = 3.3;
+  let currentCost = 204600;
+  let currentSub = 78000;
+  let currentNet = 126600;
+  let currentSavings = 2980;
+  let currentGen = 420;
+  let currentPanels = 6;
+  let currentPayback = 3.8;
+
+  window.setBillPreset = function(val) {
+    if ($('calcBill')) {
+      $('calcBill').value = val;
+      manualUnits=false; calculate();
+    }
+  };
+
+  let manualUnits = false;
+  function calculate() {
+    const numeric=['calcImportRate','calcExportRate','calcCo2Factor'];
+    if(numeric.some(id=>!$(id).checkValidity())) { $('calcModelNote').textContent='Enter valid non-negative assumptions within the shown limits.'; return; }
+    const bill = +$('calcBill').value;
+    const roof = +$('calcRoof').value;
+    const hasBattery = $('calcBattery').checked;
+    const selectedState = $('calcState').selectedOptions[0];
+    const tariff = Number($('calcImportRate').value);
+    const exportRate = +selectedState.dataset.export;
+
+    const estimatedUnits = tariff>0?Math.round(bill / tariff):Number($('calcUnits').value);
+    if (!manualUnits) $('calcUnits').value = estimatedUnits;
+    const units = Number($('calcUnits').value);
+    $('calcUnitsOut').textContent = units + ' kWh';
+    const model = SuryaVayuEnergy.solarEstimate({monthlyUnits:units,roofSqft:roof,importRate:Number($('calcImportRate').value),exportRate:Number($('calcExportRate').value),category:$('calcProperty').value,state:selectedState.textContent.split(' (')[0],performanceRatio:tier.eff,pricePerKw:tier.price,batteryCost:hasBattery?95000:0,co2KgPerKwh:$('calcCo2Factor').value===''?null:Number($('calcCo2Factor').value)});
+    const {panels,capacityKw:actual,grossCost,subsidy:sub,netCost:netContribution}=model;
+    const generation=Math.round(model.generation),annual=Math.round(model.annualGeneration),selfUsed=Math.round(model.selfUsed),savings=Math.round(model.savings);
+    const payback=model.paybackYears===null?'Unavailable':model.paybackYears.toFixed(1);
+    const co2=model.co2Tonnes===null?null:model.co2Tonnes.toFixed(2);
+    $('calcModelNote').textContent = model.roofLimited ? 'Roof area limits this estimate. A site survey must confirm usable area and structural feasibility.' : 'Planning estimate only. A site survey and current DISCOM tariff are required before quotation.';
+
+    // Save for Modal
+    currentActualKw = actual;
+    currentCost = grossCost;
+    currentSub = sub;
+    currentNet = netContribution;
+    currentSavings = savings;
+    currentGen = generation;
+    currentPanels = panels;
+    currentPayback = payback;
+
+    $('calcBillOut').textContent = money(bill);
+    $('calcRoofOut').textContent = roof + ' sq ft';
+    $('calcSystem').textContent = Number(actual.toFixed(3)) + ' kW';
+    $('calcPanels').textContent = panels + ' × 550 W modules · ' + roof + ' sq ft roof';
+    $('calcGeneration').textContent = fmt(generation) + ' kWh';
+    $('calcAnnual').textContent = fmt(annual) + ' kWh';
+    $('calcSavings').textContent = money(savings);
+    $('calcPayback').textContent = payback + ' yrs';
+    $('calcCo2').textContent = co2===null?'Factor required':co2 + ' t/yr';
+    $('calcCost').textContent = money(grossCost);
+    $('calcSubsidy').textContent = money(sub);
+    $('calcNetCost').textContent = money(netContribution);
+    $('calcBatteryLabel').textContent = hasBattery ? '5 kWh LiFePO4 (+₹95k)' : 'Grid-Tie Only';
+    $('calcBand').textContent = sub ? money(sub) + ' conditional estimate' : 'No household CFA estimated';
+
+    const down = 25000;
+    const principal = Math.max(0, netContribution - down);
+    const r = 0.085 / 12;
+    const n = 60;
+    const emi = principal ? Math.round((principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)) : 0;
+    $('calcPrincipal').textContent = money(principal);
+    $('calcRepayment').textContent = money(emi * n);
+    $('chartProduction').textContent = fmt(generation) + ' kWh';
+    $('chartSelf').textContent = fmt(selfUsed) + ' kWh';
+
+    renderBars(generation, selfUsed);
+  }
+
+  function renderBars(production, self) {
+    const max = Math.max(production, 1);
+    const bars = ['Plan', 'Plan', 'Plan', 'Plan', 'Plan', 'Plan', 'Plan'];
+    $('calcBars').innerHTML = bars.map((day, i) => {
+      const p = Math.max(20, Math.round(((production) / max) * 100));
+      const u = Math.max(14, Math.round(((self) / max) * 100));
+      return '<div class="bar-col"><span class="prod" style="height:' + p + '%"></span><span class="use" style="height:' + u + '%"></span><small>' + day + '</small></div>';
+    }).join('');
+  }
+
+  window.openPlanModal = function() {
+    $('qpProperty').textContent = $('calcProperty')?.value || 'Residential';
+    $('qpLocation').textContent = $('calcLocation')?.value || 'Ahmedabad, Gujarat';
+    $('qpBill').textContent = money(+$('calcBill').value);
+    $('qpSystem').textContent = currentActualKw + ' kW Solar PV Array';
+    $('qpPanels').textContent = currentPanels + ' × 550W Tier-1 Panels';
+    $('qpMonthlyGen').textContent = fmt(currentGen) + ' kWh / month';
+    $('qpBattery').textContent = $('calcBattery').checked ? '5 kWh LiFePO4 Storage Included' : 'Grid-Tie (No Battery)';
+    $('qpGrossCost').textContent = money(currentCost);
+    $('qpSubsidy').textContent = '− ' + money(currentSub);
+    $('qpNetCost').textContent = money(currentNet);
+    $('qpSavings').textContent = money(currentSavings) + ' / mo';
+    $('qpPayback').textContent = currentPayback + ' Yrs';
+
+    const proceedUrl = `booking.html?service=Solar+Panels&bill=${$('calcBill').value}&property=${encodeURIComponent($('calcProperty').value)}&req=${currentActualKw}+kW+Array`;
+    $('qpProceedBtn').href = proceedUrl;
+
+    const modal = new bootstrap.Modal(document.getElementById('planModal'));
+    modal.show();
+  };
+
+  ['calcBill', 'calcRoof', 'calcUnits', 'calcState', 'calcBattery', 'calcProperty', 'calcImportRate', 'calcExportRate', 'calcCo2Factor'].forEach(id => {
+    const update = () => { if(id==='calcUnits')manualUnits=true; if(id==='calcBill'||id==='calcState')manualUnits=false; calculate(); };
+    $(id)?.addEventListener('input', update);
+    $(id)?.addEventListener('change', update);
+  });
+
+  document.querySelectorAll('.tier').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.tier').forEach(x => x.classList.remove('active'));
+      button.classList.add('active');
+      tier = { eff: +button.dataset.eff, price: +button.dataset.price };
+      calculate();
+    });
+  });
+
+  $('printEstimate')?.addEventListener('click', () => window.print());
+
+  calculate();
+})();
+</script>
+</body>
+</html>

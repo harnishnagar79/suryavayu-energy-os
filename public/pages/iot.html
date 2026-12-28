@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>IoT Solar Monitor — SuryaVayu</title>
+<meta name="description" content="Live solar panel voltage, current, power and energy from an ESP32 + INA219 sensor."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<style>@media (max-width:575.98px){.iot-metric-num{font-size:1.25rem!important}}</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body style="background:var(--sv-bg);min-height:100vh">
+
+<nav class="navbar sv-navbar light fixed-top px-3 px-md-4" style="height:64px">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="../index.html">
+      <span class="sv-navbar-logo-badge" style="width:34px;height:34px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
+          <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
+        </svg>
+      </span>
+      <span style="font-family:'Syne',sans-serif;font-weight:800;color:var(--sv-dark);font-size:1.05rem;letter-spacing:-0.02em">SURYAVAYU</span>
+      <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 ms-1" style="font-size:0.65rem">IoT</span>
+    </a>
+    <div class="d-flex align-items-center gap-2">
+      <a id="backLink" href="dashboard.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+      <span class="d-none d-md-inline text-dark small fw-bold" id="navUserName">Loading...</span>
+      <button class="btn btn-outline-danger btn-sm" onclick="logout()" title="Sign Out"><i class="bi bi-box-arrow-right"></i></button>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:80px;background:var(--sv-bg);min-height:100vh">
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+      <div>
+        <span class="section-badge"><i class="bi bi-cpu me-1"></i>IOT SOLAR MONITOR</span>
+        <h3 class="fw-bold mb-1" style="font-family:'Syne',sans-serif">Solar Panel Monitor</h3>
+        <p class="text-muted small mb-0">Real voltage, current, power and energy from your ESP32 + INA219 sensor. Readings refresh every 10 seconds.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <select id="rangeSelect" class="form-select form-select-sm" style="width:auto" aria-label="History range">
+          <option value="today">Last 24 hours</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+          <option value="all">All history</option>
+        </select>
+        <button id="btnRegisterDevice" class="btn btn-warning btn-sm fw-bold d-none" onclick="openRegisterModal()">
+          <i class="bi bi-plus-lg me-1"></i>Register device
+        </button>
+      </div>
+    </div>
+
+    <div id="pageAlert" class="alert alert-info small py-2 d-none" role="status"></div>
+
+    <div class="card p-3 mb-3" style="border-radius:18px">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0"><i class="bi bi-hdd-network me-1 text-success"></i>Devices</h6>
+        <small class="text-muted" id="deviceCountLabel"></small>
+      </div>
+      <div id="deviceList" class="d-flex flex-wrap gap-2">
+        <span class="text-muted small">Loading devices...</span>
+      </div>
+    </div>
+
+    <div id="monitorArea" class="d-none">
+      <div id="connectionBanner" class="alert small py-2" role="status"></div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-2">
+          <div class="card stat-card stat-gold p-3 h-100">
+            <div class="text-muted small">Voltage (V)</div>
+            <div class="stat-num mt-1 iot-metric-num" id="mVoltage" style="font-size:1.55rem">—</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <div class="card stat-card stat-blue p-3 h-100">
+            <div class="text-muted small">Current (mA)</div>
+            <div class="stat-num mt-1 iot-metric-num" id="mCurrent" style="font-size:1.55rem">—</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <div class="card stat-card stat-green p-3 h-100">
+            <div class="text-muted small">Power (W)</div>
+            <div class="stat-num mt-1 iot-metric-num" id="mPower" style="font-size:1.55rem">—</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <div class="card stat-card p-3 h-100">
+            <div class="text-muted small">Total energy</div>
+            <div class="fw-bold mt-1" id="mEnergy" style="font-size:0.95rem">—</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <div class="card stat-card p-3 h-100">
+            <div class="text-muted small">Connection</div>
+            <div class="fw-bold mt-1" id="mState">—</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <div class="card stat-card p-3 h-100">
+            <div class="text-muted small">Last data received</div>
+            <div class="fw-bold mt-1" id="mLastSeen" style="font-size:0.9rem">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <h5 class="fw-bold mb-0">History charts</h5>
+        <span id="chartModeTag" class="badge bg-secondary d-none">Demo mode — simulated data</span>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+          <div class="card p-3 h-100" style="border-radius:18px">
+            <h6 class="fw-bold small mb-2">Power over time (W)</h6>
+            <div style="min-height:230px;position:relative"><canvas id="chartPower" height="210"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card p-3 h-100" style="border-radius:18px">
+            <h6 class="fw-bold small mb-2">Voltage over time (V)</h6>
+            <div style="min-height:230px;position:relative"><canvas id="chartVoltage" height="210"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card p-3 h-100" style="border-radius:18px">
+            <h6 class="fw-bold small mb-2">Current over time (mA)</h6>
+            <div style="min-height:230px;position:relative"><canvas id="chartCurrent" height="210"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card p-3 h-100" style="border-radius:18px">
+            <h6 class="fw-bold small mb-2">Daily energy (Wh)</h6>
+            <div style="min-height:230px;position:relative"><canvas id="chartDaily" height="210"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="emptyState" class="card p-5 text-center text-muted" style="border-radius:18px">
+      <div class="empty-state-icon mx-auto"><i class="bi bi-cpu"></i></div>
+      <h6 class="fw-bold mt-3">No solar devices yet</h6>
+      <p class="small mb-0" id="emptyStateText">Ask the boss to register an ESP32 solar device, or register one if you are the boss.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Register device modal (boss only) -->
+<div class="modal fade" id="registerDeviceModal" tabindex="-1" aria-labelledby="registerDeviceTitle">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="registerDeviceTitle"><i class="bi bi-cpu text-warning me-2"></i>Register solar device</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="registerDeviceForm" class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="regDeviceId">Device ID *</label>
+            <input id="regDeviceId" class="form-control" required maxlength="50" placeholder="SV_SOLAR_001"/>
+            <small class="text-muted">Letters, numbers, underscore or dash. This must match the firmware.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" for="regDeviceName">Device name *</label>
+            <input id="regDeviceName" class="form-control" required maxlength="100" placeholder="Terrace panel 1"/>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-semibold small" for="regCustomer">Customer (optional)</label>
+            <select id="regCustomer" class="form-select"><option value="">No customer assigned</option></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small" for="regCapacity">Panel size (kWp)</label>
+            <input id="regCapacity" class="form-control" type="number" min="0.01" max="999" step="0.01" value="1"/>
+          </div>
+          <div class="col-12"><div id="registerAlert" class="alert alert-danger small py-2 d-none" role="alert"></div></div>
+          <div class="col-12 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-warning fw-bold px-4" id="registerSubmitBtn">Register device</button>
+          </div>
+        </form>
+
+        <div id="tokenReveal" class="alert alert-warning mt-3 mb-0 d-none" role="status">
+          <div class="fw-bold mb-1"><i class="bi bi-key-fill me-1"></i>Copy this device token now</div>
+          <p class="small mb-2">This token is shown only once. The server stores only a hash. Paste it into the ESP32 sketch as <code>DEVICE_TOKEN</code>. Do not share it or put it in the frontend code.</p>
+          <div class="small text-muted mb-1">Device ID: <span id="tokenDeviceId" class="fw-bold"></span></div>
+          <div class="input-group">
+            <input id="tokenValue" class="form-control font-monospace" readonly aria-label="Device token"/>
+            <button class="btn btn-outline-dark" type="button" onclick="copyToken()">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+let iotDevices = [];
+let selectedDeviceId = null;
+let iotCharts = {};
+let isBoss = false;
+let refreshTimer = null;
+
+function formatWhen(value) {
+  if (!value) return 'Never';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return 'Unknown';
+  return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+function setPageAlert(message, type) {
+  const el = document.getElementById('pageAlert');
+  if (!el) return;
+  if (!message) { el.className = 'alert alert-info small py-2 d-none'; el.textContent = ''; return; }
+  el.className = 'alert alert-' + (type || 'info') + ' small py-2';
+  el.textContent = message;
+}
+
+function stateLabel(device) {
+  if (device.demo || device.mode === 'simulation') return { text: 'Demo mode', cls: 'bg-warning text-dark' };
+  if (device.connection_state === 'connected' && device.connected) return { text: 'Connected', cls: 'bg-success' };
+  return { text: 'Disconnected', cls: 'bg-secondary' };
+}
+
+function renderDeviceList() {
+  const host = document.getElementById('deviceList');
+  host.replaceChildren();
+  setText('deviceCountLabel', iotDevices.length ? iotDevices.length + ' device(s)' : '');
+  if (!iotDevices.length) {
+    host.append(svNode('span', 'text-muted small', 'No devices registered.'));
+    return;
+  }
+  for (const device of iotDevices) {
+    const active = device.device_id === selectedDeviceId;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm text-start border rounded-3 p-2' + (active ? ' border-warning bg-warning bg-opacity-10' : ' bg-white');
+    btn.dataset.deviceId = device.device_id;
+    const top = document.createElement('div');
+    top.className = 'd-flex align-items-center gap-2';
+    top.append(svNode('strong', 'small text-dark', device.device_name || device.device_id));
+    const badge = svNode('span', 'badge ' + stateLabel(device).cls, stateLabel(device).text);
+    if (stateLabel(device).text === 'Demo mode') badge.textContent = 'Demo mode';
+    top.append(badge);
+    if (device.demo || device.mode === 'simulation') top.append(svNode('span', 'badge bg-light text-dark border', 'Simulated'));
+    const sub = svNode('div', 'text-muted', device.device_id + (device.customer_name ? ' · ' + device.customer_name : '') + ' · Last data: ' + formatWhen(device.last_data_at));
+    sub.style.fontSize = '0.68rem';
+    btn.append(top, sub);
+    btn.addEventListener('click', () => selectDevice(device.device_id));
+    host.append(btn);
+  }
+}
+
+function selectDevice(deviceId) {
+  selectedDeviceId = deviceId;
+  renderDeviceList();
+  loadDeviceDetail();
+}
+
+function showEmpty(message) {
+  document.getElementById('monitorArea').classList.add('d-none');
+  document.getElementById('emptyState').classList.remove('d-none');
+  if (message) setText('emptyStateText', message);
+}
+
+async function loadDevices() {
+  try {
+    const data = await api('/api/iot/solar/devices');
+    iotDevices = data.devices || [];
+    if (!iotDevices.length) {
+      selectedDeviceId = null;
+      showEmpty(isBoss ? 'Register your first ESP32 solar device with the button above.' : 'No solar device is assigned to you yet. Ask the boss to register a device and assign it to your account.');
+      renderDeviceList();
+      return;
+    }
+    if (!selectedDeviceId || !iotDevices.some(d => d.device_id === selectedDeviceId)) selectedDeviceId = iotDevices[0].device_id;
+    renderDeviceList();
+    await loadDeviceDetail();
+  } catch (err) {
+    setPageAlert(err.message || 'Could not load devices.', 'danger');
+    showEmpty('Could not load devices. ' + (err.message || ''));
+  }
+}
+
+function renderLive(data) {
+  const device = data.device || {};
+  const reading = data.reading || {};
+  const demo = !!(device.demo || device.mode === 'simulation' || data.data_source === 'simulation');
+  const live = !!(data.is_live && device.connection_state === 'connected' && !demo);
+  const banner = document.getElementById('connectionBanner');
+  const chartTag = document.getElementById('chartModeTag');
+
+  if (demo) {
+    banner.className = 'alert alert-warning small py-2';
+    banner.textContent = 'Demo mode — these are simulated values for testing only. They are not real solar readings and are never saved as real data.';
+    chartTag.classList.remove('d-none');
+  } else if (live && reading && reading.reading_timestamp) {
+    banner.className = 'alert alert-success small py-2';
+    banner.textContent = 'Connected — receiving real sensor readings. Last data: ' + formatWhen(reading.reading_timestamp) + '.';
+    chartTag.classList.add('d-none');
+  } else if (reading && reading.reading_timestamp) {
+    banner.className = 'alert alert-secondary small py-2';
+    banner.textContent = 'Disconnected — no recent reading (timeout ' + (device.offline_timeout_seconds || data.offline_timeout_seconds || 60) + ' seconds). Showing the last saved reading from ' + formatWhen(reading.reading_timestamp) + '. This is not live data.';
+    chartTag.classList.add('d-none');
+  } else {
+    banner.className = 'alert alert-secondary small py-2';
+    banner.textContent = 'Disconnected — no real reading has arrived from this device yet.';
+    chartTag.classList.add('d-none');
+  }
+
+  if (demo) {
+    setText('mVoltage', (Number(reading.voltage) || 0).toFixed(2) + ' V (Demo)');
+    setText('mCurrent', (Number(reading.current) || 0).toFixed(1) + ' mA (Demo)');
+    setText('mPower', (Number(reading.power_w) || 0).toFixed(3) + ' W (Demo)');
+    setText('mEnergy', reading.energy_total_kwh != null ? (Number(reading.energy_total_kwh) || 0).toFixed(2) + ' kWh (Demo)' : 'Demo');
+    setText('mState', 'Demo mode');
+    setText('mLastSeen', 'Demo (not real data)');
+  } else {
+    setText('mVoltage', reading.voltage != null ? Number(reading.voltage).toFixed(2) + ' V' : 'Not measured');
+    setText('mCurrent', reading.current != null ? Number(reading.current).toFixed(1) + ' mA' : 'Not measured');
+    setText('mPower', reading.power_w != null ? Number(reading.power_w).toFixed(3) + ' W' : 'Not measured');
+    if (reading.total_energy_wh != null) {
+      setText('mEnergy', Number(reading.total_energy_wh).toFixed(4) + ' Wh (' + (Number(reading.total_energy_wh) / 1000).toFixed(6) + ' kWh)');
+    } else {
+      setText('mEnergy', 'Not measured');
+    }
+    setText('mState', live ? 'Connected' : 'Disconnected');
+    setText('mLastSeen', reading.reading_timestamp ? formatWhen(reading.reading_timestamp) : 'Never');
+  }
+}
+
+function makeChart(canvasId, config) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || typeof Chart === 'undefined') return;
+  if (iotCharts[canvasId]) iotCharts[canvasId].destroy();
+  iotCharts[canvasId] = new Chart(canvas.getContext('2d'), config);
+}
+
+function renderCharts(history, live) {
+  const points = Array.isArray(history.points) ? history.points : [];
+  const daily = Array.isArray(history.daily) ? history.daily : [];
+  const demo = !!(history.demo || history.mode === 'simulation' || history.data_source === 'simulation');
+  const labels = points.map(p => new Date(p.timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+  const baseOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { ticks: { maxTicksLimit: 8 } } }
+  };
+  const lineConfig = (label, data, color) => ({
+    type: 'line',
+    data: { labels, datasets: [{ label, data, borderColor: color, backgroundColor: color + '22', borderWidth: 2, pointRadius: 2, tension: 0.25, fill: true }] },
+    options: baseOptions
+  });
+  makeChart('chartPower', lineConfig(demo ? 'Power (W) — Demo mode' : 'Power (W)', points.map(p => Number(p.power_w)), '#0D9488'));
+  makeChart('chartVoltage', lineConfig(demo ? 'Voltage (V) — Demo mode' : 'Voltage (V)', points.map(p => Number(p.voltage)), '#F59E0B'));
+  makeChart('chartCurrent', lineConfig(demo ? 'Current (mA) — Demo mode' : 'Current (mA)', points.map(p => Number(p.current)), '#2563EB'));
+  makeChart('chartDaily', {
+    type: 'bar',
+    data: {
+      labels: daily.map(d => d.date),
+      datasets: [{ label: demo ? 'Daily energy (Wh) — Demo mode' : 'Daily energy (Wh)', data: daily.map(d => Number(d.energy_wh)), backgroundColor: 'rgba(5,150,105,0.75)', borderRadius: 5 }]
+    },
+    options: baseOptions
+  });
+}
+
+async function loadDeviceDetail() {
+  if (!selectedDeviceId) { showEmpty(); return; }
+  const range = document.getElementById('rangeSelect').value || 'today';
+  const id = encodeURIComponent(selectedDeviceId);
+  try {
+    const [live, history] = await Promise.all([
+      api('/api/iot/solar/live/' + id),
+      api('/api/iot/solar/history/' + id + '?range=' + encodeURIComponent(range))
+    ]);
+    document.getElementById('emptyState').classList.add('d-none');
+    document.getElementById('monitorArea').classList.remove('d-none');
+    renderLive(live);
+    renderCharts(history, live);
+  } catch (err) {
+    setPageAlert(err.message || 'Could not load device data.', 'danger');
+    showEmpty('Could not load this device. ' + (err.message || ''));
+  }
+}
+
+async function refreshAll() {
+  if (document.hidden) return;
+  if (CU) await loadDevices();
+}
+
+async function openRegisterModal() {
+  if (!isBoss) return;
+  const alertEl = document.getElementById('registerAlert');
+  alertEl.classList.add('d-none');
+  document.getElementById('registerDeviceForm').reset();
+  document.getElementById('regCapacity').value = '1';
+  try {
+    const d = await api('/api/users/customers');
+    const sel = document.getElementById('regCustomer');
+    sel.replaceChildren();
+    sel.append(new Option('No customer assigned', ''));
+    for (const c of d.customers || []) sel.append(new Option(c.name + ' (' + c.phone + ')', String(c.id)));
+  } catch (err) { /* customer list is optional */ }
+  new bootstrap.Modal(document.getElementById('registerDeviceModal')).show();
+}
+
+async function registerDevice(event) {
+  if (event) event.preventDefault();
+  const alertEl = document.getElementById('registerAlert');
+  alertEl.classList.add('d-none');
+  const deviceId = document.getElementById('regDeviceId').value.trim().toUpperCase();
+  const deviceName = document.getElementById('regDeviceName').value.trim();
+  const customerValue = document.getElementById('regCustomer').value;
+  const capacity = Number(document.getElementById('regCapacity').value);
+  if (!/^[A-Z0-9_-]{1,50}$/.test(deviceId)) {
+    alertEl.textContent = 'Device ID must use letters, numbers, underscore or dash (max 50 characters).';
+    alertEl.classList.remove('d-none');
+    return;
+  }
+  if (!deviceName) {
+    alertEl.textContent = 'Enter a device name.';
+    alertEl.classList.remove('d-none');
+    return;
+  }
+  const btn = document.getElementById('registerSubmitBtn');
+  btn.disabled = true;
+  try {
+    const data = await api('/api/iot/devices', 'POST', {
+      device_id: deviceId,
+      device_name: deviceName,
+      mode: 'hardware',
+      capacity_kw: Number.isFinite(capacity) && capacity > 0 ? capacity : 1,
+      customer_id: customerValue ? Number(customerValue) : null
+    });
+    const token = data.device_token || data.deviceKey || '';
+    setText('tokenDeviceId', data.device_id || deviceId);
+    const tokenInput = document.getElementById('tokenValue');
+    tokenInput.value = token;
+    document.getElementById('tokenReveal').classList.remove('d-none');
+    document.getElementById('registerDeviceForm').classList.add('d-none');
+    selectedDeviceId = data.device_id || deviceId;
+    showToast('Device registered. Copy the token now; it is shown only once.', 'success');
+    await loadDevices();
+  } catch (err) {
+    alertEl.textContent = err.message || 'Could not register device.';
+    alertEl.classList.remove('d-none');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function copyToken() {
+  const input = document.getElementById('tokenValue');
+  if (!input || !input.value) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(input.value).then(() => showToast('Token copied.', 'success')).catch(() => { input.select(); });
+  } else {
+    input.select();
+  }
+}
+
+function resetRegisterModal() {
+  // Clear the one-time token from the page when the modal closes.
+  const input = document.getElementById('tokenValue');
+  if (input) input.value = '';
+  setText('tokenDeviceId', '');
+  document.getElementById('tokenReveal').classList.add('d-none');
+  document.getElementById('registerDeviceForm').classList.remove('d-none');
+  document.getElementById('registerAlert').classList.add('d-none');
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('registerDeviceForm').addEventListener('submit', registerDevice);
+  document.getElementById('rangeSelect').addEventListener('change', loadDeviceDetail);
+  document.getElementById('registerDeviceModal').addEventListener('hidden.bs.modal', resetRegisterModal);
+  try {
+    const { user } = await api('/api/auth/me');
+    if (!user) { window.location.href = 'login.html'; return; }
+    CU = user;
+    setText('navUserName', user.name || 'Account');
+    isBoss = user.role === 'boss';
+    const backLink = document.getElementById('backLink');
+    backLink.href = isBoss || user.role === 'employee' ? 'admin.html' : 'dashboard.html';
+    backLink.innerHTML = '<i class="bi bi-arrow-left me-1"></i>' + (isBoss || user.role === 'employee' ? 'Admin' : 'Dashboard');
+    if (isBoss) document.getElementById('btnRegisterDevice').classList.remove('d-none');
+    await loadDevices();
+    refreshTimer = setInterval(refreshAll, 10000);
+  } catch (err) {
+    setPageAlert(err.message || 'Could not load your session.', 'danger');
+  }
+});
+</script>
+</body>
+</html>

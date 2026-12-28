@@ -1,0 +1,12 @@
+SuryaVayu Energy OS - What's new (28 December 2026)
+
+1. Boss login: mobile 9484855042 with the 12-character boss password set in Render Environment only. No password is stored in this zip or the public repo.
+2. Seven starter staff accounts (site engineer, accountant, operations, sales, subsidy, technician, manager) are created once on first live start from BOOTSTRAP_STAFF_PASSWORD. The boss can Rename, Set Password, Deactivate or Remove staff in Field Engineers.
+3. Customer signup asks only name, mobile, email and a chosen password, then verifies the email with an OTP. Customers can sign in later with mobile OR email plus password, and can reset the password by email OTP.
+4. Brevo email OTP is supported next to Resend, chosen by EMAIL_PROVIDER. Brevo free sends 300 emails/day to any address with only a verified Gmail sender, no domain. Resend still works.
+5. Three starter customer login accounts are created once from BOOTSTRAP_CUSTOMER_PASSWORD. They are accounts only, not sample bookings or business rows.
+6. New My Work Entries page saves employee site visits, work notes, bookings, customers, payments and petrol entries in the database. Staff see their own entries; the boss sees every employee's entries.
+7. No demo rows are inserted on live start. Demo seed is local-only and refuses to run when HOSTED_DEMO_MODE=true or RENDER=true. A device shows Connected only while fresh real readings arrive.
+8. New migration 009 (MySQL) / 20261228000002_accounts_work_entries.sql (Postgres) adds pending_signups and employee_work_entries. Render runs migrations 001 to 009 on first start.
+9. Updated Render blueprint, Neon direct-connection guide, beginner Brevo setup steps, ESP32 sketch and firmware guide.
+10. No .env, keys, credentials or private storage are included.

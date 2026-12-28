@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Government Clean Energy Subsidies — SuryaVayu</title>
+<meta name="description" content="Planning guidance and local application tracking for PM Surya Ghar Muft Bijli Yojana and GEDA schemes."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+</head>
+<body style="background:var(--sv-bg);min-height:100vh">
+
+<div id="navbarMount" data-theme="light"></div>
+
+<div class="container py-5" style="padding-top:110px!important;max-width:780px">
+  <div class="text-center mb-4">
+    <span class="section-badge badge-amber"><i class="bi bi-bank2 me-1"></i>RESIDENTIAL SUBSIDY INFORMATION</span>
+    <h2 class="fw-bold mb-2">Check Potential Residential CFA</h2>
+    <p class="text-muted small mb-0">Eligible households may receive government assistance after the official application, installation and approval process. This app records manual assistance only.</p>
+  </div>
+
+  <!-- HERO SUBSIDY SHOWCASE -->
+  <div class="card mb-4 p-4 p-md-5 text-white" style="background:linear-gradient(135deg,#072419 0%,#0D3B2A 50%,#B45309 100%);border:none;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
+    <div class="row align-items-center g-4">
+      <div class="col-md-8">
+        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold mb-2">FLAGSHIP CENTRAL SCHEME</span>
+        <h3 class="fw-bold mb-1" style="font-family:'Syne',sans-serif">PM Surya Ghar Yojana</h3>
+        <p class="text-white-75 small mb-3">Conditional central assistance for eligible residential installations, subject to current scheme, DISCOM and approval requirements.</p>
+        <div class="d-flex align-items-baseline gap-2">
+          <span class="fw-bold" style="font-size:2.8rem;font-family:'Syne',sans-serif;color:var(--sv-gold-light);line-height:1">₹78,000</span>
+          <span class="text-white-50 small">General-category household cap</span>
+        </div>
+      </div>
+      <div class="col-md-4 text-center text-md-end">
+        <div class="p-3 rounded-4 d-inline-flex align-items-center justify-content-center" style="background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);width:100px;height:100px">
+          <i class="bi bi-shield-fill-check display-4 text-warning"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 1: PM SURYA GHAR -->
+  <div class="card mb-3 p-4" style="border-radius:20px">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div>
+        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 mb-2">CENTRAL INCENTIVE</span>
+        <h5 class="fw-bold mb-1">PM Surya Ghar: Muft Bijli Yojana</h5>
+        <div class="fw-bold fs-4 text-success" style="font-family:'Syne',sans-serif">₹30,000 to ₹78,000</div>
+      </div>
+      <button class="btn btn-outline-warning btn-sm fw-bold px-3" onclick="showToast('Redirecting to National PM Surya Ghar Portal...','info');window.open('https://pmsuryaghar.gov.in/','_blank')">
+        <span>Apply on Portal</span> <i class="bi bi-box-arrow-up-right"></i>
+      </button>
+    </div>
+    <p class="text-muted small mb-3">
+      ₹30,000 per kW for first 2 kW systems, plus ₹18,000 for the 3rd kW (capped at ₹78,000 for 3 kW and above). Fractional eligible capacity is prorated: 1.5 kW → ₹45,000 and 2.5 kW → ₹69,000 in general states. Special-category rates differ. Eligibility, DCR modules and official commissioning requirements apply; commercial/industrial consumers do not receive household CFA.
+    </p>
+    <div class="d-flex gap-2 flex-wrap">
+      <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1 text-success"></i>Check state-specific conditions</span>
+      <span class="badge bg-light text-dark border"><i class="bi bi-house me-1 text-primary"></i>Residential Rooftop</span>
+      <span class="badge bg-light text-dark border"><i class="bi bi-lightning-charge me-1 text-warning"></i>Based on eligible DC capacity</span>
+    </div>
+  </div>
+
+  <div class="card p-4 mb-3"><a class="btn btn-primary" href="subsidy-manage.html">Manage my application / Review applications</a><p class="small text-muted mt-2 mb-0">Local assistance records are separate from official portal submission and approval. Rates checked against the MNRE July 2025 guideline on 23 October 2026; later amendment text remains unverified. Confirm current rules before submitting.</p><a class="small" href="https://cdnbbsr.s3waas.gov.in/s3716e1b8c6cd17b771da77391355749f3/uploads/2025/07/202507081690964295.pdf" target="_blank" rel="noopener">MNRE guideline and proportional examples</a></div>
+  <!-- SCHEME 2: GEDA STATE SUBSIDY -->
+  <div class="card mb-3 p-4" style="border-radius:20px">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div>
+        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 mb-2">GUJARAT ENERGY DEVELOPMENT AGENCY</span>
+        <h5 class="fw-bold mb-1">Check current Gujarat assistance</h5>
+        <div class="fw-bold fs-4 text-success" style="font-family:'Syne',sans-serif">Current eligibility must be confirmed</div>
+      </div>
+      <button class="btn btn-outline-success btn-sm fw-bold px-3" onclick="showToast('Connecting with GEDA State Portal...','info');window.open('https://geda.gujarat.gov.in/','_blank')">
+        <span>GEDA Scheme</span> <i class="bi bi-box-arrow-up-right"></i>
+      </button>
+    </div>
+    <p class="text-muted small mb-3">
+      The historical GEDA 2018–19 scheme included a state subsidy capped at ₹20,000. That document expired on 31 March 2019 and does not prove a current automatic add-on. Check the current government order before including state assistance in a quotation.
+    </p>
+    <div class="d-flex gap-2 flex-wrap">
+      <span class="badge bg-light text-dark border"><i class="bi bi-pin-map me-1 text-success"></i>Gujarat State Specific</span>
+      <span class="badge bg-light text-dark border"><i class="bi bi-buildings me-1 text-primary"></i>No automatic entitlement</span>
+    </div>
+  </div>
+
+  <!-- SCHEME 3: NET METERING -->
+  <div class="card mb-4 p-4" style="border-radius:20px">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div>
+        <span class="badge bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-50 px-2 py-1 mb-2">GRID EXPORT TARIFFS</span>
+        <h5 class="fw-bold mb-1">DISCOM Net Metering Credits (PGVCL/DGVCL/UGVCL/MGVCL)</h5>
+        <div class="fw-bold fs-4 text-primary" style="font-family:'Syne',sans-serif">Confirm your applicable tariff</div>
+      </div>
+      <a href="dashboard.html" class="btn btn-outline-primary btn-sm fw-bold px-3">
+        <span>Monitor Solar Yield</span> <i class="bi bi-speedometer2"></i>
+      </a>
+    </div>
+    <p class="text-muted small mb-3">
+      Export settlement depends on the approved metering arrangement, applicable DISCOM/GERC order and commissioning date. Do not assume exports receive the retail tariff. Obtain current written terms from your DISCOM.
+    </p>
+    <div class="d-flex gap-2 flex-wrap">
+      <span class="badge bg-light text-dark border"><i class="bi bi-cpu me-1 text-info"></i>Smart Bi-Directional Meter</span>
+      <span class="badge bg-light text-dark border"><i class="bi bi-calendar-event me-1 text-success"></i>Monthly / Quarterly Billing Settlement</span>
+    </div>
+  </div>
+
+  <!-- STEP-BY-STEP PROCESS FLOW -->
+  <div class="card p-4 mb-4" style="border-radius:20px">
+    <span class="section-badge"><i class="bi bi-diagram-3-fill me-1"></i>MANUAL ASSISTANCE WORKFLOW</span>
+    <h5 class="fw-bold mb-3">External Steps Required for Subsidy</h5>
+    
+    <div class="row g-3">
+      <div class="col-md-3 text-center">
+        <div class="p-3 rounded-3 bg-light mb-2">
+          <i class="bi bi-clipboard2-check fs-2 text-warning"></i>
+        </div>
+        <strong class="d-block small">1. Application</strong>
+        <span class="text-muted" style="font-size:0.75rem">Applicant or authorized installer submits through the official portal</span>
+      </div>
+      <div class="col-md-3 text-center">
+        <div class="p-3 rounded-3 bg-light mb-2">
+          <i class="bi bi-wrench-adjustable fs-2 text-success"></i>
+        </div>
+        <strong class="d-block small">2. Installation</strong>
+        <span class="text-muted" style="font-size:0.75rem">Qualified installer selects compliant equipment and records installation</span>
+      </div>
+      <div class="col-md-3 text-center">
+        <div class="p-3 rounded-3 bg-light mb-2">
+          <i class="bi bi-speedometer fs-2 text-info"></i>
+        </div>
+        <strong class="d-block small">3. Net Meter</strong>
+        <span class="text-muted" style="font-size:0.75rem">DISCOM inspection and commissioning must be confirmed externally</span>
+      </div>
+      <div class="col-md-3 text-center">
+        <div class="p-3 rounded-3 bg-light mb-2">
+          <i class="bi bi-cash-stack fs-2 text-primary"></i>
+        </div>
+        <strong class="d-block small">4. Direct Credit</strong>
+        <span class="text-muted" style="font-size:0.75rem">Government determines eligibility and any payment; local status is not proof</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALL TO ACTION -->
+  <div class="card p-4 p-md-5 text-center" style="border-radius:24px;background:linear-gradient(135deg,#ECFDF5 0%,#D1FAE5 100%);border:1.5px solid rgba(5,150,105,0.3)">
+    <h4 class="fw-bold text-success mb-2">Keep Your Assistance Records Together</h4>
+    <p class="text-muted small mb-4" style="max-width:540px;margin:0 auto">Record your application and supporting documents for your installer to review. Official submission, feasibility approval and subsidy payment are completed separately through the authorized portal and DISCOM.</p>
+    <div>
+      <a href="booking.html" class="btn btn-primary px-5 py-3 fw-bold shadow-sm">
+        <i class="bi bi-calendar-check me-2"></i>Request Site Visit & Manual Assistance
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>

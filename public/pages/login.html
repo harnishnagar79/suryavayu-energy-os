@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Sign In — SuryaVayu Clean Tech</title>
+<meta name="description" content="Sign in to SuryaVayu with mobile or email OTP. Staff sign in with a password or request staff access."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<style>
+  :root{
+    --lv-green:#059669;--lv-green-dark:#047857;--lv-dark:#071912;--lv-gold:#F59E0B;
+    --lv-ink:#0F172A;--lv-muted:#52645B;--lv-border:#DCE7E1;--lv-soft:#ECFDF5;
+  }
+  body.login-page{
+    background:linear-gradient(160deg,#061B12 0%,#0A291D 60%,#0E3827 100%);
+    min-height:100vh;color:var(--lv-ink);font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .login-main{min-height:100vh;padding-top:88px;padding-bottom:40px;display:flex;align-items:center;}
+  .login-grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:center;width:100%;max-width:1080px;margin:0 auto;}
+  @media (min-width:992px){
+    .login-grid{grid-template-columns:1.05fr 0.95fr;gap:56px;}
+  }
+  .login-hero{color:#FFFFFF;padding-right:8px;}
+  .login-hero .hero-kicker{
+    display:inline-flex;align-items:center;gap:8px;font-size:0.78rem;font-weight:700;letter-spacing:0.08em;
+    text-transform:uppercase;color:#A7F3D0;background:rgba(5,150,105,0.22);
+    border:1px solid rgba(167,243,208,0.25);border-radius:999px;padding:8px 14px;margin-bottom:18px;
+  }
+  .login-hero h1{
+    font-family:'Syne',sans-serif;font-weight:800;line-height:1.06;letter-spacing:-0.02em;
+    color:#FFFFFF;font-size:2.4rem;margin-bottom:16px;
+  }
+  .login-hero h1 .hero-accent{color:#FBBF24;display:block;}
+  @media (min-width:1200px){.login-hero h1{font-size:3.1rem;}}
+  .login-hero p.hero-copy{color:rgba(255,255,255,0.82);font-size:1.02rem;line-height:1.65;max-width:30rem;margin-bottom:24px;}
+  .hero-points{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;max-width:30rem;}
+  .hero-points li{
+    display:flex;align-items:center;gap:12px;color:#E7F5EE;font-size:0.94rem;font-weight:600;
+    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px 14px;
+  }
+  .hero-points i{color:#FBBF24;font-size:1.15rem;flex:0 0 auto;}
+  .login-card{
+    border-radius:24px;background:#FFFFFF;border:1px solid rgba(255,255,255,0.25);
+    box-shadow:0 24px 64px rgba(0,0,0,0.42);padding:24px;width:100%;max-width:460px;margin:0 auto;
+  }
+  @media (min-width:768px){.login-card{padding:36px;}}
+  .login-brand-badge{
+    width:52px;height:52px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;
+    background:var(--lv-dark);color:#FFFFFF;margin-bottom:12px;
+  }
+  .login-card h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;margin-bottom:4px;color:var(--lv-ink);}
+  .login-sub{color:var(--lv-muted);font-size:0.92rem;margin-bottom:20px;}
+  .form-label{font-weight:700;font-size:0.86rem;color:#24332C;margin-bottom:6px;}
+  .sv-input{min-height:52px;font-size:16px;border-radius:14px;border:1.5px solid var(--lv-border);padding:12px 14px;}
+  .sv-input:focus{border-color:var(--lv-green);box-shadow:0 0 0 3px rgba(5,150,105,0.16);}
+  .input-group > .input-group-text{border-radius:14px 0 0 14px;border:1.5px solid var(--lv-border);border-right:0;background:#F6FAF7;min-height:52px;font-size:0.9rem;font-weight:600;color:#33463D;}
+  .input-group > .sv-input{border-radius:0 14px 14px 0;border-left:0;}
+  .input-group > .btn-outline-secondary{border-radius:0 14px 14px 0;border:1.5px solid var(--lv-border);border-left:0;min-width:52px;}
+  .sv-tap{min-height:52px;font-size:1rem;font-weight:700;border-radius:14px;padding:12px 18px;touch-action:manipulation;}
+  .btn-primary.sv-tap{background:linear-gradient(135deg,#059669,#047857);border:0;color:#FFFFFF;}
+  .btn-primary.sv-tap:hover,.btn-primary.sv-tap:focus{background:linear-gradient(135deg,#047857,#035F46);color:#FFFFFF;}
+  .btn-dark.sv-tap{background:var(--lv-dark);border:0;color:#FFFFFF;}
+  .btn-outline-secondary.sv-tap{border:1.5px solid var(--lv-border);color:#24332C;background:#FFFFFF;}
+  .link-btn{
+    background:none;border:0;padding:8px 4px;color:var(--lv-green-dark);font-weight:700;font-size:0.92rem;
+    text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer;
+  }
+  .link-btn:hover,.link-btn:focus{color:#035F46;}
+  .login-divider{border:0;border-top:1px solid var(--lv-border);margin:18px 0;}
+  .login-alt{font-size:0.9rem;color:var(--lv-muted);text-align:center;}
+  .form-hint{font-size:0.8rem;color:var(--lv-muted);margin-top:6px;line-height:1.45;}
+  .channel-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#F1F7F4;border:1px solid var(--lv-border);border-radius:14px;padding:5px;margin-bottom:18px;}
+  .channel-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border:0;border-radius:10px;background:transparent;color:#3D5248;font-weight:700;font-size:0.92rem;cursor:pointer;touch-action:manipulation;}
+  .channel-btn.active{background:#FFFFFF;color:var(--lv-green-dark);box-shadow:0 2px 8px rgba(7,25,18,0.1);}
+  .channel-btn:focus-visible{outline:2px solid var(--lv-green);outline-offset:2px;}
+  .otp-row{display:flex;gap:8px;justify-content:center;margin-bottom:18px;}
+  .otp-input{
+    width:46px;height:54px;text-align:center;font-size:1.25rem;font-weight:700;border-radius:12px;
+    border:1.5px solid var(--lv-border);padding:0;
+  }
+  .otp-input:focus{border-color:var(--lv-green);box-shadow:0 0 0 3px rgba(5,150,105,0.16);outline:none;}
+  .wait-icon{
+    width:64px;height:64px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    background:#FEF3C7;color:#B45309;font-size:1.7rem;margin-bottom:12px;
+  }
+  .wait-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;margin-bottom:8px;color:var(--lv-ink);}
+  .wait-copy{color:var(--lv-muted);font-size:0.94rem;line-height:1.55;margin-bottom:18px;}
+  details.recovery{margin-top:14px;border:1px solid var(--lv-border);border-radius:14px;padding:4px 14px;background:#FAFDFB;}
+  details.recovery summary{
+    cursor:pointer;font-weight:700;font-size:0.9rem;color:#24332C;padding:10px 0;min-height:44px;display:flex;align-items:center;
+  }
+  details.recovery[open]{padding-bottom:14px;}
+  .sv-navbar .container{flex-wrap:nowrap;gap:10px;}
+  .sv-navbar .navbar-brand{min-width:0;flex:0 1 auto;}
+  .login-nav-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+  .login-lang{
+    width:84px;min-height:38px;font-size:0.8rem;font-weight:600;border-radius:8px;
+    background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.28);color:#FFFFFF;padding:4px 8px;
+  }
+  .login-lang:focus{border-color:#A7F3D0;box-shadow:0 0 0 3px rgba(167,243,208,0.22);color:#FFFFFF;}
+  .login-lang option{color:#0F172A;background:#FFFFFF;}
+  .navbar .back-link{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;flex:0 0 auto;padding:8px 12px;}
+  @media (max-width:575.98px){
+    .sv-navbar .container{gap:6px;}
+    .sv-navbar .navbar-brand{gap:6px!important;}
+    .sv-navbar .navbar-brand span:last-child{font-size:0.92rem;}
+    .sv-navbar .navbar-brand .sv-navbar-logo-badge{width:30px!important;height:30px!important;}
+    .login-main{padding-top:92px;align-items:flex-start;}
+    .login-card{padding:22px 18px;border-radius:20px;}
+    .otp-input{width:42px;height:50px;}
+    .login-lang{width:66px;padding:4px 4px;font-size:0.74rem;}
+    .login-nav-actions{gap:6px;}
+    .navbar .back-link{padding:8px 10px;font-size:0.85rem;}
+    .navbar .back-link .d-sm-none{display:none!important;}
+  }
+  @media (max-width:359.98px){
+    .sv-navbar .container{gap:4px;}
+    .sv-navbar .navbar-brand{gap:4px!important;}
+    .sv-navbar .navbar-brand span:last-child{font-size:0.74rem;}
+    .login-lang{width:58px;font-size:0.68rem;padding:4px 2px;}
+    .navbar .back-link{padding:8px 8px;}
+  }
+  .login-alert{font-size:0.88rem;border-radius:12px;}
+</style>
+</head>
+<body class="login-page">
+
+<nav class="navbar sv-navbar fixed-top px-3 px-md-4">
+  <div class="container">
+    <a class="navbar-brand text-white d-flex align-items-center gap-2" href="../index.html">
+      <span class="sv-navbar-logo-badge" style="width:34px;height:34px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
+          <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
+        </svg>
+      </span>
+      <span style="font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-0.02em">SURYAVAYU</span>
+    </a>
+    <div class="login-nav-actions">
+      <select id="langSel" class="form-select form-select-sm login-lang" onchange="changeLang(this.value)" aria-label="Language">
+        <option value="en">🇮🇳 EN</option>
+        <option value="hi">हिंदी</option>
+        <option value="gu">ગુજ</option>
+      </select>
+      <a href="../index.html" class="btn btn-outline-light btn-sm px-3 back-link" aria-label="Home" data-i18n-aria="homeShort">
+        <i class="bi bi-house-door-fill me-1"></i><span class="d-none d-sm-inline" data-i18n="backHome">Back to Home</span><span class="d-sm-none" data-i18n="homeShort">Home</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main class="login-main container">
+  <div class="login-grid">
+
+    <!-- Desktop brand panel -->
+    <section class="login-hero d-none d-lg-block" aria-label="SuryaVayu overview">
+      <span class="hero-kicker"><i class="bi bi-shield-lock-fill"></i><span data-i18n="heroKicker">Clean energy access</span></span>
+      <h1><span data-i18n="heroTitle1">Intelligent Power.</span><span class="hero-accent" data-i18n="heroTitle2">Complete Control.</span></h1>
+      <p class="hero-copy" data-i18n="heroCopy">Track your solar generation, manage service visits, and follow your subsidy status — all in one place.</p>
+      <ul class="hero-points">
+        <li><i class="bi bi-speedometer2"></i><span data-i18n="heroPoint1">Live solar generation and savings</span></li>
+        <li><i class="bi bi-calendar-check-fill"></i><span data-i18n="heroPoint2">Site survey and engineer dispatch</span></li>
+        <li><i class="bi bi-bank"></i><span data-i18n="heroPoint3">PM Surya Ghar subsidy tracking</span></li>
+      </ul>
+    </section>
+
+    <!-- Single auth card -->
+    <section class="login-card-wrap">
+      <div class="card login-card" id="loginCard">
+        <div class="text-center mb-3">
+          <span class="login-brand-badge" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
+              <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
+            </svg>
+          </span>
+          <h2 data-i18n="welcome">Welcome to SuryaVayu</h2>
+          <p class="login-sub mb-0" id="loginSubtitle">Sign in with your mobile number and OTP</p>
+        </div>
+
+        <!-- CUSTOMER SIGN IN / SIGN UP -->
+        <div id="step1">
+          <div id="customerPasswordBox" class="mb-3">
+            <div class="mb-3">
+              <label class="form-label" for="custIdentifier">Mobile number or email <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input class="form-control sv-input" id="custIdentifier" type="text" placeholder="10-digit mobile or you@example.com" autocomplete="username" maxlength="150"/>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="custPassword">Password <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+                <input class="form-control sv-input" id="custPassword" type="password" placeholder="Your password" autocomplete="current-password"/>
+                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('custPassword', this)" aria-label="Show or hide password"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+            <button id="custLoginBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="customerPasswordLogin()">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Sign in with password
+            </button>
+            <div id="customerLoginAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
+            <p class="text-center small mt-3 mb-0">
+              <button type="button" class="link-btn" onclick="showView('customerSignup')">Create new account</button>
+              <span class="text-muted"> · </span>
+              <button type="button" class="link-btn" onclick="showView('customerForgot')">Forgot password?</button>
+            </p>
+          </div>
+          <details id="otpLoginDetails" class="mb-3">
+            <summary class="small fw-semibold" style="cursor:pointer;color:var(--lv-green-dark)">Sign in with a one-time code instead</summary>
+            <div class="pt-3">
+          <div class="channel-toggle" role="tablist" aria-label="Sign in with" data-i18n-aria="channelLabel">
+            <button type="button" id="channelPhone" class="channel-btn active" role="tab" aria-selected="true" onclick="setLoginChannel('phone')">
+              <i class="bi bi-phone-fill"></i><span data-i18n="mobileTab">Mobile</span>
+            </button>
+            <button type="button" id="channelEmail" class="channel-btn" role="tab" aria-selected="false" onclick="setLoginChannel('email')">
+              <i class="bi bi-envelope-fill"></i><span data-i18n="emailTab">Email</span>
+            </button>
+          </div>
+
+          <div id="signupName" class="d-none mb-3">
+            <label class="form-label" for="nameInput"><span data-i18n="fullName">Full Name</span> <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input class="form-control sv-input" id="nameInput" type="text" placeholder="Your full name" autocomplete="name" oninput="validateSignupName()" data-i18n-placeholder="namePlaceholder"/>
+            </div>
+            <div class="text-danger small mt-1 d-none" id="nameFeedback" data-i18n="nameFeedback">Please enter your full name (at least 2 characters).</div>
+          </div>
+
+          <div class="mb-3" id="phoneField">
+            <label class="form-label" for="phoneInput"><span data-i18n="mobileNumber">Mobile Number</span> <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text">+91</span>
+              <input class="form-control sv-input" id="phoneInput" type="tel" placeholder="10-digit mobile number" inputmode="tel" maxlength="10" autocomplete="tel" oninput="validatePhoneInput()" data-i18n-placeholder="phonePlaceholder"/>
+            </div>
+            <div class="text-danger small mt-1 d-none" id="phoneFeedback" data-i18n="phoneFeedback">Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.</div>
+          </div>
+
+          <div class="mb-3 d-none" id="emailField">
+            <label class="form-label" for="emailInput"><span data-i18n="emailAddress">Email Address</span> <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input class="form-control sv-input" id="emailInput" type="email" placeholder="you@example.com" inputmode="email" maxlength="150" autocomplete="email" autocapitalize="none" spellcheck="false" oninput="validateEmailInput()" data-i18n-placeholder="emailPlaceholder"/>
+            </div>
+            <div class="form-hint" id="emailHint" data-i18n="emailHint">We send a 6-digit code by email. The code is valid for 5 minutes. A new email address creates a customer account.</div>
+            <div class="text-danger small mt-1 d-none" id="emailFeedback" data-i18n="emailFeedback">Enter a valid email address.</div>
+          </div>
+
+          <button id="authActionBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="sendOTP()">
+            <span id="authActionBtnText"><i class="bi bi-send-fill me-2"></i>Send verification code</span>
+          </button>
+          <div id="customerAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
+            </div>
+          </details>
+
+          <hr class="login-divider"/>
+          <p class="text-center mb-0 mt-1">
+            <button type="button" class="link-btn" onclick="showView('staffLogin')"><i class="bi bi-person-badge me-1"></i><span data-i18n="staffSignInLink">SuryaVayu staff sign in →</span></button>
+          </p>
+        </div>
+
+        <!-- OTP VERIFICATION -->
+        <div id="step2" class="d-none">
+          <p class="text-center small mb-3" style="color:var(--lv-muted)"><span data-i18n="otpSentTo">Enter the 6-digit code sent to</span> <strong id="phoneMask" class="text-dark"></strong></p>
+          <div class="otp-row">
+            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,0)" inputmode="numeric" aria-label="One-time password digit 1 of 6" autocomplete="one-time-code"/>
+            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,1)" inputmode="numeric" aria-label="One-time password digit 2 of 6"/>
+            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,2)" inputmode="numeric" aria-label="One-time password digit 3 of 6"/>
+            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,3)" inputmode="numeric" aria-label="One-time password digit 4 of 6"/>
+            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,4)" inputmode="numeric" aria-label="One-time password digit 5 of 6"/>
+            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,5)" inputmode="numeric" aria-label="One-time password digit 6 of 6"/>
+          </div>
+
+          <button type="button" class="btn btn-primary sv-tap w-100 mb-2" onclick="verifyOTP()">
+            <i class="bi bi-check-circle-fill me-2"></i><span data-i18n="verifyContinue">Verify and continue</span>
+          </button>
+          <p class="text-center small mb-2" style="color:var(--lv-muted)"><span data-i18n="resendIn">Resend code in</span> <span id="timer" style="color:var(--lv-green-dark);font-weight:700">30s</span></p>
+          <button type="button" class="btn btn-outline-secondary sv-tap w-100" onclick="goBack()">
+            <i class="bi bi-arrow-left me-1"></i><span id="changeTargetLabel">Change mobile number</span>
+          </button>
+        </div>
+
+        <!-- STAFF SIGN IN -->
+        <div id="staffLoginPanel" class="d-none">
+          <div class="mb-3">
+            <label class="form-label" for="staffPhoneInput"><span data-i18n="staffMobile">Staff mobile number</span> <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text">+91</span>
+              <input class="form-control sv-input" id="staffPhoneInput" type="tel" placeholder="10-digit mobile number" inputmode="tel" maxlength="10" autocomplete="username" oninput="validateStaffPhoneInput()" data-i18n-placeholder="staffPhonePlaceholder"/>
+            </div>
+            <div class="text-danger small mt-1 d-none" id="staffPhoneFeedback" data-i18n="staffPhoneFeedback">Enter a valid 10-digit Indian mobile number.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="staffPassword"><span data-i18n="passwordLabel">Password</span> <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+              <input class="form-control sv-input" id="staffPassword" type="password" placeholder="Enter your password" autocomplete="current-password" oninput="validateStaffPassword()" data-i18n-placeholder="passwordPlaceholder"/>
+              <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('staffPassword', this)" aria-label="Show or hide password" data-i18n-aria="showHidePassword">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="form-hint" data-i18n="passwordHint">Passwords have at least 12 characters (maximum 72 bytes).</div>
+            <div class="text-danger small mt-1 d-none" id="passwordFeedback" data-i18n="passwordFeedback">Password must have at least 12 characters and at most 72 bytes.</div>
+          </div>
+
+          <button id="staffLoginBtn" type="button" class="btn btn-dark sv-tap w-100" onclick="loginWithPassword()">
+            <i class="bi bi-box-arrow-in-right me-2"></i><span data-i18n="staffSignInBtn">Staff sign in</span>
+          </button>
+          <div id="staffLoginAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
+
+          <details class="recovery" id="staffRecoveryPanel">
+            <summary><i class="bi bi-life-preserver me-2"></i><span data-i18n="forgotPassword">Forgot password?</span></summary>
+            <p class="small mb-2" style="color:var(--lv-muted)" data-i18n="recoveryHint">Recovery needs an active staff account and a code sent by SMS. No code is shown on this page.</p>
+            <form id="staffRecoveryForm">
+              <label class="form-label" for="recoveryPhone" data-i18n="registeredMobile">Registered mobile number</label>
+              <input id="recoveryPhone" class="form-control sv-input mb-2" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" required>
+              <button id="requestRecovery" type="button" class="btn btn-outline-secondary sv-tap w-100 mb-3" data-i18n="requestRecoveryBtn">Request recovery code</button>
+              <label class="form-label d-block" for="recoveryOtp" data-i18n="recoveryCode">Recovery code</label>
+              <input id="recoveryOtp" class="form-control sv-input mb-2" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+              <label class="form-label" for="recoveryPassword" data-i18n="newPasswordMin">New password (12 characters minimum)</label>
+              <input id="recoveryPassword" class="form-control sv-input mb-3" type="password" autocomplete="new-password" minlength="12" required>
+              <button type="submit" class="btn btn-dark sv-tap w-100" data-i18n="resetPasswordBtn">Reset staff password</button>
+              <p id="recoveryStatus" class="small mt-2 mb-0" role="status"></p>
+            </form>
+          </details>
+
+          <hr class="login-divider"/>
+          <p class="login-alt mb-1">
+            <span data-i18n="newStaff">New staff member?</span>
+            <button type="button" class="link-btn" onclick="showView('staffSignup')" data-i18n="requestStaffAccess">Request staff access</button>
+          </p>
+          <p class="text-center mb-0">
+            <button type="button" class="link-btn" onclick="showView('customer')" data-i18n="backToCustomer">← Customer sign in</button>
+          </p>
+        </div>
+
+        <!-- STAFF ACCESS REQUEST -->
+        <div id="staffSignupPanel" class="d-none">
+          <p class="login-sub" data-i18n="staffRequestTitle">Request a staff account. The boss must approve it before you can sign in.</p>
+          <div class="mb-3">
+            <label class="form-label" for="staffName"><span data-i18n="staffFullName">Full name</span> <span class="text-danger">*</span></label>
+            <input class="form-control sv-input" id="staffName" type="text" placeholder="Your full name" autocomplete="name" maxlength="100" data-i18n-placeholder="namePlaceholder"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="staffPhoneSignup"><span data-i18n="staffPhone">Mobile number</span> <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text">+91</span>
+              <input class="form-control sv-input" id="staffPhoneSignup" type="tel" placeholder="10-digit mobile number" inputmode="tel" maxlength="10" autocomplete="tel" data-i18n-placeholder="staffPhonePlaceholder"/>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="staffEmail" data-i18n="staffEmailOpt">Email (optional)</label>
+              <input class="form-control sv-input" id="staffEmail" type="email" placeholder="you@example.com" autocomplete="email" maxlength="150" data-i18n-placeholder="staffEmailPlaceholder"/>
+            </div>
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="staffCity" data-i18n="staffCityOpt">City (optional)</label>
+              <input class="form-control sv-input" id="staffCity" type="text" placeholder="Ahmedabad" autocomplete="address-level2" maxlength="50" data-i18n-placeholder="staffCityPlaceholder"/>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="staffDesig" data-i18n="staffDesigOpt">Role you need (optional)</label>
+            <input class="form-control sv-input" id="staffDesig" type="text" placeholder="Field Engineer / Office Staff" maxlength="100" data-i18n-placeholder="staffDesigPlaceholder"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="staffNewPassword"><span data-i18n="createPassword">Create password</span> <span class="text-danger">*</span></label>
+            <input class="form-control sv-input" id="staffNewPassword" type="password" placeholder="At least 12 characters" autocomplete="new-password" oninput="validateNewStaffPassword()" data-i18n-placeholder="createPasswordPlaceholder"/>
+            <div class="form-hint" data-i18n="passwordHintShort">Use at least 12 characters (maximum 72 bytes).</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="staffConfirmPassword"><span data-i18n="confirmPassword">Confirm password</span> <span class="text-danger">*</span></label>
+            <input class="form-control sv-input" id="staffConfirmPassword" type="password" placeholder="Type the password again" autocomplete="new-password" data-i18n-placeholder="confirmPasswordPlaceholder"/>
+          </div>
+          <button id="staffSignupBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="submitStaffSignup()">
+            <i class="bi bi-person-plus-fill me-2"></i><span data-i18n="sendRequestBtn">Send request to boss</span>
+          </button>
+          <div id="staffSignupAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
+          <p class="text-center mb-0 mt-3">
+            <button type="button" class="link-btn" onclick="showView('staffLogin')" data-i18n="backToStaff">← Back to staff sign in</button>
+          </p>
+        </div>
+
+        <!-- WAITING FOR APPROVAL -->
+        <div id="staffWaitingPanel" class="d-none text-center">
+          <div class="wait-icon"><i class="bi bi-hourglass-split"></i></div>
+          <h3 class="wait-title" data-i18n="waitingTitle">Waiting for approval</h3>
+          <p class="wait-copy" data-i18n="waitingCopy">Your request was sent to the boss. You cannot sign in yet. The boss must approve your request and choose your role.</p>
+          <button type="button" class="btn btn-outline-secondary sv-tap w-100" onclick="showView('staffLogin')" data-i18n="backToStaffSignIn">Back to staff sign in</button>
+        </div>
+      </div>
+
+              <!-- CUSTOMER SIGNUP (email OTP verification) -->
+        <div id="customerSignupPanel" class="d-none">
+          <h5 class="fw-bold mb-1">Create customer account</h5>
+          <p class="small text-muted mb-3">Enter your name, mobile, email and a password. We send a 6-digit code to your email to verify it.</p>
+          <div class="mb-2">
+            <label class="form-label" for="csName">Full name <span class="text-danger">*</span></label>
+            <input class="form-control sv-input" id="csName" type="text" maxlength="100" autocomplete="name" placeholder="Your full name"/>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="csPhone">Mobile number <span class="text-danger">*</span></label>
+            <div class="input-group"><span class="input-group-text">+91</span><input class="form-control sv-input" id="csPhone" type="tel" maxlength="10" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"/></div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="csEmail">Email <span class="text-danger">*</span></label>
+            <input class="form-control sv-input" id="csEmail" type="email" maxlength="150" autocomplete="email" autocapitalize="none" placeholder="you@example.com"/>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="csPassword">Password <span class="text-danger">*</span></label>
+            <input class="form-control sv-input" id="csPassword" type="password" autocomplete="new-password" placeholder="At least 12 characters"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="csConfirm">Confirm password <span class="text-danger">*</span></label>
+            <input class="form-control sv-input" id="csConfirm" type="password" autocomplete="new-password" placeholder="Type the password again"/>
+          </div>
+          <button id="csSubmitBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="requestCustomerSignup()"><i class="bi bi-envelope-fill me-2"></i>Send email verification code</button>
+          <div id="customerSignupAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
+          <p class="text-center mb-0 mt-3"><button type="button" class="link-btn" onclick="showView('customer')">← Back to customer sign in</button></p>
+        </div>
+
+        <!-- CUSTOMER SIGNUP OTP -->
+        <div id="customerSignupOtpPanel" class="d-none">
+          <h5 class="fw-bold mb-1">Verify your email</h5>
+          <p class="small text-muted mb-3">Enter the 6-digit code sent to <strong id="csOtpMask"></strong>.</p>
+          <div class="mb-3">
+            <label class="form-label" for="csOtp">Verification code</label>
+            <input class="form-control sv-input" id="csOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"/>
+          </div>
+          <button id="csVerifyBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="verifyCustomerSignup()"><i class="bi bi-check-circle-fill me-2"></i>Verify email and create account</button>
+          <div id="customerSignupOtpAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
+          <p class="text-center mb-0 mt-3"><button type="button" class="link-btn" onclick="showView('customerSignup')">← Change signup details</button></p>
+        </div>
+
+        <!-- CUSTOMER FORGOT PASSWORD -->
+        <div id="customerForgotPanel" class="d-none">
+          <h5 class="fw-bold mb-1">Forgot customer password</h5>
+          <p class="small text-muted mb-3">We send a 6-digit reset code to your registered email.</p>
+          <div class="mb-2">
+            <label class="form-label" for="fpEmail">Registered email <span class="text-danger">*</span></label>
+            <input class="form-control sv-input" id="fpEmail" type="email" maxlength="150" autocomplete="email" placeholder="you@example.com"/>
+          </div>
+          <button id="fpRequestBtn" type="button" class="btn btn-outline-secondary sv-tap w-100 mb-3" onclick="requestCustomerForgot()">Send reset code</button>
+          <div id="fpStatus" class="small mb-3" role="status"></div>
+          <div class="mb-2">
+            <label class="form-label" for="fpOtp">Reset code</label>
+            <input class="form-control sv-input" id="fpOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"/>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="fpNewPassword">New password</label>
+            <input class="form-control sv-input" id="fpNewPassword" type="password" autocomplete="new-password" placeholder="At least 12 characters"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="fpConfirm">Confirm new password</label>
+            <input class="form-control sv-input" id="fpConfirm" type="password" autocomplete="new-password" placeholder="Type the new password again"/>
+          </div>
+          <button id="fpResetBtn" type="button" class="btn btn-dark sv-tap w-100" onclick="resetCustomerPassword()">Reset password</button>
+          <div id="customerForgotAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
+          <p class="text-center mb-0 mt-3"><button type="button" class="link-btn" onclick="showView('customer')">← Back to customer sign in</button></p>
+        </div>
+
+        <!-- Authenticated profile card -->
+      <div class="card login-card d-none" id="accountCard">
+        <div class="text-center mb-4">
+          <div id="accAvatar" class="p-3 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:var(--lv-soft);width:70px;height:70px;font-size:2rem">👤</div>
+          <h2 class="mb-1" id="accName" data-i18n="myAccount">My Account</h2>
+          <p class="login-sub mb-0" id="accPhone"></p>
+        </div>
+        <div class="p-3 rounded-3 bg-light border mb-4 d-flex justify-content-between align-items-center">
+          <div>
+            <small class="text-muted d-block" style="font-size:0.72rem" data-i18n="accountRoleLabel">AUTHENTICATED ROLE</small>
+            <p class="fw-bold mb-0 text-dark" id="accRole">Customer</p>
+          </div>
+          <span class="badge bg-success"><i class="bi bi-check2-circle me-1"></i><span data-i18n="active">Active</span></span>
+        </div>
+        <div class="d-grid gap-2">
+          <a href="dashboard.html" class="btn btn-primary sv-tap"><i class="bi bi-speedometer2 me-2"></i><span data-i18n="openDashboard">Open my dashboard</span></a>
+          <a href="booking.html" class="btn btn-warning sv-tap fw-bold" style="color:#3B2600"><i class="bi bi-calendar-plus me-2"></i><span data-i18n="bookSurvey">Book site survey</span></a>
+          <a href="admin.html" id="adminBtn2" class="btn btn-dark sv-tap d-none"><i class="bi bi-shield-lock-fill me-2"></i><span data-i18n="adminCenter">Admin Command Center</span></a>
+          <button type="button" class="btn btn-outline-secondary sv-tap" onclick="doLogout()"><i class="bi bi-box-arrow-right me-1"></i><span data-i18n="signOut">Sign out</span></button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+let isSignup = false;
+let selectedRole = 'customer';
+let loginChannel = 'phone';
+let currentView = 'customer';
+let loginCurrentLang = 'en';
+let timerInterval = null;
+const PASSWORD_MESSAGE = 'Password must have at least 12 characters and at most 72 bytes.';
+
+const LOGIN_TEXT = {
+  en: {
+    pageTitle: 'Sign In — SuryaVayu Clean Tech', backHome: 'Back to Home', homeShort: 'Home', langLabel: 'Language',
+    heroKicker: 'Clean energy access', heroTitle1: 'Intelligent Power.', heroTitle2: 'Complete Control.',
+    heroCopy: 'Track your solar generation, manage service visits, and follow your subsidy status — all in one place.',
+    heroPoint1: 'Live solar generation and savings', heroPoint2: 'Site survey and engineer dispatch', heroPoint3: 'PM Surya Ghar subsidy tracking',
+    welcome: 'Welcome to SuryaVayu',
+    subtitleMobile: 'Sign in with your mobile number and OTP', subtitleEmail: 'Sign in with your email address and OTP',
+    signupSubtitleMobile: 'Create your customer account with mobile OTP', signupSubtitleEmail: 'Create your customer account with email OTP',
+    staffSubtitle: 'Staff access for SuryaVayu team members',
+    mobileTab: 'Mobile', emailTab: 'Email', channelLabel: 'Sign in with',
+    fullName: 'Full Name', namePlaceholder: 'Your full name', nameFeedback: 'Please enter your full name (at least 2 characters).',
+    mobileNumber: 'Mobile Number', phonePlaceholder: '10-digit mobile number', phoneFeedback: 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.',
+    emailAddress: 'Email Address', emailPlaceholder: 'you@example.com', emailFeedback: 'Enter a valid email address.',
+    emailHint: 'We send a 6-digit code by email. The code is valid for 5 minutes. A new email address creates a customer account.',
+    sendCodeBtn: 'Send verification code', signupMobileBtn: 'Create account and send OTP', signupEmailBtn: 'Create account and send code',
+    createAccount: 'Create an account', signIn: 'Sign in', newHere: 'New to SuryaVayu?', alreadyHave: 'Already have an account?',
+    staffSignInLink: 'SuryaVayu staff sign in →',
+    otpSentTo: 'Enter the 6-digit code sent to', verifyContinue: 'Verify and continue', resendIn: 'Resend code in', resend: 'Resend',
+    changeMobile: 'Change mobile number', changeEmail: 'Change email address',
+    staffMobile: 'Staff mobile number', staffPhonePlaceholder: '10-digit mobile number', staffPhoneFeedback: 'Enter a valid 10-digit Indian mobile number.',
+    passwordLabel: 'Password', passwordPlaceholder: 'Enter your password', showHidePassword: 'Show or hide password',
+    passwordHint: 'Passwords have at least 12 characters (maximum 72 bytes).', passwordFeedback: 'Password must have at least 12 characters and at most 72 bytes.',
+    staffSignInBtn: 'Staff sign in', forgotPassword: 'Forgot password?',
+    recoveryHint: 'Recovery needs an active staff account and a code sent by SMS. No code is shown on this page.',
+    registeredMobile: 'Registered mobile number', requestRecoveryBtn: 'Request recovery code', recoveryCode: 'Recovery code',
+    newPasswordMin: 'New password (12 characters minimum)', resetPasswordBtn: 'Reset staff password',
+    newStaff: 'New staff member?', requestStaffAccess: 'Request staff access', backToStaff: '← Back to staff sign in', backToCustomer: '← Customer sign in',
+    staffRequestTitle: 'Request a staff account. The boss must approve it before you can sign in.',
+    staffFullName: 'Full name', staffPhone: 'Mobile number', staffEmailOpt: 'Email (optional)', staffEmailPlaceholder: 'you@example.com',
+    staffCityOpt: 'City (optional)', staffCityPlaceholder: 'Ahmedabad', staffDesigOpt: 'Role you need (optional)', staffDesigPlaceholder: 'Field Engineer / Office Staff',
+    createPassword: 'Create password', createPasswordPlaceholder: 'At least 12 characters', passwordHintShort: 'Use at least 12 characters (maximum 72 bytes).',
+    confirmPassword: 'Confirm password', confirmPasswordPlaceholder: 'Type the password again', sendRequestBtn: 'Send request to boss',
+    waitingTitle: 'Waiting for approval', waitingCopy: 'Your request was sent to the boss. You cannot sign in yet. The boss must approve your request and choose your role.',
+    backToStaffSignIn: 'Back to staff sign in', myAccount: 'My Account', accountRoleLabel: 'AUTHENTICATED ROLE', active: 'Active',
+    openDashboard: 'Open my dashboard', bookSurvey: 'Book site survey', adminCenter: 'Admin Command Center', signOut: 'Sign out',
+    nameRequired: 'Please enter your full name (at least 2 characters).', phoneInvalid: 'Enter a valid 10-digit Indian mobile number.',
+    emailInvalid: 'Enter a valid email address.', staffPhoneInvalid: 'Enter your 10-digit registered mobile number.',
+    enterPassword: 'Enter your password.', passwordRule: 'Password must have at least 12 characters and at most 72 bytes.', passwordTooLong: 'Password must be at most 72 bytes.',
+    passwordsMismatch: 'Passwords do not match.', staffSignInFailed: 'Staff sign in failed.', tempPasswordPrompt: 'Set your own password now.',
+    signInAgainTemp: 'Sign in again to change your temporary password.', staffAuth: 'Staff authenticated:',
+    otpRequired: 'Please enter all 6 OTP digits', otpInvalid: 'Incorrect or expired code. Try again.', welcomePrefix: 'Welcome,',
+    codeSentMobile: 'Verification code sent to your mobile', codeSentEmail: 'Verification code sent to your email',
+    sendFailed: 'Failed to send code.', networkSend: 'Network error sending code.', networkOtp: 'Network error sending OTP', verificationError: 'Verification error',
+    recoveryRequesting: 'Requesting recovery…', recoveryEligible: 'If eligible, a recovery code will be sent.', recovering: 'Resetting…',
+    resetDone: 'Password reset. Sign in with your new password.', staffRequestSent: 'Request sent to the boss for approval',
+    staffRequestFail: 'Could not send staff access request.', otpDeliveryFail: 'Unable to deliver OTP. Try again later.',
+    otpNotConfigured: 'OTP delivery is not configured. Contact the administrator.', emailNotConfigured: 'Email OTP is not configured. Contact the administrator.',
+    tooMany: 'Too many attempts. Please try again later.', staffUsePassword: 'Staff must use their password sign in.', invalidChannel: 'Invalid sign-in method.',
+    genericError: 'Something went wrong. Please try again.', networkError: 'Network error. Please try again.', fullNameRequired: 'Enter your full name.'
+  },
+  hi: {
+    pageTitle: 'साइन इन — SuryaVayu क्लीन टेक', backHome: 'होम पर वापस', homeShort: 'होम', langLabel: 'भाषा',
+    heroKicker: 'स्वच्छ ऊर्जा तक पहुंच', heroTitle1: 'स्मार्ट ऊर्जा।', heroTitle2: 'पूरा नियंत्रण।',
+    heroCopy: 'अपने सोलर उत्पादन को देखें, सर्विस विज़िट प्रबंधित करें और सब्सिडी की स्थिति जानें — सब एक ही जगह।',
+    heroPoint1: 'लाइव सोलर उत्पादन और बचत', heroPoint2: 'साइट सर्वे और इंजीनियर भेजना', heroPoint3: 'PM सूर्य घर सब्सिडी ट्रैकिंग',
+    welcome: 'SuryaVayu में आपका स्वागत है',
+    subtitleMobile: 'मोबाइल नंबर और OTP से साइन इन करें', subtitleEmail: 'ईमेल पता और OTP से साइन इन करें',
+    signupSubtitleMobile: 'मोबाइल OTP से अपना ग्राहक खाता बनाएं', signupSubtitleEmail: 'ईमेल OTP से अपना ग्राहक खाता बनाएं',
+    staffSubtitle: 'SuryaVayu टीम के सदस्यों के लिए स्टाफ एक्सेस',
+    mobileTab: 'मोबाइल', emailTab: 'ईमेल', channelLabel: 'साइन इन का तरीका चुनें',
+    fullName: 'पूरा नाम', namePlaceholder: 'आपका पूरा नाम', nameFeedback: 'कृपया अपना पूरा नाम दर्ज करें (कम से कम 2 अक्षर)।',
+    mobileNumber: 'मोबाइल नंबर', phonePlaceholder: '10 अंकों का मोबाइल नंबर', phoneFeedback: '6, 7, 8 या 9 से शुरू होने वाला सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।',
+    emailAddress: 'ईमेल पता', emailPlaceholder: 'you@example.com', emailFeedback: 'सही ईमेल पता दर्ज करें।',
+    emailHint: 'हम ईमेल से 6 अंकों का कोड भेजते हैं। कोड 5 मिनट तक मान्य है। नया ईमेल पता होने पर ग्राहक खाता बन जाता है।',
+    sendCodeBtn: 'वेरिफिकेशन कोड भेजें', signupMobileBtn: 'खाता बनाएं और OTP भेजें', signupEmailBtn: 'खाता बनाएं और कोड भेजें',
+    createAccount: 'खाता बनाएं', signIn: 'साइन इन करें', newHere: 'SuryaVayu पर नए हैं?', alreadyHave: 'पहले से खाता है?',
+    staffSignInLink: 'SuryaVayu स्टाफ साइन इन →',
+    otpSentTo: 'इस पते पर भेजा गया 6 अंकों का कोड दर्ज करें:', verifyContinue: 'सत्यापित करें और आगे बढ़ें', resendIn: 'कोड फिर भेजें', resend: 'फिर भेजें',
+    changeMobile: 'मोबाइल नंबर बदलें', changeEmail: 'ईमेल पता बदलें',
+    staffMobile: 'स्टाफ मोबाइल नंबर', staffPhonePlaceholder: '10 अंकों का मोबाइल नंबर', staffPhoneFeedback: 'सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।',
+    passwordLabel: 'पासवर्ड', passwordPlaceholder: 'अपना पासवर्ड दर्ज करें', showHidePassword: 'पासवर्ड दिखाएं या छिपाएं',
+    passwordHint: 'पासवर्ड में कम से कम 12 अक्षर होते हैं (अधिकतम 72 बाइट)।', passwordFeedback: 'पासवर्ड में कम से कम 12 अक्षर और अधिकतम 72 बाइट होने चाहिए।',
+    staffSignInBtn: 'स्टाफ साइन इन', forgotPassword: 'पासवर्ड भूल गए?',
+    recoveryHint: 'रिकवरी के लिए सक्रिय स्टाफ खाता और SMS से भेजा गया कोड चाहिए। इस पेज पर कोई कोड नहीं दिखाया जाता।',
+    registeredMobile: 'रजिस्टर्ड मोबाइल नंबर', requestRecoveryBtn: 'रिकवरी कोड मांगें', recoveryCode: 'रिकवरी कोड',
+    newPasswordMin: 'नया पासवर्ड (कम से कम 12 अक्षर)', resetPasswordBtn: 'स्टाफ पासवर्ड रीसेट करें',
+    newStaff: 'नए स्टाफ सदस्य हैं?', requestStaffAccess: 'स्टाफ एक्सेस मांगें', backToStaff: '← स्टाफ साइन इन पर वापस', backToCustomer: '← ग्राहक साइन इन',
+    staffRequestTitle: 'स्टाफ खाता मांगें। साइन इन करने से पहले बॉस को इसे मंजूरी देनी होगी।',
+    staffFullName: 'पूरा नाम', staffPhone: 'मोबाइल नंबर', staffEmailOpt: 'ईमेल (वैकल्पिक)', staffEmailPlaceholder: 'you@example.com',
+    staffCityOpt: 'शहर (वैकल्पिक)', staffCityPlaceholder: 'अहमदाबाद', staffDesigOpt: 'आपको कौन-सी भूमिका चाहिए (वैकल्पिक)', staffDesigPlaceholder: 'फील्ड इंजीनियर / ऑफिस स्टाफ',
+    createPassword: 'पासवर्ड बनाएं', createPasswordPlaceholder: 'कम से कम 12 अक्षर', passwordHintShort: 'कम से कम 12 अक्षर इस्तेमाल करें (अधिकतम 72 बाइट)।',
+    confirmPassword: 'पासवर्ड दोहराएं', confirmPasswordPlaceholder: 'पासवर्ड फिर से दर्ज करें', sendRequestBtn: 'बॉस को अनुरोध भेजें',
+    waitingTitle: 'मंजूरी का इंतजार', waitingCopy: 'आपका अनुरोध बॉस को भेज दिया गया है। आप अभी साइन इन नहीं कर सकते। बॉस को आपका अनुरोध मंजूर करके भूमिका चुननी होगी।',
+    backToStaffSignIn: 'स्टाफ साइन इन पर वापस', myAccount: 'मेरा खाता', accountRoleLabel: 'सत्यापित भूमिका', active: 'सक्रिय',
+    openDashboard: 'मेरा डैशबोर्ड खोलें', bookSurvey: 'साइट सर्वे बुक करें', adminCenter: 'एडमिन कमांड सेंटर', signOut: 'साइन आउट',
+    nameRequired: 'कृपया अपना पूरा नाम दर्ज करें (कम से कम 2 अक्षर)।', phoneInvalid: 'सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।',
+    emailInvalid: 'सही ईमेल पता दर्ज करें।', staffPhoneInvalid: 'अपना 10 अंकों का रजिस्टर्ड मोबाइल नंबर दर्ज करें।',
+    enterPassword: 'अपना पासवर्ड दर्ज करें।', passwordRule: 'पासवर्ड में कम से कम 12 अक्षर और अधिकतम 72 बाइट होने चाहिए।', passwordTooLong: 'पासवर्ड अधिकतम 72 बाइट का होना चाहिए।',
+    passwordsMismatch: 'पासवर्ड मेल नहीं खाते।', staffSignInFailed: 'स्टाफ साइन इन नहीं हुआ।', tempPasswordPrompt: 'अब अपना पासवर्ड सेट करें।',
+    signInAgainTemp: 'अस्थायी पासवर्ड बदलने के लिए फिर से साइन इन करें।', staffAuth: 'स्टाफ सत्यापित:',
+    otpRequired: 'कृपया OTP के सभी 6 अंक दर्ज करें', otpInvalid: 'कोड गलत या समय-समाप्त है। फिर कोशिश करें।', welcomePrefix: 'स्वागत है,',
+    codeSentMobile: 'वेरिफिकेशन कोड आपके मोबाइल पर भेजा गया', codeSentEmail: 'वेरिफिकेशन कोड आपके ईमेल पर भेजा गया',
+    sendFailed: 'कोड भेजने में समस्या हुई।', networkSend: 'कोड भेजते समय नेटवर्क समस्या हुई।', networkOtp: 'OTP भेजते समय नेटवर्क समस्या हुई', verificationError: 'सत्यापन में समस्या हुई',
+    recoveryRequesting: 'रिकवरी का अनुरोध हो रहा है…', recoveryEligible: 'यदि पात्र हैं, तो रिकवरी कोड भेजा जाएगा।', recovering: 'रीसेट हो रहा है…',
+    resetDone: 'पासवर्ड रीसेट हो गया। नए पासवर्ड से साइन इन करें।', staffRequestSent: 'बॉस को मंजूरी के लिए अनुरोध भेजा गया',
+    staffRequestFail: 'स्टाफ एक्सेस अनुरोध नहीं भेजा जा सका।', otpDeliveryFail: 'OTP नहीं भेजा जा सका। बाद में फिर कोशिश करें।',
+    otpNotConfigured: 'OTP डिलीवरी सेट नहीं है। एडमिन से संपर्क करें।', emailNotConfigured: 'ईमेल OTP सेट नहीं है। एडमिन से संपर्क करें।',
+    tooMany: 'बहुत ज़्यादा कोशिशें। बाद में फिर कोशिश करें।', staffUsePassword: 'स्टाफ को पासवर्ड से साइन इन करना होगा।', invalidChannel: 'साइन इन का तरीका गलत है।',
+    genericError: 'कुछ गलत हुआ। फिर कोशिश करें।', networkError: 'नेटवर्क समस्या। फिर कोशिश करें।', fullNameRequired: 'अपना पूरा नाम दर्ज करें।'
+  },
+  gu: {
+    pageTitle: 'સાઇન ઇન — SuryaVayu ક્લીન ટેક', backHome: 'હોમ પર પાછા', homeShort: 'હોમ', langLabel: 'ભાષા',
+    heroKicker: 'સ્વચ્છ ઊર્જા સુધી પહોંચ', heroTitle1: 'સ્માર્ટ ઊર્જા.', heroTitle2: 'સંપૂર્ણ નિયંત્રણ.',
+    heroCopy: 'તમારું સોલર ઉત્પાદન જુઓ, સર્વિસ મુલાકાતો મેનેજ કરો અને સબ્સિડીની સ્થિતિ જાણો — બધું એક જ જગ્યાએ.',
+    heroPoint1: 'લાઇવ સોલર ઉત્પાદન અને બચત', heroPoint2: 'સાઇટ સર્વે અને એન્જિનિયર મોકલવું', heroPoint3: 'PM સૂર્ય ઘર સબ્સિડી ટ્રેકિંગ',
+    welcome: 'SuryaVayu માં આપનું સ્વાગત છે',
+    subtitleMobile: 'મોબાઇલ નંબર અને OTP થી સાઇન ઇન કરો', subtitleEmail: 'ઇમેઇલ સરનામું અને OTP થી સાઇન ઇન કરો',
+    signupSubtitleMobile: 'મોબાઇલ OTP થી તમારું ગ્રાહક ખાતું બનાવો', signupSubtitleEmail: 'ઇમેઇલ OTP થી તમારું ગ્રાહક ખાતું બનાવો',
+    staffSubtitle: 'SuryaVayu ટીમના સભ્યો માટે સ્ટાફ એક્સેસ',
+    mobileTab: 'મોબાઇલ', emailTab: 'ઇમેઇલ', channelLabel: 'સાઇન ઇનની રીત પસંદ કરો',
+    fullName: 'પૂરું નામ', namePlaceholder: 'તમારું પૂરું નામ', nameFeedback: 'કૃપા કરીને તમારું પૂરું નામ દાખલ કરો (ઓછામાં ઓછા 2 અક્ષર).',
+    mobileNumber: 'મોબાઇલ નંબર', phonePlaceholder: '10 અંકનો મોબાઇલ નંબર', phoneFeedback: '6, 7, 8 અથવા 9 થી શરૂ થતો માન્ય 10 અંકનો ભારતીય મોબાઇલ નંબર દાખલ કરો.',
+    emailAddress: 'ઇમેઇલ સરનામું', emailPlaceholder: 'you@example.com', emailFeedback: 'માન્ય ઇમેઇલ સરનામું દાખલ કરો.',
+    emailHint: 'અમે ઇમેઇલથી 6 અંકનો કોડ મોકલીએ છીએ. કોડ 5 મિનિટ સુધી માન્ય છે. નવું ઇમેઇલ સરનામું હોય તો ગ્રાહક ખાતું બને છે.',
+    sendCodeBtn: 'વેરિફિકેશન કોડ મોકલો', signupMobileBtn: 'ખાતું બનાવો અને OTP મોકલો', signupEmailBtn: 'ખાતું બનાવો અને કોડ મોકલો',
+    createAccount: 'ખાતું બનાવો', signIn: 'સાઇન ઇન કરો', newHere: 'SuryaVayu પર નવા છો?', alreadyHave: 'પહેલેથી ખાતું છે?',
+    staffSignInLink: 'SuryaVayu સ્ટાફ સાઇન ઇન →',
+    otpSentTo: 'આ સરનામે મોકલેલો 6 અંકનો કોડ દાખલ કરો:', verifyContinue: 'ચકાસો અને આગળ વધો', resendIn: 'કોડ ફરી મોકલો', resend: 'ફરી મોકલો',
+    changeMobile: 'મોબાઇલ નંબર બદલો', changeEmail: 'ઇમેઇલ સરનામું બદલો',
+    staffMobile: 'સ્ટાફ મોબાઇલ નંબર', staffPhonePlaceholder: '10 અંકનો મોબાઇલ નંબર', staffPhoneFeedback: 'માન્ય 10 અંકનો ભારતીય મોબાઇલ નંબર દાખલ કરો.',
+    passwordLabel: 'પાસવર્ડ', passwordPlaceholder: 'તમારો પાસવર્ડ દાખલ કરો', showHidePassword: 'પાસવર્ડ બતાવો કે છુપાવો',
+    passwordHint: 'પાસવર્ડમાં ઓછામાં ઓછા 12 અક્ષર હોય છે (વધુમાં વધુ 72 બાઇટ).', passwordFeedback: 'પાસવર્ડમાં ઓછામાં ઓછા 12 અક્ષર અને વધુમાં વધુ 72 બાઇટ હોવા જોઈએ.',
+    staffSignInBtn: 'સ્ટાફ સાઇન ઇન', forgotPassword: 'પાસવર્ડ ભૂલી ગયા?',
+    recoveryHint: 'રિકવરી માટે સક્રિય સ્ટાફ ખાતું અને SMS થી મોકલેલો કોડ જોઈએ. આ પેજ પર કોઈ કોડ બતાવવામાં આવતો નથી.',
+    registeredMobile: 'રજિસ્ટર્ડ મોબાઇલ નંબર', requestRecoveryBtn: 'રિકવરી કોડ મંગાવો', recoveryCode: 'રિકવરી કોડ',
+    newPasswordMin: 'નવો પાસવર્ડ (ઓછામાં ઓછા 12 અક્ષર)', resetPasswordBtn: 'સ્ટાફ પાસવર્ડ રીસેટ કરો',
+    newStaff: 'નવા સ્ટાફ સભ્ય છો?', requestStaffAccess: 'સ્ટાફ એક્સેસ મંગાવો', backToStaff: '← સ્ટાફ સાઇન ઇન પર પાછા', backToCustomer: '← ગ્રાહક સાઇન ઇન',
+    staffRequestTitle: 'સ્ટાફ ખાતું મંગાવો. સાઇન ઇન કરતા પહેલા બોસે તેને મંજૂરી આપવી પડશે.',
+    staffFullName: 'પૂરું નામ', staffPhone: 'મોબાઇલ નંબર', staffEmailOpt: 'ઇમેઇલ (વૈકલ્પિક)', staffEmailPlaceholder: 'you@example.com',
+    staffCityOpt: 'શહેર (વૈકલ્પિક)', staffCityPlaceholder: 'અમદાવાદ', staffDesigOpt: 'તમને કઈ ભૂમિકા જોઈએ છે (વૈકલ્પિક)', staffDesigPlaceholder: 'ફીલ્ડ એન્જિનિયર / ઓફિસ સ્ટાફ',
+    createPassword: 'પાસવર્ડ બનાવો', createPasswordPlaceholder: 'ઓછામાં ઓછા 12 અક્ષર', passwordHintShort: 'ઓછામાં ઓછા 12 અક્ષર વાપરો (વધુમાં વધુ 72 બાઇટ).',
+    confirmPassword: 'પાસવર્ડ ફરી દાખલ કરો', confirmPasswordPlaceholder: 'પાસવર્ડ ફરી દાખલ કરો', sendRequestBtn: 'બોસને વિનંતી મોકલો',
+    waitingTitle: 'મંજૂરીની રાહ', waitingCopy: 'તમારી વિનંતી બોસને મોકલી છે. તમે હજી સાઇન ઇન કરી શકતા નથી. બોસે તમારી વિનંતી મંજૂર કરીને ભૂમિકા પસંદ કરવી પડશે.',
+    backToStaffSignIn: 'સ્ટાફ સાઇન ઇન પર પાછા', myAccount: 'મારું ખાતું', accountRoleLabel: 'ચકાસાયેલ ભૂમિકા', active: 'સક્રિય',
+    openDashboard: 'મારું ડેશબોર્ડ ખોલો', bookSurvey: 'સાઇટ સર્વે બુક કરો', adminCenter: 'એડ્મિન કમાન્ડ સેન્ટર', signOut: 'સાઇન આઉટ',
+    nameRequired: 'કૃપા કરીને તમારું પૂરું નામ દાખલ કરો (ઓછામાં ઓછા 2 અક્ષર).', phoneInvalid: 'માન્ય 10 અંકનો ભારતીય મોબાઇલ નંબર દાખલ કરો.',
+    emailInvalid: 'માન્ય ઇમેઇલ સરનામું દાખલ કરો.', staffPhoneInvalid: 'તમારો 10 અંકનો રજિસ્ટર્ડ મોબાઇલ નંબર દાખલ કરો.',
+    enterPassword: 'તમારો પાસવર્ડ દાખલ કરો.', passwordRule: 'પાસવર્ડમાં ઓછામાં ઓછા 12 અક્ષર અને વધુમાં વધુ 72 બાઇટ હોવા જોઈએ.', passwordTooLong: 'પાસવર્ડ વધુમાં વધુ 72 બાઇટનો હોવો જોઈએ.',
+    passwordsMismatch: 'પાસવર્ડ મેળ ખાતા નથી.', staffSignInFailed: 'સ્ટાફ સાઇન ઇન થયું નથી.', tempPasswordPrompt: 'હવે તમારો પાસવર્ડ સેટ કરો.',
+    signInAgainTemp: 'અસ્થાયી પાસવર્ડ બદલવા ફરી સાઇન ઇન કરો.', staffAuth: 'સ્ટાફ ચકાસાયેલ:',
+    otpRequired: 'કૃપા કરીને OTP ના બધા 6 અંક દાખલ કરો', otpInvalid: 'કોડ ખોટો છે અથવા સમય પૂરો થયો છે. ફરી પ્રયત્ન કરો.', welcomePrefix: 'સ્વાગત છે,',
+    codeSentMobile: 'વેરિફિકેશન કોડ તમારા મોબાઇલ પર મોકલ્યો છે', codeSentEmail: 'વેરિફિકેશન કોડ તમારા ઇમેઇલ પર મોકલ્યો છે',
+    sendFailed: 'કોડ મોકલવામાં સમસ્યા આવી.', networkSend: 'કોડ મોકલતી વખતે નેટવર્ક સમસ્યા આવી.', networkOtp: 'OTP મોકલતી વખતે નેટવર્ક સમસ્યા આવી', verificationError: 'ચકાસણીમાં સમસ્યા આવી',
+    recoveryRequesting: 'રિકવરીની વિનંતી થઈ રહી છે…', recoveryEligible: 'લાયક હોય તો રિકવરી કોડ મોકલવામાં આવશે.', recovering: 'રીસેટ થઈ રહ્યું છે…',
+    resetDone: 'પાસવર્ડ રીસેટ થયો. નવા પાસવર્ડથી સાઇન ઇન કરો.', staffRequestSent: 'બોસને મંજૂરી માટે વિનંતી મોકલી છે',
+    staffRequestFail: 'સ્ટાફ એક્સેસ વિનંતી મોકલી શકાઈ નથી.', otpDeliveryFail: 'OTP મોકલી શકાયો નથી. પછી ફરી પ્રયત્ન કરો.',
+    otpNotConfigured: 'OTP ડિલિવરી સેટ નથી. એડ્મિનનો સંપર્ક કરો.', emailNotConfigured: 'ઇમેઇલ OTP સેટ નથી. એડ્મિનનો સંપર્ક કરો.',
+    tooMany: 'ઘણા બધા પ્રયત્નો થયા. પછી ફરી પ્રયત્ન કરો.', staffUsePassword: 'સ્ટાફે પાસવર્ડથી સાઇન ઇન કરવું પડશે.', invalidChannel: 'સાઇન ઇનની રીત ખોટી છે.',
+    genericError: 'કંઈક ખોટું થયું. ફરી પ્રયત્ન કરો.', networkError: 'નેટવર્ક સમસ્યા. ફરી પ્રયત્ન કરો.', fullNameRequired: 'તમારું પૂરું નામ દાખલ કરો.'
+  }
+};
+
+const SERVER_MESSAGE_KEYS = {
+  'Enter a valid 10-digit Indian mobile number': 'phoneInvalid',
+  'Enter a valid email address': 'emailInvalid',
+  'Invalid or expired verification code': 'otpInvalid',
+  'Unable to deliver OTP. Try again later.': 'otpDeliveryFail',
+  'Email OTP delivery has not been configured': 'emailNotConfigured',
+  'OTP delivery has not been configured': 'otpNotConfigured',
+  'Enter a valid name up to 100 characters': 'nameRequired',
+  'Staff must use their administrator-issued password': 'staffUsePassword',
+  'Staff credentials required': 'staffUsePassword',
+  'Invalid sign-in channel': 'invalidChannel',
+  'Too many attempts. Please try again later.': 'tooMany'
+};
+
+function loginLang() {
+  return LOGIN_TEXT[loginCurrentLang] ? loginCurrentLang : 'en';
+}
+function savedLoginLang() {
+  try {
+    const stored = localStorage.getItem('sv_lang');
+    if (LOGIN_TEXT[stored]) return stored;
+  } catch (e) {}
+  return (typeof curLang === 'string' && LOGIN_TEXT[curLang]) ? curLang : 'en';
+}
+function loginT(key) {
+  return (LOGIN_TEXT[loginLang()] && LOGIN_TEXT[loginLang()][key]) || LOGIN_TEXT.en[key] || key;
+}
+function loginErrorMessage(message) {
+  const key = SERVER_MESSAGE_KEYS[message];
+  return key ? loginT(key) : (message || loginT('genericError'));
+}
+function refreshCustomerCopy() {
+  const subtitle = document.getElementById('loginSubtitle');
+  if (subtitle) {
+    if (currentView === 'staffLogin' || currentView === 'staffSignup' || currentView === 'staffWaiting') subtitle.textContent = loginT('staffSubtitle');
+    else if (currentView === 'customerSignup' || currentView === 'customerSignupOtp') subtitle.textContent = 'Create your customer account with email verification';
+    else if (currentView === 'customerForgot') subtitle.textContent = 'Reset your customer password by email OTP';
+    else if (isSignup) subtitle.textContent = loginT(loginChannel === 'email' ? 'signupSubtitleEmail' : 'signupSubtitleMobile');
+    else subtitle.textContent = loginT(loginChannel === 'email' ? 'subtitleEmail' : 'subtitleMobile');
+  }
+  const prompt = document.getElementById('customerModePrompt');
+  const toggle = document.getElementById('customerModeToggle');
+  if (prompt) prompt.textContent = isSignup ? loginT('alreadyHave') : loginT('newHere');
+  if (toggle) toggle.textContent = isSignup ? loginT('signIn') : loginT('createAccount');
+  const btnText = document.getElementById('authActionBtnText');
+  if (btnText) {
+    const key = isSignup ? (loginChannel === 'email' ? 'signupEmailBtn' : 'signupMobileBtn') : 'sendCodeBtn';
+    const icon = isSignup ? 'bi-person-plus-fill' : 'bi-send-fill';
+    btnText.innerHTML = '<i class="bi ' + icon + ' me-2"></i>' + loginT(key);
+  }
+  const changeLabel = document.getElementById('changeTargetLabel');
+  if (changeLabel) changeLabel.textContent = loginT(loginChannel === 'email' ? 'changeEmail' : 'changeMobile');
+}
+function applyLoginLang(lang) {
+  const code = LOGIN_TEXT[lang] ? lang : 'en';
+  loginCurrentLang = code;
+  const dict = LOGIN_TEXT[code];
+  document.documentElement.lang = code;
+  document.title = dict.pageTitle;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    const key = el.getAttribute('data-i18n-aria');
+    if (dict[key] !== undefined) el.setAttribute('aria-label', dict[key]);
+  });
+  const langSel = document.getElementById('langSel');
+  if (langSel) langSel.value = code;
+  refreshCustomerCopy();
+}
+
+function passwordBytes(value) {
+  return new Blob([value]).size;
+}
+function isValidPassword(value) {
+  return typeof value === 'string' && value.length >= 12 && passwordBytes(value) <= 72;
+}
+function showAlert(id, message) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!message) { el.classList.add('d-none'); el.textContent = ''; return; }
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+function showView(view) {
+  currentView = view;
+  const panels = { customer: 'step1', otp: 'step2', customerSignup: 'customerSignupPanel', customerSignupOtp: 'customerSignupOtpPanel', customerForgot: 'customerForgotPanel', staffLogin: 'staffLoginPanel', staffSignup: 'staffSignupPanel', staffWaiting: 'staffWaitingPanel' };
+  Object.entries(panels).forEach(([key, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('d-none', key !== view);
+  });
+  refreshCustomerCopy();
+  showAlert('customerAlert', '');
+  showAlert('customerLoginAlert', '');
+  showAlert('customerSignupAlert', '');
+  showAlert('customerSignupOtpAlert', '');
+  showAlert('customerForgotAlert', '');
+  showAlert('staffLoginAlert', '');
+  showAlert('staffSignupAlert', '');
+  if (view !== 'customer') {
+    const reco = document.getElementById('staffRecoveryPanel');
+    if (reco && view === 'staffSignup') reco.open = false;
+  }
+}
+
+function setLoginChannel(channel) {
+  loginChannel = channel === 'email' ? 'email' : 'phone';
+  const phoneBtn = document.getElementById('channelPhone');
+  const emailBtn = document.getElementById('channelEmail');
+  const phoneField = document.getElementById('phoneField');
+  const emailField = document.getElementById('emailField');
+  const isEmail = loginChannel === 'email';
+  if (phoneBtn) { phoneBtn.classList.toggle('active', !isEmail); phoneBtn.setAttribute('aria-selected', String(!isEmail)); }
+  if (emailBtn) { emailBtn.classList.toggle('active', isEmail); emailBtn.setAttribute('aria-selected', String(isEmail)); }
+  if (phoneField) phoneField.classList.toggle('d-none', isEmail);
+  if (emailField) emailField.classList.toggle('d-none', !isEmail);
+  showAlert('customerAlert', '');
+  refreshCustomerCopy();
+}
+
+function toggleCustomerSignup() {
+  isSignup = !isSignup;
+  const nameRow = document.getElementById('signupName');
+  if (nameRow) nameRow.classList.toggle('d-none', !isSignup);
+  showAlert('customerAlert', '');
+  refreshCustomerCopy();
+}
+
+function validateSignupName() {
+  const nameInput = document.getElementById('nameInput');
+  const fb = document.getElementById('nameFeedback');
+  const name = (nameInput?.value || '').trim();
+  const valid = name.length >= 2 && !/[<>]/.test(name);
+  if (!valid && name.length > 0) {
+    nameInput?.classList.add('is-invalid');
+    nameInput?.classList.remove('is-valid');
+    if (fb) fb.classList.remove('d-none');
+    return false;
+  }
+  nameInput?.classList.remove('is-invalid');
+  if (valid) nameInput?.classList.add('is-valid');
+  if (fb) fb.classList.add('d-none');
+  return valid;
+}
+
+function validatePhoneInput() {
+  const phoneInput = document.getElementById('phoneInput');
+  const fb = document.getElementById('phoneFeedback');
+  if (!phoneInput) return false;
+  let val = phoneInput.value.replace(/\D/g, '');
+  if (val.length > 10) val = val.slice(-10);
+  phoneInput.value = val;
+  const valid = /^[6-9]\d{9}$/.test(val);
+  phoneInput.classList.remove('is-invalid', 'is-valid');
+  if (fb) fb.classList.add('d-none');
+  if (valid) { phoneInput.classList.add('is-valid'); return true; }
+  if (val.length > 0) { phoneInput.classList.add('is-invalid'); if (fb) fb.classList.remove('d-none'); }
+  return false;
+}
+
+function validateEmailInput() {
+  const input = document.getElementById('emailInput');
+  const fb = document.getElementById('emailFeedback');
+  if (!input) return false;
+  const val = input.value.trim().toLowerCase();
+  const valid = val.length > 0 && val.length <= 150 && !/[<>\s]/.test(val) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  input.classList.remove('is-invalid', 'is-valid');
+  if (fb) fb.classList.add('d-none');
+  if (valid) { input.classList.add('is-valid'); return true; }
+  if (input.value.trim().length > 0) { input.classList.add('is-invalid'); if (fb) fb.classList.remove('d-none'); }
+  return false;
+}
+
+function validateStaffPhoneInput() {
+  const input = document.getElementById('staffPhoneInput');
+  const fb = document.getElementById('staffPhoneFeedback');
+  if (!input) return false;
+  let val = input.value.replace(/\D/g, '');
+  if (val.length > 10) val = val.slice(-10);
+  input.value = val;
+  const valid = /^[6-9]\d{9}$/.test(val);
+  input.classList.remove('is-invalid', 'is-valid');
+  if (fb) fb.classList.add('d-none');
+  if (valid) { input.classList.add('is-valid'); return true; }
+  if (val.length > 0) { input.classList.add('is-invalid'); if (fb) fb.classList.remove('d-none'); }
+  return false;
+}
+
+function validateStaffPassword() {
+  const passInput = document.getElementById('staffPassword');
+  const fb = document.getElementById('passwordFeedback');
+  if (!passInput) return false;
+  const val = passInput.value;
+  const valid = isValidPassword(val);
+  passInput.classList.remove('is-invalid', 'is-valid');
+  if (fb) fb.classList.add('d-none');
+  if (valid) { passInput.classList.add('is-valid'); return true; }
+  if (val.length > 0) { passInput.classList.add('is-invalid'); if (fb) fb.classList.remove('d-none'); }
+  return false;
+}
+
+function validateNewStaffPassword() {
+  const input = document.getElementById('staffNewPassword');
+  if (!input) return false;
+  const valid = isValidPassword(input.value);
+  input.classList.toggle('is-valid', valid);
+  input.classList.toggle('is-invalid', input.value.length > 0 && !valid);
+  return valid;
+}
+
+function togglePasswordVisibility(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  btn.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+}
+
+function maskEmail(email) {
+  const parts = email.split('@');
+  if (parts.length !== 2) return email;
+  const name = parts[0];
+  const shown = name.length <= 2 ? name[0] : name.slice(0, 2);
+  return shown + '***@' + parts[1];
+}
+
+function setOtpTimer(targetMask) {
+  if (timerInterval) clearInterval(timerInterval);
+  const timerEl = document.getElementById('timer');
+  let cd = 30;
+  if (timerEl) timerEl.textContent = cd + 's';
+  timerInterval = setInterval(() => {
+    cd -= 1;
+    if (timerEl) timerEl.textContent = cd > 0 ? cd + 's' : loginT('resend');
+    if (cd <= 0) { clearInterval(timerInterval); timerInterval = null; }
+  }, 1000);
+}
+
+async function sendOTP() {
+  if (isSignup && !validateSignupName()) {
+    showAlert('customerAlert', loginT('nameRequired'));
+    document.getElementById('nameInput')?.focus();
+    return;
+  }
+  const isEmail = loginChannel === 'email';
+  let payload, mask;
+  if (isEmail) {
+    const email = document.getElementById('emailInput').value.trim().toLowerCase();
+    if (!validateEmailInput()) {
+      showAlert('customerAlert', loginT('emailInvalid'));
+      document.getElementById('emailInput')?.focus();
+      return;
+    }
+    payload = { channel: 'email', email, role: 'customer' };
+    mask = maskEmail(email);
+  } else {
+    const phone = document.getElementById('phoneInput').value.replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      validatePhoneInput();
+      showAlert('customerAlert', loginT('phoneInvalid'));
+      document.getElementById('phoneInput')?.focus();
+      return;
+    }
+    payload = { phone, role: 'customer' };
+    mask = phone.slice(0, 2) + 'XXXXXX' + phone.slice(-2);
+  }
+  if (isSignup) payload.name = document.getElementById('nameInput').value.trim();
+  showAlert('customerAlert', '');
+  try {
+    const data = await api('/api/auth/send-otp', 'POST', payload);
+    if (data.success) {
+      showView('otp');
+      document.getElementById('phoneMask').textContent = mask;
+      showToast(data.message || loginT(isEmail ? 'codeSentEmail' : 'codeSentMobile'), 'success');
+      setOtpTimer(mask);
+    } else {
+      showAlert('customerAlert', loginErrorMessage(data.error || loginT('sendFailed')));
+    }
+  } catch (err) {
+    const message = loginErrorMessage(err.message || loginT('networkSend'));
+    showAlert('customerAlert', message);
+    showToast(message, 'danger');
+  }
+}
+
+async function verifyOTP() {
+  const otp = Array.from(document.querySelectorAll('.otp-input')).map(d => d.value).join('');
+  const isEmail = loginChannel === 'email';
+  const name = document.getElementById('nameInput')?.value.trim();
+  if (otp.length < 6) {
+    showToast(loginT('otpRequired'), 'danger');
+    return;
+  }
+  let payload;
+  if (isEmail) {
+    const email = document.getElementById('emailInput').value.trim().toLowerCase();
+    payload = { channel: 'email', email, otp, name, role: 'customer' };
+  } else {
+    const phone = document.getElementById('phoneInput').value.replace(/\D/g, '').slice(-10);
+    payload = { phone, otp, name, role: 'customer' };
+  }
+  try {
+    const data = await api('/api/auth/verify-otp', 'POST', payload);
+    if (data.success) {
+      CU = data.user;
+      showToast(loginT('welcomePrefix') + ' ' + CU.name + '!', 'success');
+      setTimeout(() => {
+        if (CU.role === 'boss' || CU.role === 'employee') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = data.isNewUser ? '../index.html?welcome=1' : 'dashboard.html';
+        }
+      }, 1000);
+    } else {
+      showToast(loginErrorMessage(data.error || loginT('otpInvalid')), 'danger');
+    }
+  } catch (err) {
+    showToast(loginErrorMessage(err.message || loginT('verificationError')), 'danger');
+  }
+}
+
+async function loginWithPassword() {
+  const phone = document.getElementById('staffPhoneInput').value.replace(/\D/g, '').slice(-10);
+  const password = document.getElementById('staffPassword').value;
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    validateStaffPhoneInput();
+    showAlert('staffLoginAlert', loginT('staffPhoneInvalid'));
+    document.getElementById('staffPhoneInput')?.focus();
+    return;
+  }
+  if (!password) {
+    showAlert('staffLoginAlert', loginT('enterPassword'));
+    document.getElementById('staffPassword')?.focus();
+    return;
+  }
+  if (passwordBytes(password) > 72) {
+    showAlert('staffLoginAlert', loginT('passwordTooLong'));
+    return;
+  }
+  showAlert('staffLoginAlert', '');
+  try {
+    const data = await api('/api/auth/password-login', 'POST', { phone, password });
+    if (!data.success) {
+      showAlert('staffLoginAlert', loginErrorMessage(data.error || loginT('staffSignInFailed')));
+      return;
+    }
+    if (data.mustChangePassword) {
+      const newPassword = prompt(loginT('passwordRule') + ' ' + loginT('tempPasswordPrompt'));
+      if (!newPassword) {
+        await api('/api/auth/logout', 'POST');
+        showAlert('staffLoginAlert', loginT('signInAgainTemp'));
+        return;
+      }
+      if (!isValidPassword(newPassword)) {
+        showAlert('staffLoginAlert', loginT('passwordRule'));
+        return;
+      }
+      await api('/api/auth/change-password', 'POST', { newPassword });
+    }
+    CU = data.user;
+    showToast(loginT('staffAuth') + ' ' + CU.name, 'success');
+    setTimeout(() => { window.location.href = 'admin.html'; }, 650);
+  } catch (err) {
+    const message = loginErrorMessage(err.message || loginT('staffSignInFailed'));
+    showAlert('staffLoginAlert', message);
+    showToast(message, 'danger');
+  }
+}
+
+async function submitStaffSignup() {
+  const name = document.getElementById('staffName').value.trim();
+  const phone = document.getElementById('staffPhoneSignup').value.replace(/\D/g, '').slice(-10);
+  const email = document.getElementById('staffEmail').value.trim();
+  const city = document.getElementById('staffCity').value.trim();
+  const designation = document.getElementById('staffDesig').value.trim();
+  const password = document.getElementById('staffNewPassword').value;
+  const confirmPassword = document.getElementById('staffConfirmPassword').value;
+  showAlert('staffSignupAlert', '');
+  if (name.length < 2 || /[<>]/.test(name)) { showAlert('staffSignupAlert', loginT('fullNameRequired')); return; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { showAlert('staffSignupAlert', loginT('phoneInvalid')); return; }
+  if (!isValidPassword(password)) { showAlert('staffSignupAlert', loginT('passwordRule')); return; }
+  if (password !== confirmPassword) { showAlert('staffSignupAlert', loginT('passwordsMismatch')); return; }
+  try {
+    const data = await api('/api/auth/staff-signup', 'POST', { name, phone, email, city, designation, password });
+    ['staffNewPassword', 'staffConfirmPassword'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    showView('staffWaiting');
+    showToast(data.message || loginT('staffRequestSent'), 'success');
+  } catch (err) {
+    const message = loginErrorMessage(err.message || loginT('staffRequestFail'));
+    showAlert('staffSignupAlert', message);
+    showToast(message, 'danger');
+  }
+}
+
+let pendingCustomerSignup = null;
+function clearCustomerPasswordInputs() {
+  for (const id of ['custPassword', 'csPassword', 'csConfirm', 'csOtp', 'fpOtp', 'fpNewPassword', 'fpConfirm']) {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  }
+}
+async function customerPasswordLogin() {
+  const identifier = (document.getElementById('custIdentifier')?.value || '').trim();
+  const password = document.getElementById('custPassword')?.value || '';
+  if (!identifier) { showAlert('customerLoginAlert', 'Enter your mobile number or email'); return; }
+  if (!password) { showAlert('customerLoginAlert', 'Enter your password'); return; }
+  showAlert('customerLoginAlert', '');
+  try {
+    const data = await api('/api/auth/customer-login', 'POST', { identifier, password });
+    CU = data.user;
+    clearCustomerPasswordInputs();
+    showToast(loginT('welcomePrefix') + ' ' + CU.name + '!', 'success');
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+  } catch (err) {
+    showAlert('customerLoginAlert', loginErrorMessage(err.message || 'Sign in failed'));
+    showToast(loginErrorMessage(err.message || 'Sign in failed'), 'danger');
+  }
+}
+async function requestCustomerSignup() {
+  const name = (document.getElementById('csName')?.value || '').trim();
+  const phone = (document.getElementById('csPhone')?.value || '').replace(/\D/g, '').slice(-10);
+  const email = (document.getElementById('csEmail')?.value || '').trim().toLowerCase();
+  const password = document.getElementById('csPassword')?.value || '';
+  const confirm = document.getElementById('csConfirm')?.value || '';
+  if (name.length < 2 || /[<>]/.test(name)) { showAlert('customerSignupAlert', loginT('fullNameRequired')); return; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { showAlert('customerSignupAlert', loginT('phoneInvalid')); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('customerSignupAlert', loginT('emailInvalid')); return; }
+  if (!isValidPassword(password)) { showAlert('customerSignupAlert', loginT('passwordRule')); return; }
+  if (password !== confirm) { showAlert('customerSignupAlert', loginT('passwordsMismatch')); return; }
+  showAlert('customerSignupAlert', '');
+  try {
+    const data = await api('/api/auth/customer-signup', 'POST', { name, phone, email, password });
+    pendingCustomerSignup = { token: data.signupToken, email: data.email || email };
+    const mask = document.getElementById('csOtpMask');
+    if (mask) mask.textContent = maskEmail(pendingCustomerSignup.email);
+    showView('customerSignupOtp');
+    showToast(data.message || 'Verification code sent to your email', 'success');
+  } catch (err) {
+    showAlert('customerSignupAlert', loginErrorMessage(err.message || 'Could not send verification code'));
+    showToast(loginErrorMessage(err.message || 'Could not send verification code'), 'danger');
+  }
+}
+async function verifyCustomerSignup() {
+  const otp = (document.getElementById('csOtp')?.value || '').trim();
+  if (!pendingCustomerSignup) { showAlert('customerSignupOtpAlert', 'Start signup again.'); showView('customerSignup'); return; }
+  if (!/^\d{6}$/.test(otp)) { showAlert('customerSignupOtpAlert', loginT('otpRequired')); return; }
+  showAlert('customerSignupOtpAlert', '');
+  try {
+    const data = await api('/api/auth/customer-signup/verify', 'POST', { token: pendingCustomerSignup.token, otp });
+    CU = data.user;
+    pendingCustomerSignup = null;
+    clearCustomerPasswordInputs();
+    showToast(loginT('welcomePrefix') + ' ' + CU.name + '! Account created.', 'success');
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
+  } catch (err) {
+    showAlert('customerSignupOtpAlert', loginErrorMessage(err.message || 'Verification failed'));
+    showToast(loginErrorMessage(err.message || 'Verification failed'), 'danger');
+  }
+}
+async function requestCustomerForgot() {
+  const email = (document.getElementById('fpEmail')?.value || '').trim().toLowerCase();
+  const status = document.getElementById('fpStatus');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('customerForgotAlert', loginT('emailInvalid')); return; }
+  showAlert('customerForgotAlert', '');
+  if (status) status.textContent = 'Sending reset code...';
+  try {
+    const data = await api('/api/auth/customer-forgot-password', 'POST', { email });
+    if (status) status.textContent = data.message || 'If this email is registered, a reset code has been sent.';
+    showToast('Reset code sent if the email is registered', 'success');
+  } catch (err) {
+    if (status) status.textContent = '';
+    showAlert('customerForgotAlert', loginErrorMessage(err.message || 'Could not send reset code'));
+    showToast(loginErrorMessage(err.message || 'Could not send reset code'), 'danger');
+  }
+}
+async function resetCustomerPassword() {
+  const email = (document.getElementById('fpEmail')?.value || '').trim().toLowerCase();
+  const otp = (document.getElementById('fpOtp')?.value || '').trim();
+  const newPassword = document.getElementById('fpNewPassword')?.value || '';
+  const confirm = document.getElementById('fpConfirm')?.value || '';
+  const status = document.getElementById('fpStatus');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('customerForgotAlert', loginT('emailInvalid')); return; }
+  if (!/^\d{6}$/.test(otp)) { showAlert('customerForgotAlert', loginT('otpRequired')); return; }
+  if (!isValidPassword(newPassword)) { showAlert('customerForgotAlert', loginT('passwordRule')); return; }
+  if (newPassword !== confirm) { showAlert('customerForgotAlert', loginT('passwordsMismatch')); return; }
+  showAlert('customerForgotAlert', '');
+  try {
+    const data = await api('/api/auth/customer-reset-password', 'POST', { email, otp, newPassword });
+    if (status) status.textContent = data.message || 'Password reset. Sign in with your new password.';
+    clearCustomerPasswordInputs();
+    showToast('Password reset. Sign in with your new password.', 'success');
+  } catch (err) {
+    showAlert('customerForgotAlert', loginErrorMessage(err.message || 'Could not reset password'));
+    showToast(loginErrorMessage(err.message || 'Could not reset password'), 'danger');
+  }
+}
+
+function otpMove(el, idx) {
+  if (el.value.length === 1 && idx < 5) document.querySelectorAll('.otp-input')[idx + 1].focus();
+  if (el.value.length === 0 && idx > 0) document.querySelectorAll('.otp-input')[idx - 1].focus();
+}
+
+function goBack() {
+  showView('customer');
+  document.querySelectorAll('.otp-input').forEach(i => { i.value = ''; });
+}
+
+async function doLogout() {
+  try {
+    await api('/api/auth/logout', 'POST');
+  } finally {
+    window.location.reload();
+  }
+}
+
+async function requestStaffRecovery(){
+  const status=document.getElementById('recoveryStatus'),phone=document.getElementById('recoveryPhone');
+  if(!phone.reportValidity())return;
+  status.textContent=loginT('recoveryRequesting');
+  try{
+    const d=await api('/api/auth/send-reset-otp','POST',{phone:phone.value.trim()});
+    status.textContent=d.message||loginT('recoveryEligible');
+  }catch(e){
+    status.textContent=loginErrorMessage(e.message);
+  }
+}
+async function resetStaffPassword(event){
+  event.preventDefault();
+  const form=document.getElementById('staffRecoveryForm'),status=document.getElementById('recoveryStatus');
+  if(!form.reportValidity())return;
+  status.textContent=loginT('recovering');
+  try{
+    const d=await api('/api/auth/reset-password','POST',{phone:document.getElementById('recoveryPhone').value.trim(),otp:document.getElementById('recoveryOtp').value.trim(),newPassword:document.getElementById('recoveryPassword').value});
+    document.getElementById('recoveryOtp').value='';
+    document.getElementById('recoveryPassword').value='';
+    status.textContent=d.message||loginT('resetDone');
+  }catch(e){
+    status.textContent=loginErrorMessage(e.message);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  applyLoginLang(loginLang());
+  try {
+    const { user } = await api('/api/auth/me');
+    if (user) {
+      document.getElementById('loginCard').classList.add('d-none');
+      document.getElementById('accountCard').classList.remove('d-none');
+      document.getElementById('accName').textContent = user.name;
+      document.getElementById('accPhone').textContent = user.phone ? user.phone : (user.email || '');
+      document.getElementById('accRole').textContent = String(user.role || 'customer').toUpperCase();
+      document.getElementById('accAvatar').innerHTML = user.role === 'boss' ? '<i class="bi bi-shield-shaded text-warning fs-1"></i>' : user.role === 'employee' ? '<i class="bi bi-person-gear fs-1" style="color:var(--lv-green)"></i>' : '<i class="bi bi-person-fill text-success fs-1"></i>';
+      if (user.role === 'boss' || user.role === 'employee') {
+        document.getElementById('adminBtn2').classList.remove('d-none');
+      }
+    }
+  } catch (err) {
+    console.warn('[Login] Session load:', err.message);
+  }
+
+  document.getElementById('phoneInput')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); sendOTP(); }
+  });
+  document.getElementById('emailInput')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); sendOTP(); }
+  });
+  document.getElementById('nameInput')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); sendOTP(); }
+  });
+  document.getElementById('staffPhoneInput')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); loginWithPassword(); }
+  });
+  document.getElementById('staffPassword')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); loginWithPassword(); }
+  });
+  document.getElementById('staffConfirmPassword')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); submitStaffSignup(); }
+  });
+  document.getElementById('staffPhoneSignup')?.addEventListener('input', function() {
+    let val = this.value.replace(/\D/g, '');
+    if (val.length > 10) val = val.slice(-10);
+    this.value = val;
+  });
+  document.getElementById('custPassword')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); customerPasswordLogin(); }
+  });
+  document.getElementById('csConfirm')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); requestCustomerSignup(); }
+  });
+  document.getElementById('fpConfirm')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); resetCustomerPassword(); }
+  });
+});
+
+window.addEventListener('sv:langchange', event => {
+  applyLoginLang((event.detail && event.detail.lang) || loginLang());
+});
+document.getElementById('requestRecovery').addEventListener('click', requestStaffRecovery);
+document.getElementById('staffRecoveryForm').addEventListener('submit', resetStaffPassword);
+applyLoginLang(savedLoginLang());
+</script>
+</body>
+</html>

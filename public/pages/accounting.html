@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Accountant &amp; Finance Workspace — SuryaVayu Energy OS</title>
+<meta name="description" content="SuryaVayu Finance &amp; Accounting — PM Surya Ghar subsidy tracking, payroll ledger, and installation billing."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<style>
+  body {
+    background: #F8FAFC;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #0F172A;
+  }
+  .acc-header {
+    background: linear-gradient(135deg, #064E3B 0%, #065F46 100%);
+    color: #fff;
+    padding: 1rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  .acc-card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 16px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+  }
+</style>
+</head>
+<body style="min-height:100vh">
+
+<header class="acc-header d-flex justify-content-between align-items-center">
+  <div class="d-flex align-items-center gap-2">
+    <a href="admin.html" class="btn btn-outline-light btn-sm rounded-pill px-3">
+      <i class="bi bi-arrow-left me-1"></i>Command Center
+    </a>
+    <span class="badge bg-emerald text-uppercase px-2 py-1" style="background:#059669;color:#fff;font-size:0.7rem;letter-spacing:0.05em">Finance OS</span>
+    <h5 class="fw-bold mb-0 text-white" style="font-family:'Syne',sans-serif">Accountant &amp; Finance Workspace</h5>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge bg-light text-dark fw-bold px-3 py-2 rounded-pill" id="accUserBadge">
+      <i class="bi bi-cash-stack me-1 text-success"></i>Finance Officer
+    </span>
+    <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="logout()">
+      <i class="bi bi-box-arrow-right"></i>
+    </button>
+  </div>
+</header>
+
+<div class="container-fluid py-4 px-md-4" style="max-width:1400px">
+
+  <!-- KPI STRIP -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="acc-card text-center">
+        <div class="text-muted small fw-semibold text-uppercase" style="font-size:0.75rem">Monthly Payroll</div>
+        <div class="display-6 fw-bold text-dark mt-1" id="kpiTotalSalary">—</div>
+        <div class="text-muted small" style="font-size:0.72rem">Committed Staff Compensation</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="acc-card text-center">
+        <div class="text-muted small fw-semibold text-uppercase" style="font-size:0.75rem">Payroll Disbursed</div>
+        <div class="display-6 fw-bold text-success mt-1" id="kpiPaidSalary">—</div>
+        <div class="text-muted small" style="font-size:0.72rem">Disbursed This Month</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="acc-card text-center">
+        <div class="text-muted small fw-semibold text-uppercase" style="font-size:0.75rem">PM Surya Ghar Claims</div>
+        <div class="display-6 fw-bold text-primary mt-1" id="kpiSubsidyCount">—</div>
+        <div class="text-muted small" style="font-size:0.72rem">Consumer DBT Applications</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="acc-card text-center">
+        <div class="text-muted small fw-semibold text-uppercase" style="font-size:0.75rem">Active Staff Accounts</div>
+        <div class="display-6 fw-bold text-info mt-1" id="kpiStaffCount">—</div>
+        <div class="text-muted small" style="font-size:0.72rem">Field &amp; Office Engineers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS: PAYROLL & SUBSIDY -->
+  <ul class="nav nav-pills mb-4 bg-white p-2 rounded-4 border shadow-sm" id="financeTabs">
+    <li class="nav-item">
+      <button class="nav-link active fw-bold rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tabPayroll">
+        <i class="bi bi-people-fill me-1"></i>Staff Payroll &amp; Compensation
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link fw-bold rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tabSubsidy">
+        <i class="bi bi-award-fill me-1"></i>PM Surya Ghar Subsidy Claims
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- 1. PAYROLL TAB -->
+    <div class="tab-pane fade show active" id="tabPayroll">
+      <div class="card rounded-4 border-0 shadow-sm overflow-hidden mb-4">
+        <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-cash-coin text-success me-2"></i>Monthly Employee Payroll Ledger</h6>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="loadPayroll()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+              <tr>
+                <th>Employee Name</th>
+                <th>Role &amp; Department</th>
+                <th>Operating City</th>
+                <th>Monthly Salary (₹)</th>
+                <th>Payment Status</th>
+                <th class="text-end">Disbursement Action</th>
+              </tr>
+            </thead>
+            <tbody id="payrollTbody">
+              <tr><td colspan="6" class="text-center py-4 text-muted">Loading employee payroll...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SUBSIDY TAB -->
+    <div class="tab-pane fade" id="tabSubsidy">
+      <div class="card rounded-4 border-0 shadow-sm overflow-hidden mb-4">
+        <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-file-earmark-check-fill text-primary me-2"></i>Direct Benefit Transfer (DBT) Subsidy Ledger</h6>
+            <p class="text-muted small mb-0">Government central financial assistance: ₹33k (1kW) / ₹66k (2kW) / ₹78k (3kW+)</p>
+          </div>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="loadSubsidies()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+              <tr>
+                <th>Application ID</th>
+                <th>Customer Name</th>
+                <th>System Capacity</th>
+                <th>Calculated Central Subsidy</th>
+                <th>DISCOM Consumer No.</th>
+                <th>DBT Status</th>
+              </tr>
+            </thead>
+            <tbody id="subsidyTbody">
+              <tr><td colspan="6" class="text-center py-4 text-muted">Loading subsidy records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+let payrollData = [];
+
+async function loadPayroll() {
+  const tbody = document.getElementById('payrollTbody');
+  try {
+    const canSeePayroll = window.CU?.role === 'boss';
+    // Boss gets full payroll. Staff get the safe directory only (no salary or phone data).
+    const res = await api(canSeePayroll ? '/api/employees' : '/api/employees/directory');
+    if (res && res.success && Array.isArray(res.employees)) {
+      payrollData = res.employees;
+      renderPayroll(payrollData, canSeePayroll);
+      updatePayrollKPIs(payrollData, canSeePayroll);
+    } else {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No staff records found.</td></tr>';
+    }
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${escapeHtml(err.message || 'Failed to load payroll data.')}</td></tr>`;
+  }
+}
+
+function updatePayrollKPIs(employees, canSeePayroll) {
+  document.getElementById('kpiStaffCount').textContent = employees.length;
+  if (!canSeePayroll) {
+    document.getElementById('kpiTotalSalary').textContent = 'Restricted';
+    document.getElementById('kpiPaidSalary').textContent = 'Restricted';
+    return;
+  }
+  let total = 0;
+  let paid = 0;
+  employees.forEach(e => {
+    const s = parseFloat(e.salary || 0);
+    total += s;
+    if (e.sal_paid) paid += s;
+  });
+  document.getElementById('kpiTotalSalary').textContent = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('kpiPaidSalary').textContent = '₹' + paid.toLocaleString('en-IN');
+}
+
+function renderPayroll(employees, canSeePayroll) {
+  const tbody = document.getElementById('payrollTbody');
+  if (!employees.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No employee compensation records.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = employees.map(e => {
+    const isPaid = Boolean(e.sal_paid);
+    const salary = parseFloat(e.salary || 0);
+    const phoneLine = canSeePayroll && e.phone ? `<br><small class="text-muted"><i class="bi bi-telephone me-1"></i>${escapeHtml(e.phone)}</small>` : '';
+    const city = e.city || 'Ahmedabad';
+    const roleCell = canSeePayroll ? `
+        <td>
+          <span class="badge bg-light text-dark border">${escapeHtml(e.designation || 'Staff')}</span><br>
+          <small class="text-secondary">${escapeHtml(e.department || 'Operations')}</small>
+        </td>` : `
+        <td>
+          <span class="badge bg-light text-dark border">${escapeHtml(e.designation || 'Staff')}</span><br>
+          <small class="text-secondary">${escapeHtml(e.department || '—')}</small>
+        </td>`;
+    const salaryCell = canSeePayroll ? `<td><strong class="text-dark">₹${salary.toLocaleString('en-IN')}</strong></td>` : '<td><span class="text-muted small">Restricted</span></td>';
+    const statusCell = canSeePayroll ? `
+        <td>
+          <span class="badge ${isPaid ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis'} px-2 py-1">
+            ${isPaid ? 'DISBURSED' : 'PENDING'}
+          </span>
+        </td>` : '<td><span class="badge bg-light text-secondary border">Staff view</span></td>';
+    const actionCell = canSeePayroll ? `
+        <td class="text-end">
+          ${isPaid ? `
+            <button class="btn btn-sm btn-light border text-muted rounded-pill" disabled>
+              <i class="bi bi-check-circle-fill text-success me-1"></i>Paid
+            </button>
+          ` : `
+            <button class="btn btn-sm btn-outline-success rounded-pill fw-bold" onclick="markPaid(${e.id})">
+              <i class="bi bi-cash me-1"></i>Mark Disbursed
+            </button>
+          `}
+        </td>` : '<td class="text-end"><span class="text-muted small">Boss only</span></td>';
+    return `
+      <tr>
+        <td>
+          <strong class="text-dark">${escapeHtml(e.name)}</strong>${phoneLine}
+        </td>
+        ${roleCell}
+        <td><small class="text-dark">${escapeHtml(city)}</small></td>
+        ${salaryCell}
+        ${statusCell}
+        ${actionCell}
+      </tr>
+    `;
+  }).join('');
+}
+
+async function markPaid(empId) {
+  try {
+    const res = await api(`/api/employees/${empId}/salary`, { method: 'PUT' });
+    if (res && res.success) {
+      showToast('Salary marked as disbursed', 'success');
+      loadPayroll();
+    } else {
+      showToast((res && res.error) ? res.error : 'Failed to update salary', 'danger');
+    }
+  } catch (err) {
+    showToast(err.message || 'Failed to update salary', 'danger');
+  }
+}
+
+async function loadSubsidies() {
+  const tbody = document.getElementById('subsidyTbody');
+  try {
+    const res = await api('/api/subsidy/applications');
+    if (res && res.success && Array.isArray(res.applications)) {
+      document.getElementById('kpiSubsidyCount').textContent = res.applications.length;
+      if (!res.applications.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No subsidy applications currently registered.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = res.applications.map(s => {
+        const kw = parseFloat(s.capacity_kw || 3);
+        const amt = kw >= 3 ? '₹78,000' : kw >= 2 ? '₹66,000' : '₹33,000';
+        return `
+          <tr>
+            <td><strong class="badge bg-dark">${escapeHtml(s.application_no || `SUB-${s.id}`)}</strong></td>
+            <td><strong class="text-dark">${escapeHtml(s.applicant_name || 'Customer')}</strong></td>
+            <td>${kw} kW</td>
+            <td><strong class="text-success">${amt}</strong></td>
+            <td><code>${escapeHtml(s.consumer_number || 'Under Verification')}</code></td>
+            <td><span class="badge bg-primary text-uppercase">${escapeHtml(s.status || 'applied')}</span></td>
+          </tr>
+        `;
+      }).join('');
+    } else {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No subsidy records registered.</td></tr>';
+      document.getElementById('kpiSubsidyCount').textContent = '0';
+    }
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Subsidy registry active.</td></tr>';
+    document.getElementById('kpiSubsidyCount').textContent = '0';
+  }
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  return String(text).replace(/[&<>"']/g, function(m) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+  });
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const { user } = await api('/api/auth/me');
+    if (!user || (user.role !== 'boss' && user.role !== 'employee')) {
+      window.location.href = 'login.html';
+      return;
+    }
+    window.CU = user;
+    document.getElementById('accUserBadge').innerHTML = `<i class="bi bi-cash-stack me-1 text-success"></i>${escapeHtml(user.name)}`;
+    loadPayroll();
+    loadSubsidies();
+  } catch (err) {
+    window.location.href = 'login.html';
+  }
+});
+</script>
+</body>
+</html>

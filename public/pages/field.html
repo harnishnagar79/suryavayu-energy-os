@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Field Engineer Workspace — SuryaVayu Energy OS</title>
+<meta name="description" content="SuryaVayu Field Engineer Operations — Dispatched site audits, technical inspections, arrival check-in, and expense claims."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<style>
+  :root {
+    --fops-primary: #0F5132;
+    --fops-accent: #198754;
+    --fops-bg: #F8FAF9;
+    --fops-card: #FFFFFF;
+    --fops-border: #E5E9E7;
+  }
+  body {
+    background: var(--fops-bg);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #1F2937;
+    padding-bottom: 80px;
+  }
+  .fops-header {
+    background: #0B291B;
+    color: #fff;
+    padding: 1rem 1.25rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+  .fops-card {
+    background: var(--fops-card);
+    border: 1px solid var(--fops-border);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .fops-card:hover {
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+  }
+  .status-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 0.35rem 0.65rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+  .badge-assigned { background: #E0E7FF; color: #3730A3; }
+  .badge-accepted { background: #FEF3C7; color: #92400E; }
+  .badge-traveling { background: #E0F2FE; color: #075985; }
+  .badge-arrived { background: #D1FAE5; color: #065F46; }
+  .badge-inspecting { background: #FCE7F3; color: #9D174D; }
+  .badge-report_submitted { background: #CFFAFE; color: #155E75; }
+  .badge-completed { background: #D1FAE5; color: #047857; }
+  .badge-cancelled { background: #FEE2E2; color: #991B1B; }
+
+  .action-btn {
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0.45rem 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .kpi-tile {
+    background: #ffffff;
+    border: 1px solid var(--fops-border);
+    border-radius: 14px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .kpi-tile .kpi-num {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #0F5132;
+  }
+  .kpi-tile .kpi-label {
+    font-size: 0.75rem;
+    color: #6B7280;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .nav-pills .nav-link {
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-radius: 12px;
+    color: #4B5563;
+    padding: 0.5rem 1rem;
+  }
+  .nav-pills .nav-link.active {
+    background-color: var(--fops-primary);
+    color: #ffffff;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP APP HEADER -->
+<header class="fops-header">
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <div class="rounded-circle bg-success bg-opacity-25 text-success d-flex align-items-center justify-content-center" style="width:38px;height:38px">
+        <i class="bi bi-compass fs-5"></i>
+      </div>
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:-0.02em">SURYAVAYU</span>
+          <span class="badge bg-success text-white" style="font-size:0.65rem;letter-spacing:0.05em">FIELD OPS</span>
+        </div>
+        <div class="small text-white-50" style="font-size:0.75rem">
+          <i class="bi bi-person-badge me-1"></i><span id="fopsEngineerName">Field Engineer</span>
+          <span class="mx-1">•</span>
+          <span id="fopsClock" class="text-white fw-bold">--:--</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="refreshFieldData()" title="Refresh Dispatches">
+        <i class="bi bi-arrow-clockwise me-1"></i><span class="d-none d-sm-inline">Sync</span>
+      </button>
+      <a href="admin.html" id="linkToAdmin" class="btn btn-sm btn-outline-warning rounded-pill px-3 d-none">
+        <i class="bi bi-shield-lock me-1"></i>Admin Desk
+      </a>
+      <button class="btn btn-sm btn-danger rounded-pill px-3" onclick="logoutEngineer()">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container py-3">
+
+  <!-- KPI SUMMARY ROW -->
+  <div class="row g-2 mb-3">
+    <div class="col-6 col-md-3">
+      <div class="kpi-tile">
+        <div class="kpi-num" id="kpi-today-count">0</div>
+        <div class="kpi-label">Today's Visits</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="kpi-tile">
+        <div class="kpi-num text-primary" id="kpi-inprog-count">0</div>
+        <div class="kpi-label">Active / En Route</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="kpi-tile">
+        <div class="kpi-num text-success" id="kpi-completed-count">0</div>
+        <div class="kpi-label">Surveys Done</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="kpi-tile">
+        <div class="kpi-num text-warning" id="kpi-expenses-total">₹0</div>
+        <div class="kpi-label">Expenses Claimed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS NAVIGATION -->
+  <ul class="nav nav-pills mb-3 bg-white p-2 rounded-4 border shadow-sm gap-1" id="fopsTabs" role="tablist">
+    <li class="nav-item flex-fill">
+      <button class="nav-link active w-100 text-center" data-bs-toggle="pill" data-bs-target="#tab-today" type="button">
+        <i class="bi bi-calendar2-check-fill me-1"></i>Today's Visits
+      </button>
+    </li>
+    <li class="nav-item flex-fill">
+      <button class="nav-link w-100 text-center" data-bs-toggle="pill" data-bs-target="#tab-upcoming" type="button">
+        <i class="bi bi-calendar3 me-1"></i>Upcoming
+      </button>
+    </li>
+    <li class="nav-item flex-fill">
+      <button class="nav-link w-100 text-center" data-bs-toggle="pill" data-bs-target="#tab-expenses" type="button">
+        <i class="bi bi-receipt me-1"></i>Expenses &amp; Fuel
+      </button>
+    </li>
+  </ul>
+
+  <!-- TAB PANES -->
+  <div class="tab-content">
+
+    <!-- 1. TODAY'S VISITS TAB -->
+    <div class="tab-pane fade show active" id="tab-today">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Assigned Field Surveys for Today</h6>
+        <span class="badge bg-light text-dark border" id="todayBadgeDate">Today</span>
+      </div>
+
+      <div id="todayVisitsContainer" class="d-flex flex-column gap-3">
+        <!-- Rendered by JS -->
+        <div class="p-4 text-center text-muted fops-card">
+          <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+          Loading field dispatch schedule...
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. UPCOMING VISITS TAB -->
+    <div class="tab-pane fade" id="tab-upcoming">
+      <div class="fops-card p-3 mb-3"><label for="dailyReportDate" class="form-label">Daily work report date</label><input id="dailyReportDate" type="date" class="form-control mb-2"><button class="btn btn-outline-success" onclick="loadDailyReport()">View assigned visits and reporting totals</button><button class="btn btn-outline-secondary ms-2" onclick="window.print()">Print report</button><div id="dailyReportResults" class="mt-3" aria-live="polite"></div></div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-calendar-range me-1"></i>Upcoming Scheduled Audits</h6>
+      </div>
+      <div id="upcomingVisitsContainer" class="d-flex flex-column gap-3">
+        <div class="p-4 text-center text-muted fops-card">
+          Loading upcoming visits...
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. EXPENSES TAB -->
+    <div class="tab-pane fade" id="tab-expenses">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-cash-stack text-success me-1"></i>Field Travel &amp; Operations Claims</h6>
+          <p class="small text-muted mb-0">Submit fuel, travel, parking, and on-site material claims for management approval.</p>
+        </div>
+        <button class="btn btn-success fw-bold action-btn" onclick="openExpenseModal()">
+          <i class="bi bi-plus-circle-fill"></i>New Claim
+        </button>
+      </div>
+
+      <div class="fops-card p-3 mb-3">
+        <h6 class="fw-bold mb-3">Submitted Expense History</h6>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-muted">
+              <tr>
+                <th>Date &amp; Claim</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Details</th>
+                <th>Review Status</th>
+              </tr>
+            </thead>
+            <tbody id="engineerExpensesTbody" class="small">
+              <tr><td colspan="5" class="text-center py-4 text-muted">Loading expense claims...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAL: Technical Inspection Observed Checklist -->
+<div class="modal fade" id="inspectionModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header bg-dark text-white border-0 py-3">
+        <div>
+          <h5 class="modal-title fw-bold mb-0"><i class="bi bi-clipboard2-check-fill text-warning me-2"></i>Observed Technical Site Survey</h5>
+          <p class="small text-white-50 mb-0">Visit <span id="inspModalVisitId" class="text-white fw-bold"></span> • Customer: <span id="inspModalCustomer" class="text-white fw-bold"></span></p>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-3 p-md-4">
+        <form id="inspectionForm" onsubmit="event.preventDefault(); submitInspectionReport();">
+          
+          <!-- SECTION 1: ROOF & CIVIL -->
+          <div class="mb-4">
+            <h6 class="fw-bold text-success border-bottom pb-2 mb-3">
+              <i class="bi bi-house-door-fill me-1"></i>1. Roof &amp; Structural Architecture
+            </h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="inspRoofType" class="form-label fw-semibold small">Roof Construction Type *</label>
+                <select class="form-select form-select-sm" id="inspRoofType" required>
+                  <option value="">Choose observed roof type</option><option value="RCC Flat Terrace">RCC Flat Terrace</option>
+                  <option value="Pitched GI / Tin Sheet">Pitched GI / Tin Sheet Shed</option>
+                  <option value="Mangalore / Clay Tile">Sloped Mangalore / Clay Tile</option>
+                  <option value="Elevated Superstructure">Elevated Superstructure Required</option>
+                  <option value="Industrial PEB Deck">Industrial PEB Deck</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="inspRoofCondition" class="form-label fw-semibold small">Structural Roof Integrity *</label>
+                <select class="form-select form-select-sm" id="inspRoofCondition" required>
+                  <option value="">Choose observed condition</option>
+                  <option value="good">Good - observed condition</option>
+                  <option value="fair">Fair - further review required</option>
+                  <option value="needs_repair">Needs repair - specialist review required</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="inspCapacityKw" class="form-label fw-semibold small">Feasible Solar Capacity (kW) *</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="inspCapacityKw" placeholder="e.g. 5.2" required min="0" max="999.99">
+                <small class="text-muted" style="font-size:0.7rem">Record an actual site assessment; this is not a structural engineering certificate.</small>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small">Measured Solar Azimuth (° clockwise from North)</label>
+                <div class="input-group input-group-sm">
+                  <input type="number" class="form-control" id="inspAzimuth" required min="0" max="360">
+                  <span class="input-group-text">Degrees (180° = True South)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 2: SHADING & ELECTRICAL -->
+          <div class="mb-4">
+            <h6 class="fw-bold text-success border-bottom pb-2 mb-3">
+              <i class="bi bi-sun-fill me-1"></i>2. Solar Irradiance, Shading &amp; Electrical
+            </h6>
+            <div class="row g-3">
+              <div class="col-md-12">
+                <label for="inspShading" class="form-label fw-semibold small">Shading Obstruction Analysis</label>
+                <select class="form-select form-select-sm" id="inspShading" required><option value="">Choose actual shading observation</option>
+                  <option value="Zero shading (9 AM to 5 PM optimal solar window)">Zero shading (9 AM to 5 PM optimal solar window)</option>
+                  <option value="Minor morning shade from parapet (before 10 AM)">Minor morning shade from parapet (before 10 AM)</option>
+                  <option value="Partial afternoon shade from water tank / elevator room">Partial afternoon shade from water tank / elevator room</option>
+                  <option value="Severe obstruction from neighboring high-rise trees">Severe obstruction from neighboring high-rise / trees</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="inspMaterials" class="form-label fw-semibold small">Mounting Hardware Required</label>
+                <input type="text" class="form-control form-control-sm" id="inspMaterials" placeholder="e.g. HDG Hot-Dip Galvanized 1.5m elevated frame, 6mm DC wire 30m">
+              </div>
+              <div class="col-md-6">
+                <label for="inspHazards" class="form-label fw-semibold small">Safety &amp; Electrical Hazards</label>
+                <input type="text" class="form-control form-control-sm" id="inspHazards" required placeholder="e.g. Nearby 11kV HT line 8m away, dedicated earth pit required">
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 3: RECOMMENDATION & CUSTOMER SIGN-OFF -->
+          <div class="mb-3">
+            <h6 class="fw-bold text-success border-bottom pb-2 mb-3">
+              <i class="bi bi-check2-circle me-1"></i>3. Technical Recommendations &amp; Customer Brief
+            </h6>
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="inspNotes" class="form-label fw-semibold small">Engineering Notes &amp; Observations</label>
+                <textarea class="form-control form-control-sm" id="inspNotes" rows="2" placeholder="Details regarding DISCOM meter distance, terrace access, consumer preference..."></textarea>
+              </div>
+              <div class="col-12">
+                <label for="inspFollowup" class="form-label fw-semibold small">Follow-up Recommendation</label>
+                <select class="form-select form-select-sm" id="inspFollowup" required><option value="">Choose a qualified recommendation</option>
+                  <option value="Preliminary site observations recorded — subject to engineering and DISCOM review">Preliminary site observations recorded — subject to engineering and DISCOM review</option>
+                  <option value="Feasible with Structural Elevation — Requires Civil Team Review">Feasible with Structural Elevation — Requires Civil Team Review</option>
+                  <option value="DISCOM Sanction Load Increase Required First">DISCOM Sanction Load Increase Required First</option>
+                  <option value="Not Feasible — Roof Area Insufficient or Shadow Blocked">Not Feasible — Roof Area Insufficient or Shadow Blocked</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <div class="form-check p-2 rounded-3 bg-light border">
+                  <input class="form-check-input ms-0 me-2" type="checkbox" id="inspAck" required>
+                  <label class="form-check-label fw-semibold small" for="inspAck">
+                    I performed this visit, recorded the observations above and obtained customer acknowledgement. Final technical approval requires manager review.
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3"><label for="inspPhoto" class="form-label">Actual site photo (optional, PNG/JPEG, maximum5MiB)</label><input id="inspPhoto" type="file" accept="image/png,image/jpeg" class="form-control"><button type="button" class="btn btn-outline-primary btn-sm mt-2" id="inspUploadButton" onclick="uploadInspectionPhoto()">Upload selected photo privately</button><div id="inspDocuments" class="small mt-2"></div></div>
+          <div class="d-flex justify-content-end gap-2 border-top pt-3">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button id="inspSubmitButton" type="submit" class="btn btn-success fw-bold px-4">
+              <i class="bi bi-cloud-arrow-up-fill me-1"></i>Submit Technical Report
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Submit Field Expense -->
+<div class="modal fade" id="expenseModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-fuel-pump-fill text-success me-2"></i>Submit Travel / Field Expense</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="expenseForm" onsubmit="event.preventDefault(); submitExpenseClaim();">
+          <div class="mb-3">
+            <label for="expVisitId" class="form-label fw-semibold small">Linked Assigned Site Visit *</label>
+            <select class="form-select" id="expVisitId" required>
+              <option value="">Choose an assigned visit</option>
+            </select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="expCategory" class="form-label fw-semibold small">Expense Category *</label>
+              <select class="form-select" id="expCategory" onchange="onExpCategoryChange()">
+                <option value="fuel">Fuel / Petrol</option>
+                <option value="travel_km">Bike / Car Travel (per km)</option>
+                <option value="toll">Highway Toll</option>
+                <option value="parking">Parking</option>
+                <option value="materials">Emergency Site Materials</option>
+                <option value="food">Meal / Refreshment</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label for="expKm" class="form-label fw-semibold small">Distance Travelled (km)</label>
+              <input type="number" step="0.5" class="form-control" id="expKm" placeholder="e.g. 25" oninput="calcKmExpense()">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Total Claim Amount (₹) *</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" step="1" class="form-control fw-bold" id="expAmount" placeholder="e.g. 250" required min="1">
+            </div>
+            <small class="text-muted" id="expKmHelp" style="font-size:0.7rem">Illustrative estimate: ₹4.5/km; manager review required</small>
+          </div>
+          <div class="mb-3">
+            <label for="expDesc" class="form-label fw-semibold small">Description &amp; Route *</label>
+            <textarea class="form-control" id="expDesc" rows="2" placeholder="e.g. Round trip from Branch to Bopal site survey for Mr. Patel" required></textarea>
+          </div>
+          <div class="mb-3"><label for="expReceipt" class="form-label">Actual receipt (optional, PDF/PNG/JPEG, maximum5MiB)</label><input id="expReceipt" type="file" accept="application/pdf,image/png,image/jpeg" class="form-control"></div>
+          <div class="modal-footer border-0 p-0 pt-2">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success fw-bold px-4">
+              <i class="bi bi-send-fill me-1"></i>Submit for Approval
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+// ============================================
+// FIELD ENGINEER PORTAL LOGIC
+// ============================================
+let currentEngineer = null;
+let activePhotoIds=[];
+let allTodayVisits = [];
+let activeSurveyVisitId = null;
+
+// Clock ticker
+setInterval(() => {
+  const clock = document.getElementById('fopsClock');
+  if (clock) clock.textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}, 1000);
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const me = await api('/api/auth/me');
+    if (!me || !me.user) {
+      window.location.href = 'login.html';
+      return;
+    }
+    currentEngineer = me.user;
+
+    // Check staff permissions
+    if (currentEngineer.role !== 'employee' && currentEngineer.role !== 'boss') {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+
+    document.getElementById('fopsEngineerName').textContent = currentEngineer.name;
+    if (currentEngineer.role === 'boss') {
+      document.getElementById('linkToAdmin')?.classList.remove('d-none');
+    }
+
+    document.getElementById('todayBadgeDate').textContent = new Date().toLocaleDateString('en-IN', {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+    });
+
+    await refreshFieldData();
+  } catch (err) {
+    console.error('[Field Ops] Init error:', err);
+    window.location.href = 'login.html';
+  }
+});
+
+async function refreshFieldData() {
+  await Promise.all([
+    loadTodayVisits(),
+    loadUpcomingVisits(),
+    loadEngineerExpenses()
+  ]);
+}
+
+function fieldSafe(value){const out={};for(const [key,item] of Object.entries(value)){out[key]=typeof item==='string'?escapeHtml(item):item;}out.id=Number.isSafeInteger(Number(value.id))?Number(value.id):0;out.customer_phone=/^\+?[0-9]{10,15}$/.test(String(value.customer_phone))?String(value.customer_phone):'';return out;}
+async function loadDailyReport(){try{const date=document.getElementById('dailyReportDate').value;if(!date)throw new Error('Choose a date');const result=await api('/api/field/daily-report?date='+encodeURIComponent(date));const box=document.getElementById('dailyReportResults');box.replaceChildren();const summary=document.createElement('p');summary.textContent=`Visits: ${result.summary.visits}; completed: ${result.summary.completed}; reports submitted: ${result.summary.reports_submitted}; reviewed: ${result.summary.reviewed_reports}; expenses: ₹${result.summary.expenses.total} (${result.summary.expenses.count} claims)`;box.append(summary);for(const visit of result.visits){const item=document.createElement('p');item.textContent=`#${visit.id} - ${visit.customer_name} - ${visit.scheduled_time} - ${visit.status}`;box.append(item);}}catch(error){showToast(error.message,'danger');}}
+async function reviewVisit(id){const notes=prompt('Manager review notes (required)');if(!notes?.trim())return;const decision=confirm('Approve these observed findings? Cancel returns the report for correction.')?'approve':'return';try{await api(`/api/field/visits/${id}/review`,'PUT',{decision,review_notes:notes});showToast('Manager review recorded','success');refreshFieldData();}catch(error){showToast(error.message,'danger');}}
+async function uploadFieldDocument(id,file,type){if(file.size>5*1024*1024)throw new Error('Maximum file size is5MiB');const form=new FormData();form.set('doc_type',type);form.set('file',file);const response=await fetch(`/api/field/visits/${Number(id)}/documents`,{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':await getCsrfToken()},body:form});const result=await response.json();if(!response.ok)throw new Error(result.error||'Upload failed');return result.documentId;}
+function renderDocumentLinks(){const box=document.getElementById('inspDocuments');box.replaceChildren();for(const id of activePhotoIds){if(!/^[a-f0-9-]{36}$/.test(id))continue;const a=document.createElement('a');a.href='/api/field/documents/'+id;a.textContent='Download stored site photo';a.className='d-block';box.append(a);}}
+async function uploadInspectionPhoto(){try{const file=document.getElementById('inspPhoto').files[0];if(!file)throw new Error('Choose an actual image first');const id=await uploadFieldDocument(activeSurveyVisitId,file,'site_photo');activePhotoIds.push(id);renderDocumentLinks();showToast('Photo stored privately','success');}catch(error){showToast(error.message,'danger');}}
+
+// ── TODAY'S VISITS ───────────────────────────
+async function loadTodayVisits() {
+  const container = document.getElementById('todayVisitsContainer');
+  if (!container) return;
+
+  try {
+    const res = await api('/api/field/visits/today');
+    if (!res.success) {
+      container.innerHTML = `<div class="p-3 text-center text-danger fops-card">Failed to load visits: ${escapeHtml(res.error || 'Server error')}</div>`;
+      return;
+    }
+
+    allTodayVisits = res.visits || [];
+    document.getElementById('kpi-today-count').textContent = allTodayVisits.length;
+
+    let inprog = 0;
+    let completed = 0;
+
+    allTodayVisits.forEach(v => {
+      if (['traveling', 'arrived', 'inspecting'].includes(v.status)) inprog++;
+      if (['report_submitted', 'completed'].includes(v.status)) completed++;
+    });
+
+    document.getElementById('kpi-inprog-count').textContent = inprog;
+    document.getElementById('kpi-completed-count').textContent = completed;
+
+    // Populate expense modal visit dropdown
+    const expSelect = document.getElementById('expVisitId');
+    if (expSelect) {
+      expSelect.innerHTML = '<option value="">Choose an assigned visit</option>' +
+        allTodayVisits.map(raw => {const v=fieldSafe(raw);return `<option value="${v.id}">Visit #${v.id} — ${v.customer_name} (${v.scheduled_time})</option>`;}).join('');
+    }
+
+    if (!allTodayVisits.length) {
+      container.innerHTML = `
+        <div class="fops-card p-5 text-center text-muted">
+          <i class="bi bi-calendar-check fs-1 text-success opacity-50 d-block mb-2"></i>
+          <h6 class="fw-bold text-dark">No Field Dispatches Scheduled for Today</h6>
+          <p class="small text-muted mb-0">Check upcoming visits tab or contact your dispatch administrator.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = allTodayVisits.map(v => renderVisitCard(v)).join('');
+  } catch (err) {
+    container.innerHTML = `<div class="p-3 text-center text-danger fops-card">Error: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function renderVisitCard(v) {
+  const raw=v;v=fieldSafe(v);
+  const isCompleted = ['report_submitted', 'completed'].includes(v.status);
+  const isEnRoute = v.status === 'traveling';
+  const hasArrived = ['arrived', 'inspecting'].includes(v.status);
+  const mapQuery = encodeURIComponent(`${raw.booking_address}, ${raw.booking_city || 'Ahmedabad'}`);
+
+  return `
+    <div class="fops-card p-3 p-md-4 border-start border-4 ${isCompleted ? 'border-success' : isEnRoute ? 'border-primary' : hasArrived ? 'border-warning' : 'border-secondary'}">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="status-badge badge-${v.status}">${v.status.replace('_', ' ')}</span>
+            <strong class="text-dark">#VISIT-${v.id}</strong>
+            <span class="text-muted small">• ${v.scheduled_time}</span>
+          </div>
+          <h5 class="fw-bold text-dark mb-0 mt-2">${v.customer_name}</h5>
+          <p class="small text-muted mb-0"><i class="bi bi-geo-alt-fill text-danger me-1"></i>${v.booking_address}, ${v.booking_city}</p>
+        </div>
+
+        <div class="d-flex gap-2">
+          <a href="tel:${v.customer_phone}" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold">
+            <i class="bi bi-telephone-fill me-1"></i>Call
+          </a>
+          <a href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
+            <i class="bi bi-cursor-fill me-1"></i>Maps
+          </a>
+        </div>
+      </div>
+
+      <!-- PROPERTY & TECHNICAL SPECS -->
+      <div class="p-2 rounded-3 bg-light border small text-muted my-2 d-flex flex-wrap gap-3">
+        <div><strong>Service:</strong> ${v.booking_service}</div>
+        ${v.property_name ? `<div><strong>Property:</strong> ${v.property_name} (${v.property_type})</div>` : ''}
+        ${v.roof_area_sqft ? `<div><strong>Est. Roof:</strong> ${v.roof_area_sqft} sqft</div>` : ''}
+        ${v.consumer_no ? `<div><strong>Consumer No:</strong> ${v.consumer_no}</div>` : ''}
+        ${v.audit_type ? `<div><strong>Audit Type:</strong> <span class="badge ${v.audit_type === 'repeat_audit' ? 'bg-warning text-dark' : 'bg-success'}">${v.audit_type}</span></div>` : ''}
+      </div>
+
+      <!-- TIMESTAMPS -->
+      <div class="small text-muted mb-3 d-flex gap-3">
+        <span><i class="bi bi-clock me-1"></i>Check-In: <strong>${v.checkin_time ? new Date(v.checkin_time).toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'}) : '—'}</strong></span>
+        <span><i class="bi bi-clock-history me-1"></i>Check-Out: <strong>${v.checkout_time ? new Date(v.checkout_time).toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'}) : '—'}</strong></span>
+      </div>
+
+      ${v.review_notes?`<p class="small text-info">Manager notes: ${v.review_notes}</p>`:''}
+      <!-- PROGRESSION WORKFLOW ACTIONS -->
+      <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+        ${v.status === 'assigned' ? `
+          <button class="btn btn-warning btn-sm action-btn" onclick="updateVisitStatus(${v.id}, 'accepted')">
+            <i class="bi bi-hand-thumbs-up-fill"></i>Accept Visit
+          </button>
+        ` : ''}
+
+        ${v.status==='accepted' ? `
+          <button class="btn btn-primary btn-sm action-btn" onclick="updateVisitStatus(${v.id}, 'traveling')">
+            <i class="bi bi-bicycle"></i>Start Travel
+          </button>
+        ` : ''}
+
+        ${v.status === 'traveling' ? `
+          <button class="btn btn-success btn-sm action-btn" onclick="checkinVisit(${v.id})">
+            <i class="bi bi-geo-fill"></i>Check-In (Arrived)
+          </button>
+        ` : ''}
+
+        ${['arrived', 'inspecting'].includes(v.status) ? `
+          <button class="btn btn-warning btn-sm action-btn fw-bold" onclick="openInspectionModal(${v.id})">
+            <i class="bi bi-clipboard2-check-fill"></i>Observed Survey Checklist
+          </button>
+          <button class="btn btn-outline-dark btn-sm action-btn" onclick="checkoutVisit(${v.id})">
+            <i class="bi bi-box-arrow-right"></i>Check-Out
+          </button>
+        ` : ''}
+
+        ${v.status === 'report_submitted' ? `
+          <button class="btn btn-outline-success btn-sm action-btn" onclick="openInspectionModal(${v.id})">
+            <i class="bi bi-eye-fill"></i>View Submitted Report
+          </button>
+          ${!v.checkout_time?`<button class="btn btn-outline-dark btn-sm action-btn" onclick="checkoutVisit(${v.id})"><i class="bi bi-box-arrow-right"></i>Check-Out</button>`:''}
+          ${currentEngineer?.role==='boss'?`<button class="btn btn-outline-primary btn-sm action-btn" onclick="reviewVisit(${v.id})">Manager review</button>`:''}
+          ${v.reviewed_by&&v.checkout_time?`<button class="btn btn-success btn-sm action-btn" onclick="updateVisitStatus(${v.id}, 'completed')">
+            <i class="bi bi-check2-all"></i>Mark Completed ✓
+          </button>`:'<span class="small text-muted">Manager review and check-out required before completion</span>'}
+        ` : ''}
+
+        ${v.status === 'completed' ? `
+          <span class="badge bg-success bg-opacity-10 text-success border border-success p-2 small">
+            <i class="bi bi-check-circle-fill me-1"></i>Audit Completed &amp; Synced
+          </span>
+          <button class="btn btn-outline-secondary btn-sm action-btn ms-auto" onclick="openInspectionModal(${v.id})">
+            <i class="bi bi-file-earmark-text"></i>View Survey
+          </button>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ── UPCOMING SCHEDULE ─────────────────────────
+async function loadUpcomingVisits() {
+  const container = document.getElementById('upcomingVisitsContainer');
+  if (!container) return;
+  try {
+    const res = await api('/api/field/visits/upcoming');
+    if (!res.success) return;
+    const visits = res.visits || [];
+
+    if (!visits.length) {
+      container.innerHTML = `<div class="fops-card p-4 text-center text-muted">No upcoming site audits scheduled.</div>`;
+      return;
+    }
+
+    container.innerHTML = visits.map(raw => {const v=fieldSafe(raw);return `
+      <div class="fops-card p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <strong class="text-dark">${v.customer_name}</strong>
+            <span class="badge bg-light text-dark border ms-2">${v.scheduled_date} at ${v.scheduled_time}</span>
+            <p class="small text-muted mb-0 mt-1"><i class="bi bi-geo-alt me-1"></i>${v.booking_address}, ${v.booking_city}</p>
+          </div>
+          <div>
+            <span class="status-badge badge-${v.status}">${v.status.replace('_', ' ')}</span>
+          </div>
+        </div>
+      </div>
+    `;}).join('');
+  } catch (err) {
+    console.error('[Field Ops] Upcoming load error:', err);
+  }
+}
+
+// ── STATUS & CHECK-IN HANDLERS ────────────────
+async function updateVisitStatus(visitId, status) {
+  try {
+    const res = await api(`/api/field/visits/${visitId}/status`, 'PUT', { status });
+    showToast(res.message || res.error, res.success ? 'success' : 'danger');
+    if (res.success) refreshFieldData();
+  } catch (err) {
+    showToast(err.message || 'Status update failed', 'danger');
+  }
+}
+
+async function checkinVisit(visitId) {
+  try {
+    const res = await api(`/api/field/visits/${visitId}/checkin`, 'PUT');
+    showToast(res.message, res.success ? 'success' : 'danger');
+    if (res.success) refreshFieldData();
+  } catch (err) {
+    showToast('Failed to check-in', 'danger');
+  }
+}
+
+async function checkoutVisit(visitId) {
+  try {
+    const res = await api(`/api/field/visits/${visitId}/checkout`, 'PUT');
+    showToast(res.message, res.success ? 'success' : 'danger');
+    if (res.success) refreshFieldData();
+  } catch (err) {
+    showToast('Failed to check-out', 'danger');
+  }
+}
+
+// ── INSPECTION REPORT MODAL ───────────────────
+async function openInspectionModal(visitId) {
+  activeSurveyVisitId = visitId;
+  const visit = allTodayVisits.find(v => v.id === visitId);
+
+  document.getElementById('inspModalVisitId').textContent = '#' + visitId;
+  document.getElementById('inspModalCustomer').textContent = visit ? visit.customer_name : '';
+
+  try {
+    const res = await api(`/api/field/visits/${visitId}`);
+    if (res.success && res.visit) {
+      const v = res.visit;
+      document.getElementById('inspRoofType').value = v.roof_type ?? '';
+      document.getElementById('inspRoofCondition').value = v.roof_condition ?? '';
+      document.getElementById('inspCapacityKw').value = v.structural_capacity_kw ?? '';
+      document.getElementById('inspAzimuth').value = v.azimuth_degrees ?? '';
+      document.getElementById('inspShading').value = v.shading_analysis ?? '';
+      document.getElementById('inspMaterials').value = v.required_materials || '';
+      document.getElementById('inspHazards').value = v.safety_hazards || '';
+      document.getElementById('inspNotes').value = v.customer_notes || '';
+      document.getElementById('inspFollowup').value = v.followup_recommendation ?? '';
+      document.getElementById('inspAck').checked = !!v.customer_acknowledged;
+      activePhotoIds=typeof v.site_photos==='string'?JSON.parse(v.site_photos||'[]'):(v.site_photos||[]);
+      document.getElementById('inspPhoto').value='';
+      renderDocumentLinks();
+      const locked=['report_submitted','completed','cancelled'].includes(v.status);
+      for(const control of document.querySelectorAll('#inspectionForm input,#inspectionForm select,#inspectionForm textarea,#inspSubmitButton,#inspUploadButton'))control.disabled=locked;
+    }
+  } catch (err) {
+    showToast('Unable to load this visit. No report was opened.','danger');return;
+  }
+
+  new bootstrap.Modal(document.getElementById('inspectionModal')).show();
+}
+
+async function submitInspectionReport() {
+  if (!activeSurveyVisitId) return;
+  if(!document.getElementById('inspectionForm').reportValidity())return;
+
+  const payload = {
+    roof_type: document.getElementById('inspRoofType').value,
+    roof_condition: document.getElementById('inspRoofCondition').value,
+    structural_capacity_kw: parseFloat(document.getElementById('inspCapacityKw').value),
+    azimuth_degrees: parseFloat(document.getElementById('inspAzimuth').value),
+    shading_analysis: document.getElementById('inspShading').value,
+    required_materials: document.getElementById('inspMaterials').value.trim(),
+    safety_hazards: document.getElementById('inspHazards').value.trim(),
+    customer_notes: document.getElementById('inspNotes').value.trim(),
+    followup_recommendation: document.getElementById('inspFollowup').value,
+    customer_acknowledged: document.getElementById('inspAck').checked,
+    site_photos:JSON.stringify(activePhotoIds)
+  };
+
+  try {
+    const res = await api(`/api/field/visits/${activeSurveyVisitId}/report`, 'PUT', payload);
+    showToast(res.message || res.error, res.success ? 'success' : 'danger');
+    if (res.success) {
+      bootstrap.Modal.getInstance(document.getElementById('inspectionModal'))?.hide();
+      refreshFieldData();
+    }
+  } catch (err) {
+    showToast('Failed to submit inspection report', 'danger');
+  }
+}
+
+// ── EXPENSES & FUEL ───────────────────────────
+async function loadEngineerExpenses() {
+  const tbody = document.getElementById('engineerExpensesTbody');
+  if (!tbody) return;
+
+  try {
+    const res = await api('/api/field/expenses');
+    if (!res.success) return;
+    const expenses = res.expenses || [];
+
+    let total = 0;
+    expenses.forEach(e => { total += parseFloat(e.amount || 0); });
+    document.getElementById('kpi-expenses-total').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+
+    if (!expenses.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No expense claims submitted yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = expenses.map(raw => {const e=fieldSafe(raw);return `
+      <tr>
+        <td>
+          <strong class="text-dark">Claim #${e.id}</strong>
+          <br><small class="text-muted">${new Date(e.created_at).toLocaleDateString('en-IN')}</small>
+        </td>
+        <td><span class="badge bg-light text-dark border text-capitalize">${e.category}</span></td>
+        <td>
+          <strong class="text-dark">₹${e.amount}</strong>
+          ${e.distance_km ? `<br><small class="text-muted">${e.distance_km} km</small>` : ''}
+        </td>
+        <td>
+          <span class="text-dark">${e.description}</span>
+          ${e.visit_purpose ? `<br><small class="text-muted">Linked to: ${e.visit_purpose} (${e.customer_name || 'Customer'})</small>` : ''}
+          ${/^[a-f0-9-]{36}$/.test(String(e.receipt_url))?`<br><a href="/api/field/documents/${e.receipt_url}">Download stored receipt</a>`:''}
+          ${e.review_notes ? `<br><small class="text-info"><i class="bi bi-info-circle me-1"></i>${e.review_notes}</small>` : ''}
+        </td>
+        <td>
+          <span class="badge ${e.status === 'approved' ? 'bg-success' : e.status === 'rejected' ? 'bg-danger' : 'bg-warning text-dark'} text-uppercase">
+            ${e.status}
+          </span>
+        </td>
+      </tr>
+    `;}).join('');
+  } catch (err) {
+    console.error('[Field Ops] Expense load error:', err);
+  }
+}
+
+function openExpenseModal() {
+  document.getElementById('expCategory').value = 'fuel';
+  document.getElementById('expKm').value = '';
+  document.getElementById('expAmount').value = '';
+  document.getElementById('expDesc').value = '';
+  onExpCategoryChange();
+  new bootstrap.Modal(document.getElementById('expenseModal')).show();
+}
+
+function onExpCategoryChange() {
+  const cat = document.getElementById('expCategory').value;
+  const kmInput = document.getElementById('expKm');
+  const kmHelp = document.getElementById('expKmHelp');
+
+  if (cat === 'travel_km' || cat === 'fuel') {
+    kmInput.disabled = false;
+    kmHelp.textContent = 'Illustrative estimate: ₹4.5/km; actual company policy and manager review govern claims.';
+  } else {
+    kmInput.disabled = true;
+    kmInput.value = '';
+    kmHelp.textContent = 'Manual expense entry';
+  }
+}
+
+function calcKmExpense() {
+  const cat = document.getElementById('expCategory').value;
+  const km = parseFloat(document.getElementById('expKm').value);
+  if ((cat === 'travel_km' || cat === 'fuel') && km > 0) {
+    const calculated = Math.round(km * 4.5);
+    document.getElementById('expAmount').value = calculated;
+  }
+}
+
+async function submitExpenseClaim() {
+  if(!document.getElementById('expenseForm').reportValidity())return;
+  const visit_id = document.getElementById('expVisitId').value || null;
+  const category = document.getElementById('expCategory').value;
+  const distance_km = document.getElementById('expKm').value || null;
+  const amount = document.getElementById('expAmount').value;
+  const description = document.getElementById('expDesc').value.trim();
+
+  try {
+    const receipt=document.getElementById('expReceipt').files[0];
+    const receiptId=receipt?await uploadFieldDocument(visit_id,receipt,'receipt'):null;
+    const res = await api('/api/field/expenses', 'POST', {
+      visit_id: visit_id ? parseInt(visit_id, 10) : null,
+      category,
+      distance_km: distance_km ? parseFloat(distance_km) : null,
+      amount: parseFloat(amount),
+      description,receipt_document_id:receiptId
+    });
+
+    showToast(res.message || res.error, res.success ? 'success' : 'danger');
+    if (res.success) {
+      bootstrap.Modal.getInstance(document.getElementById('expenseModal'))?.hide();
+      loadEngineerExpenses();
+    }
+  } catch (err) {
+    showToast(err.message || 'Failed to submit expense claim', 'danger');
+  }
+}
+
+async function logoutEngineer() {
+  try {
+    await api('/api/auth/logout', 'POST');
+  } finally {
+    window.location.href = 'login.html';
+  }
+}
+</script>
+
+</body>
+</html>

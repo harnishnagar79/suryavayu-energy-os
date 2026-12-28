@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Solar & Wind Telemetry Dashboard — SuryaVayu</title>
+<meta name="description" content="Monitor your rooftop solar generation, household consumption, health score, and maintenance history."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body style="background:var(--sv-bg);min-height:100vh">
+
+<!-- TOPBAR -->
+<nav class="navbar sv-navbar light fixed-top px-3 px-md-4" style="height:64px">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="../index.html">
+      <span class="sv-navbar-logo-badge" style="width:34px;height:34px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
+          <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
+        </svg>
+      </span>
+      <span style="font-family:'Syne',sans-serif;font-weight:800;color:var(--sv-dark);font-size:1.05rem;letter-spacing:-0.02em">SURYAVAYU</span>
+      <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 ms-1" style="font-size:0.65rem">PORTAL</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-3">
+      <!-- Notifications Center -->
+      <div class="dropdown">
+        <button class="btn btn-outline-secondary btn-sm position-relative rounded-circle p-2" data-bs-toggle="dropdown" aria-label="Notifications" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center">
+          <i class="bi bi-bell-fill text-muted"></i>
+          <span id="notifBadge" class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill" style="display:none;font-size:0.65rem"></span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end p-3 shadow-lg border-0" id="notifDropdown" style="width:340px;max-height:380px;overflow-y:auto;border-radius:18px">
+          <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+            <span class="fw-bold small text-dark">Notifications</span>
+            <span class="text-muted" style="font-size:0.75rem">Recent updates</span>
+          </div>
+          <p class="text-muted small text-center py-3 mb-0">No notifications</p>
+        </div>
+      </div>
+
+      <div class="d-none d-md-flex align-items-center gap-2 px-2 py-1 rounded-3 bg-light border">
+        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width:26px;height:26px;font-size:0.75rem">
+          <i class="bi bi-person-fill"></i>
+        </div>
+        <span class="text-dark small fw-bold" id="navUserName">Loading...</span>
+      </div>
+
+      <a href="booking.html" class="btn btn-warning btn-sm fw-bold px-3 shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i>Book Visit
+      </a>
+      <button class="btn btn-outline-danger btn-sm px-2 px-md-3" onclick="logout()" title="Sign Out">
+        <i class="bi bi-box-arrow-right me-md-1"></i><span class="d-none d-md-inline">Sign Out</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:80px;background:var(--sv-bg);min-height:100vh">
+  <div class="container py-4">
+
+    <!-- WELCOME HEADER -->
+    <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+      <div>
+        <div class="d-inline-flex align-items-center gap-2 mb-1">
+          <span class="pulse-dot"></span>
+          <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size:0.72rem">Customer Portal</span>
+        </div>
+        <h3 class="fw-bold mb-1" style="font-family:'Syne',sans-serif">
+          Good day, <span id="greetName" class="gradient-text">Clean Energy User</span>!
+        </h3>
+        <p class="text-muted small mb-0">Live generation telemetry, health monitoring, and maintenance management.</p>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a href="iot.html" class="btn btn-outline-success"><i class="bi bi-cpu me-1"></i>Solar Monitor</a>
+        <a href="subsidy-manage.html" class="btn btn-outline-success">Subsidy Documents</a>
+        <a href="service.html" class="btn btn-primary fw-bold shadow-sm">
+          <i class="bi bi-wrench-adjustable me-1"></i>Request Service
+        </a>
+      </div>
+    </div>
+
+    <!-- MAINTENANCE ALERTS NOTIFICATION BANNER -->
+    <div id="alertsArea"></div>
+
+    <!-- METRIC KPI CARDS -->
+    <div class="row g-3 mb-4" id="metricCards">
+      <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-gold p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center text-warning">
+            <span class="p-2 rounded-3" style="background:var(--sv-gold-soft)"><i class="bi bi-sun-fill fs-5"></i></span>
+            <small class="text-muted fw-bold" style="font-size:0.72rem;letter-spacing:0.04em">HARDWARE</small>
+          </div>
+          <div class="stat-num mt-3" id="mc-capacity">—</div>
+          <div class="text-muted small mt-1">Installed Capacity</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-green p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center text-success">
+            <span class="p-2 rounded-3" style="background:var(--sv-green-soft)"><i class="bi bi-lightning-charge-fill fs-5"></i></span>
+            <small class="text-muted fw-bold" style="font-size:0.72rem;letter-spacing:0.04em">TODAY</small>
+          </div>
+          <div class="stat-num mt-3 text-success" id="mc-daily-prod">—</div>
+          <div class="text-muted small mt-1">Today's Generation</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-blue p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center text-primary">
+            <span class="p-2 rounded-3" style="background:var(--sv-wind-soft)"><i class="bi bi-graph-up fs-5"></i></span>
+            <small class="text-muted fw-bold" style="font-size:0.72rem;letter-spacing:0.04em">MONTHLY</small>
+          </div>
+          <div class="stat-num mt-3 text-primary" id="mc-monthly-prod">—</div>
+          <div class="text-muted small mt-1">Cumulative Month</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-red p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center text-danger">
+            <span class="p-2 rounded-3" style="background:#FEE2E2"><i class="bi bi-heart-pulse-fill fs-5 text-danger"></i></span>
+            <small class="text-muted fw-bold" style="font-size:0.72rem;letter-spacing:0.04em">DIAGNOSTICS</small>
+          </div>
+          <div class="stat-num mt-3 text-dark" id="mc-performance">—</div>
+          <div class="text-muted small mt-1">System Health</div>
+          <div class="small mt-1" id="mc-status-badge"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART & MAINTENANCE ROW -->
+    <div class="row g-4 mb-4">
+      <!-- 30-DAY PRODUCTION VS CONSUMPTION CHART -->
+      <div class="col-lg-8">
+        <div class="card p-4 h-100" style="border-radius:22px">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <span class="section-badge"><i class="bi bi-speedometer2 me-1"></i>ENERGY FLOW TELEMETRY</span>
+              <h5 class="fw-bold mb-0">Production vs. Consumption (Last 30 Days)</h5>
+            </div>
+            <div class="d-flex align-items-center gap-3 small text-muted">
+              <span><span class="legend-dot" style="background:#059669"></span>Generation</span>
+              <span><span class="legend-dot" style="background:#F59E0B"></span>Usage</span>
+            </div>
+          </div>
+
+          <div style="min-height:260px;position:relative">
+            <canvas id="dashChart" height="230"></canvas>
+          </div>
+          
+          <div class="p-3 rounded-3 mt-3" id="noDataMsg" style="display:none;background:#F8FAFB;border:1px dashed #D0DFD6">
+            <p class="text-muted small text-center mb-0">
+              <i class="bi bi-info-circle me-1 text-primary"></i>No readings recorded yet. Your assigned engineer will log manual readings, or your smart meter gateway will stream telemetry once online.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAINTENANCE HISTORY SIDEBAR -->
+      <div class="col-lg-4">
+        <div class="card p-4 h-100" style="border-radius:22px">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-1 text-success"></i>Maintenance Log</h6>
+            <a href="service.html" class="text-success small fw-bold text-decoration-none">View All →</a>
+          </div>
+
+          <div class="d-flex flex-column gap-3" id="maintHistory">
+            <div class="text-center py-4 text-muted">
+              <div class="empty-state-icon mx-auto"><i class="bi bi-shield-check"></i></div>
+              <p class="small mb-0">No maintenance visits recorded. System condition has not been verified.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<section class="card p-4 mb-4" id="sec-profile" aria-labelledby="ownProfileHeading" style="border-radius:22px">
+  <h5 class="fw-bold" id="ownProfileHeading">My Profile</h5>
+  <form id="ownProfileForm" class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="profileName">Name</label><input id="profileName" class="form-control" required maxlength="100" autocomplete="name"></div>
+    <div class="col-md-6"><label class="form-label" for="profilePhone">Verified mobile number</label><input id="profilePhone" class="form-control" readonly type="tel" autocomplete="tel"><small class="text-muted">Contact your administrator for identity changes.</small></div>
+    <div class="col-md-6"><label class="form-label" for="profileEmail">Email (optional)</label><input id="profileEmail" class="form-control" type="email" maxlength="254" autocomplete="email"></div>
+    <div class="col-md-6"><label class="form-label" for="profileState">State</label><input id="profileState" class="form-control" required maxlength="100" autocomplete="address-level1"></div>
+    <div><button class="btn btn-primary" type="submit">Save Profile</button><span id="ownProfileStatus" class="ms-2 small" role="status"></span></div>
+  </form>
+</section>
+<div class="card p-4 mb-4" id="sec-properties" style="border-radius:22px">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="p-2 rounded-3 bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-buildings-fill fs-5"></i>
+          </span>
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <h5 class="fw-bold mb-0">My Properties &amp; Premises</h5>
+              <span class="badge bg-primary rounded-pill" id="propBadgeCount">0</span>
+            </div>
+            <small class="text-muted">Manage your rooftop solar installations across residences, offices, and farmhouses</small>
+          </div>
+        </div>
+        <button class="btn btn-outline-primary btn-sm fw-bold px-3 rounded-pill" onclick="openCustomerPropertyModal()">
+          <i class="bi bi-plus-circle-fill me-1"></i>Add New Property
+        </button>
+      </div>
+
+      <div id="propertiesList" class="row g-3">
+        <div class="col-12 text-center py-4 text-muted">
+          <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+          Loading your registered properties...
+        </div>
+      </div>
+    </div>
+    <!-- MY BOOKINGS TABLE -->
+    <div class="card p-4" style="border-radius:22px">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <h5 class="fw-bold mb-0"><i class="bi bi-calendar-check me-2 text-warning"></i>My Site Appointments & Surveys</h5>
+          <small class="text-muted">Track site surveys, engineer assignments, and statuses</small>
+        </div>
+        <a href="booking.html" class="btn btn-warning btn-sm fw-bold">
+          <i class="bi bi-plus-lg me-1"></i>New Booking
+        </a>
+      </div>
+
+      <div id="bookingsList">
+        <div class="text-center py-5 text-muted">
+          <div class="empty-state-icon mx-auto"><i class="bi bi-calendar-x"></i></div>
+          <p class="small mt-2 mb-3">No active site survey bookings. Request a visit from your service company.</p>
+          <a href="booking.html" class="btn btn-primary btn-sm px-4">Request Site Survey</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const { user } = await api('/api/auth/me');
+    if (!user) {
+      window.location.href = 'login.html';
+      return;
+    }
+    if (user.role !== 'customer') {
+      // Customer-only portal: staff go to their own staff workspace.
+      window.location.href = (user.role === 'boss' || user.role === 'employee') ? 'admin.html' : 'login.html';
+      return;
+    }
+    CU = user;
+    await loadCustomerProperties();
+    await loadOwnProfile();
+    document.getElementById('greetName').textContent = user.name ? user.name.split(' ')[0] : 'User';
+    document.getElementById('navUserName').textContent = user.name || 'Account';
+
+    loadNotifications();
+    loadSolarData();
+
+    // Load customer bookings
+    const bData = await api('/api/bookings');
+    if (bData.success && bData.bookings.length > 0) {
+      const statusMap = {
+        pending:   'badge-status-pending',
+        approved:  'badge-status-approved',
+        completed: 'badge-status-completed',
+        rejected:  'badge-status-rejected',
+        assigned:  'badge-status-assigned'
+      };
+      document.getElementById('bookingsList').innerHTML = `
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Service Required</th>
+                <th>Scheduled Date</th>
+                <th>Time Window</th>
+                <th>Status</th>
+                <th>Assigned Engineer</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bData.bookings.map(b => `
+                <tr>
+                  <td class="fw-bold text-dark"><i class="bi bi-check-circle-fill text-success me-2"></i>${escapeHtml(b.service)}</td>
+                  <td>${escapeHtml(b.visit_date)}</td>
+                  <td><span class="badge bg-light text-dark border">${escapeHtml(b.visit_time)}</span></td>
+                  <td><span class="${statusMap[b.status] || 'badge bg-secondary'}">${b.status.toUpperCase()}</span></td>
+                  <td>${b.assigned_name ? `<span class="fw-semibold"><i class="bi bi-person-badge me-1"></i>${escapeHtml(b.assigned_name)}</span>` : '<span class="text-muted">Awaiting assignment</span>'}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+  } catch (err) {
+    console.error('[Dashboard] Error initializing:', err);
+  }
+});
+
+let dashChartInstance = null;
+
+async function loadSolarData() {
+  try {
+    const d = await api('/api/solar/my-system');
+    if (!d.success || !d.system) {
+      document.getElementById('mc-capacity').textContent = '—';
+      document.getElementById('noDataMsg').style.display = 'block';
+      return;
+    }
+    const s = d.system;
+    const sum = d.summary;
+
+    document.getElementById('mc-capacity').textContent = parseFloat(s.capacity_kw).toFixed(1) + ' kW';
+    document.getElementById('mc-daily-prod').textContent = (sum.dailyProd==null?'Not recorded':sum.dailyProd.toFixed(1)) + ' kWh';
+    document.getElementById('mc-monthly-prod').textContent = (sum.monthlyProd==null?'Not recorded':sum.monthlyProd.toFixed(1)) + ' kWh';
+
+    const perfEl = document.getElementById('mc-performance');
+    const badgeEl = document.getElementById('mc-status-badge');
+    const healthLabels = {
+      good:      '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Optimal</span>',
+      fair:      '<span class="badge bg-primary"><i class="bi bi-info-circle me-1"></i>Fair</span>',
+      attention: '<span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle me-1"></i>Needs Attention</span>',
+      no_data:   '<span class="badge bg-secondary">Awaiting Data</span>'
+    };
+    const trendLabels = {
+      improving: '📈 Improving',
+      declining: '📉 Declining',
+      stable:    '➡️ Stable',
+      unknown:   ''
+    };
+
+    if (d.performancePct !== null) {
+      perfEl.textContent = d.performancePct + '%';
+      const trendText = d.trend && trendLabels[d.trend]
+        ? `<span class="text-muted ms-1" style="font-size:0.75rem">${trendLabels[d.trend]}${d.trendDelta != null ? ' (' + (d.trendDelta > 0 ? '+' : '') + d.trendDelta + '%)' : ''}</span>`
+        : '';
+      badgeEl.innerHTML = (healthLabels[d.health] || '') + trendText;
+    } else {
+      perfEl.textContent = '—';
+      badgeEl.innerHTML = healthLabels.no_data;
+    }
+
+    // Alerts Area
+    const openAlerts = (d.alerts || []).filter(a => a.status === 'open' || a.status === 'notified' || a.status === 'service_booked');
+    const alertsArea = document.getElementById('alertsArea');
+    if (openAlerts.length) {
+      alertsArea.innerHTML = openAlerts.map(a => `
+        <div class="alert d-flex align-items-center gap-3 mb-4 p-3 rounded-4 shadow-sm" style="background:#FFFBEB;border:1.5px solid #F59E0B">
+          <div class="p-2 rounded-3 text-warning-emphasis bg-warning bg-opacity-25 flex-shrink-0">
+            <i class="bi bi-exclamation-triangle-fill fs-3 text-warning"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h6 class="fw-bold mb-1 text-dark">Solar Output Alert Triggered</h6>
+            <p class="text-muted mb-0 small">${escapeHtml(a.message)}</p>
+          </div>
+          <a href="service.html" class="btn btn-warning btn-sm fw-bold flex-shrink-0 px-3">
+            <i class="bi bi-wrench me-1"></i>Book Service
+          </a>
+        </div>`).join('');
+    } else {
+      alertsArea.innerHTML = '';
+    }
+
+    // Maintenance History
+    const histEl = document.getElementById('maintHistory');
+    if (d.maintenance && d.maintenance.length) {
+      const statusColor = {
+        pending:     '#F59E0B',
+        assigned:    '#0284C7',
+        in_progress: '#0D9488',
+        completed:   '#059669',
+        cancelled:   '#9CA3AF'
+      };
+      histEl.innerHTML = d.maintenance.slice(0, 6).map(m => `
+        <div class="d-flex align-items-center gap-3 p-2 rounded-3 bg-light border">
+          <div style="width:10px;height:10px;border-radius:50%;background:${statusColor[m.status] || '#9CA3AF'};flex-shrink:0"></div>
+          <div class="flex-grow-1">
+            <p class="mb-0 small fw-bold text-dark">${escapeHtml(m.type)}</p>
+            <p class="mb-0 text-muted" style="font-size:0.72rem">${new Date(m.created_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}</p>
+          </div>
+          <span class="badge" style="background:${statusColor[m.status] || '#9CA3AF'};color:#fff">${m.status.replace('_',' ').toUpperCase()}</span>
+        </div>`).join('');
+    }
+
+    // Chart.js initialization
+    if (d.readings && d.readings.length) {
+      document.getElementById('noDataMsg').style.display = 'none';
+      const ctx = document.getElementById('dashChart').getContext('2d');
+      if (dashChartInstance) dashChartInstance.destroy();
+
+      dashChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: d.readings.map(r => new Date(r.reading_date).toLocaleDateString('en-IN', { day:'2-digit', month:'short' })),
+          datasets: [
+            {
+              label: 'Production (kWh)',
+              data: d.readings.map(r => parseFloat(r.production_kwh)),
+              backgroundColor: 'rgba(5, 150, 105, 0.75)',
+              hoverBackgroundColor: 'rgba(5, 150, 105, 0.95)',
+              borderRadius: 6,
+              yAxisID: 'y1'
+            },
+            {
+              label: 'Consumption (kWh)',
+              data: d.readings.map(r => parseFloat(r.consumption_kwh)),
+              type: 'line',
+              borderColor: '#F59E0B',
+              backgroundColor: 'rgba(245, 158, 11, 0.12)',
+              borderWidth: 2.8,
+              fill: true,
+              tension: 0.35,
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 12 }, padding: 16 }
+            },
+            tooltip: {
+              backgroundColor: '#071912',
+              titleFont: { family: 'Syne', weight: '700' },
+              padding: 10,
+              cornerRadius: 10
+            }
+          },
+          scales: {
+            y1: {
+              type: 'linear',
+              position: 'left',
+              grid: { color: 'rgba(0,0,0,0.05)' }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    } else {
+      document.getElementById('noDataMsg').style.display = 'block';
+    }
+  } catch (err) {
+    console.error('[Dashboard] Error loading solar data:', err);
+  }
+}
+
+async function loadNotifications() {
+  try {
+    const d = await api('/api/notifications');
+    const badge = document.getElementById('notifBadge');
+    const dropdown = document.getElementById('notifDropdown');
+    if (!d.success) return;
+
+    const unread = d.notifications.filter(n => !n.read_at);
+    if (unread.length) {
+      badge.style.display = 'block';
+      badge.textContent = unread.length;
+    } else {
+      badge.style.display = 'none';
+    }
+
+    if (!d.notifications.length) {
+      dropdown.innerHTML = '<p class="text-muted small text-center py-3 mb-0">No notifications</p>';
+      return;
+    }
+
+    dropdown.innerHTML = `
+      <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+        <span class="fw-bold small text-dark">Notifications</span>
+        <span class="badge bg-light text-dark border">${unread.length} new</span>
+      </div>` + d.notifications.map(n => `
+      <div class="p-2 rounded-3 mb-2" style="background:${n.read_at ? '#FFFFFF' : '#FEF3C7'};border:1px solid ${n.read_at ? '#EDF4F0' : 'rgba(245,158,11,0.3)'};cursor:pointer" onclick="markNotifRead(${n.id})">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <p class="fw-bold mb-0 small text-dark">${escapeHtml(n.title)}</p>
+          ${!n.read_at ? '<span class="badge bg-warning text-dark" style="font-size:0.6rem">NEW</span>' : ''}
+        </div>
+        <p class="text-muted mb-1" style="font-size:0.75rem">${escapeHtml(n.message)}</p>
+        <p class="text-muted mb-0" style="font-size:0.68rem"><i class="bi bi-clock me-1"></i>${new Date(n.created_at).toLocaleString('en-IN')}</p>
+      </div>`).join('');
+  } catch (err) {
+    console.error('[Dashboard] Error loading notifications:', err);
+  }
+}
+
+async function markNotifRead(id) {
+  try {
+    await api(`/api/notifications/${id}/read`, 'PUT');
+    loadNotifications();
+  } catch (err) {
+    console.warn('[Dashboard] Could not mark read:', err.message);
+  }
+}
+let myPropertiesList=[];
+async function loadCustomerProperties(){const host=document.getElementById('propertiesList');try{const d=await api('/api/properties');myPropertiesList=d.properties||[];document.getElementById('propBadgeCount').textContent=myPropertiesList.length;host.replaceChildren();for(const p of myPropertiesList){const col=svNode('div','col-md-6 col-xl-4'),card=svRecordCard(col,p.property_name,[p.property_type,p.address,`${p.city||''} ${p.pincode||''}`,'Roof: '+(p.roof_area_sqft??'Not recorded')+' sqft','Monthly bill: '+(p.monthly_bill==null?'Not recorded':'₹'+p.monthly_bill),'Consumer: '+(p.consumer_no||'Not recorded')]);const actions=svNode('div','d-flex gap-1 flex-wrap');actions.append(svButton('Edit property',()=>openCustomerPropertyModal(p.id)),svButton('Archive property',()=>deleteCustomerProperty(p.id)),svButton('Book audit for site',()=>bookForProperty(p.id)));card.append(actions);host.append(col);}if(!myPropertiesList.length)host.append(svNode('p','text-muted p-3','No properties registered. Add your site before booking.'));}catch(e){host.replaceChildren(svNode('p','text-danger',e.message));}}
+function openCustomerPropertyModal(id=null){const p=id?myPropertiesList.find(x=>Number(x.id)===Number(id)):null;if(id&&!p)return;document.getElementById('cpropEditId').value=p?.id||'';document.getElementById('cpropModalTitle').textContent=p?'Edit property':'Register property / rooftop';for(const [control,key] of [['cpropName','property_name'],['cpropType','property_type'],['cpropAddress','address'],['cpropCity','city'],['cpropState','state'],['cpropPincode','pincode'],['cpropRoof','roof_area_sqft'],['cpropBill','monthly_bill'],['cpropConsumer','consumer_no']])document.getElementById(control).value=p?.[key]??(key==='property_type'?'residential':key==='city'?'Ahmedabad':key==='state'?'Gujarat':'');new bootstrap.Modal(document.getElementById('customerPropertyModal')).show();}
+async function saveCustomerProperty(){const v=id=>document.getElementById(id).value.trim(),id=v('cpropEditId');const body={property_name:v('cpropName'),property_type:v('cpropType'),address:v('cpropAddress'),city:v('cpropCity'),state:v('cpropState'),pincode:v('cpropPincode'),roof_area_sqft:v('cpropRoof')===''?null:Number(v('cpropRoof')),monthly_bill:v('cpropBill')===''?null:Number(v('cpropBill')),consumer_no:v('cpropConsumer')||null};if(!body.property_name||body.address.length<8||!/^\d{6}$/.test(body.pincode))return showToast('Enter a property name, full site address and six-digit pincode.','danger');try{await api('/api/properties'+(id?'/'+Number(id):''),id?'PUT':'POST',body);bootstrap.Modal.getInstance(document.getElementById('customerPropertyModal'))?.hide();await loadCustomerProperties();}catch(e){showToast(e.message,'danger');}}
+async function deleteCustomerProperty(id){if(!confirm('Archive this property? Existing visit records will be retained.'))return;try{await api('/api/properties/'+Number(id),'DELETE');await loadCustomerProperties();}catch(e){showToast(e.message,'danger');}}
+function bookForProperty(id){if(!myPropertiesList.some(x=>Number(x.id)===Number(id)))return;window.location.href='booking.html?'+new URLSearchParams({property_id:Number(id)});}
+
+
+async function loadOwnProfile(){try{const d=await api('/api/users/me');if(!d.user)return;for(const [id,key] of [['profileName','name'],['profilePhone','phone'],['profileEmail','email'],['profileState','state']])document.getElementById(id).value=d.user[key]??'';}catch(e){document.getElementById('ownProfileStatus').textContent=e.message;}}
+async function saveOwnProfile(event){event.preventDefault();const status=document.getElementById('ownProfileStatus');status.textContent='Saving…';try{const data={name:document.getElementById('profileName').value.trim(),email:document.getElementById('profileEmail').value.trim(),state:document.getElementById('profileState').value.trim()};const d=await api('/api/users/me','PUT',data);if(d.user){CU=d.user;document.getElementById('greetName').textContent=d.user.name.split(' ')[0];document.getElementById('navUserName').textContent=d.user.name;}status.textContent='Profile saved.';}catch(e){status.textContent=e.message;}}
+document.getElementById('ownProfileForm').addEventListener('submit',saveOwnProfile);
+</script>
+<div class="modal fade" id="customerPropertyModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="cpropModalTitle"><i class="bi bi-buildings-fill text-primary me-2"></i>Register Property / Rooftop</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="cpropEditId" value=""/>
+        <div class="row g-2 mb-2">
+          <div class="col-8">
+            <label class="form-label fw-semibold small" for="cpropName">Property Nickname *</label>
+            <input type="text" class="form-control" id="cpropName" placeholder="e.g. Primary Residence, Sanand Farm" required/>
+          </div>
+          <div class="col-4">
+            <label class="form-label fw-semibold small" for="cpropType">Type *</label>
+            <select class="form-select" id="cpropType">
+              <option value="residential">Residential</option>
+              <option value="commercial">Commercial</option>
+              <option value="factory">Factory</option>
+              <option value="farm">Farm</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold small" for="cpropAddress">Site Address *</label>
+          <input type="text" class="form-control" id="cpropAddress" placeholder="House/Plot no, Society, Landmark, Road" required/>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label fw-semibold small" for="cpropCity">City *</label>
+            <input type="text" class="form-control" id="cpropCity" value="Ahmedabad" required/><label for="cpropState" class="form-label small mt-2">State</label><input id="cpropState" class="form-control" value="Gujarat" required maxlength="100">
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold small" for="cpropPincode">Pincode *</label>
+            <input type="text" class="form-control" id="cpropPincode" placeholder="380015" maxlength="6" required/>
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <label class="form-label fw-semibold small" for="cpropRoof">Roof Area (sqft)</label>
+            <input type="number" class="form-control" id="cpropRoof" placeholder="850" min="0"/>
+          </div>
+          <div class="col-4">
+            <label class="form-label fw-semibold small" for="cpropBill">Monthly Bill (₹)</label>
+            <input type="number" class="form-control" id="cpropBill" placeholder="4500" min="0"/>
+          </div>
+          <div class="col-4">
+            <label class="form-label fw-semibold small" for="cpropConsumer">Consumer No.</label>
+            <input type="text" class="form-control" id="cpropConsumer" placeholder="10-digit DISCOM"/>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary fw-bold px-4" onclick="saveCustomerProperty()">
+          <i class="bi bi-save2-fill me-1"></i>Save Property
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

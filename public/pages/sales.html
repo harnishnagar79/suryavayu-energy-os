@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Sales Executive Workspace — SuryaVayu Energy OS</title>
+<meta name="description" content="SuryaVayu Sales Executive Workspace — Lead management, customer inquiries, conversion tracking, and quotation management."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<style>
+  :root {
+    --sales-primary: #1E3A8A;
+    --sales-accent: #2563EB;
+    --sales-bg: #F8FAFC;
+    --sales-card: #FFFFFF;
+  }
+  body {
+    background: var(--sales-bg);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #1E293B;
+  }
+  .sales-header {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #fff;
+    padding: 1rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  .pipeline-card {
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 16px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .pipeline-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+  }
+</style>
+</head>
+<body style="min-height:100vh">
+
+<header class="sales-header d-flex justify-content-between align-items-center">
+  <div class="d-flex align-items-center gap-2">
+    <a href="admin.html" class="btn btn-outline-light btn-sm rounded-pill px-3">
+      <i class="bi bi-arrow-left me-1"></i>Command Center
+    </a>
+    <span class="badge bg-primary text-uppercase px-2 py-1" style="font-size:0.7rem;letter-spacing:0.05em">Sales OS</span>
+    <h5 class="fw-bold mb-0 text-white" style="font-family:'Syne',sans-serif">Sales Executive Workspace</h5>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge bg-light text-dark fw-bold px-3 py-2 rounded-pill" id="salesUserBadge">
+      <i class="bi bi-person-circle me-1 text-primary"></i>Sales Executive
+    </span>
+    <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="logout()">
+      <i class="bi bi-box-arrow-right"></i>
+    </button>
+  </div>
+</header>
+
+<div class="container-fluid py-4 px-md-4" style="max-width:1400px">
+
+  <!-- KPI STRIP -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="pipeline-card text-center">
+        <div class="text-muted small fw-semibold text-uppercase" style="font-size:0.75rem">Total Leads</div>
+        <div class="display-6 fw-bold text-primary mt-1" id="kpiTotalLeads">—</div>
+        <div class="text-muted small" style="font-size:0.72rem">Inbound Inquiries</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pipeline-card text-center">
+        <div class="text-muted small fw-semibold text-uppercase" style="font-size:0.75rem">Active Pipeline</div>
+        <div class="display-6 fw-bold text-warning mt-1" id="kpiActivePipeline">—</div>
+        <div class="text-muted small" style="font-size:0.72rem">Requires Contact / Follow-up</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pipeline-card text-center">
+        <div class="text-muted small fw-semibold text-uppercase" style="font-size:0.75rem">Site Surveys Booked</div>
+        <div class="display-6 fw-bold text-success mt-1" id="kpiSurveysBooked">—</div>
+        <div class="text-muted small" style="font-size:0.72rem">Audits in Progress</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pipeline-card text-center">
+        <div class="text-muted small fw-semibold text-uppercase" style="font-size:0.75rem">Deals Closed Won</div>
+        <div class="display-6 fw-bold text-dark mt-1" id="kpiDealsWon">—</div>
+        <div class="text-muted small" style="font-size:0.72rem">Commissioned Systems</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="card p-3 mb-4 rounded-4 border-0 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <div class="input-group" style="max-width:320px">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" class="form-control bg-light border-start-0" id="leadSearch" placeholder="Search by name, phone..." oninput="filterLeads()"/>
+        </div>
+        <select class="form-select" id="leadFilterStatus" style="max-width:180px" onchange="filterLeads()">
+          <option value="all">All Stages</option>
+          <option value="new">New Inbound</option>
+          <option value="contacted">Contacted</option>
+          <option value="qualified">Qualified</option>
+          <option value="survey_scheduled">Survey Scheduled</option>
+          <option value="closed_won">Closed Won</option>
+          <option value="closed_lost">Closed Lost</option>
+        </select>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a href="calculator.html" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">
+          <i class="bi bi-calculator me-1"></i>Solar Savings Calculator
+        </a>
+        <a href="booking.html" target="_blank" class="btn btn-primary btn-sm rounded-pill fw-bold">
+          <i class="bi bi-plus-circle-fill me-1"></i>Book Survey for Client
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADS TABLE -->
+  <div class="card rounded-4 border-0 shadow-sm overflow-hidden mb-4">
+    <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+      <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-people-fill text-primary me-2"></i>Sales Leads &amp; Opportunities</h6>
+      <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="loadSalesLeads()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+      </button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small">
+          <tr>
+            <th>Lead Contact</th>
+            <th>Location / State</th>
+            <th>Inquiry Date</th>
+            <th>Pipeline Stage</th>
+            <th>Notes / Follow-Up</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="salesLeadsTbody">
+          <tr><td colspan="6" class="text-center py-4 text-muted">Loading sales pipeline...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- LEAD ACTION MODAL -->
+<div class="modal fade" id="leadActionModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">Update Lead Status</h5>
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="small text-muted mb-3" id="modalLeadMeta">Updating lead details...</p>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Pipeline Status</label>
+          <select class="form-select rounded-3" id="modalLeadStatus">
+            <option value="new">New Inbound</option>
+            <option value="contacted">Contacted / Called</option>
+            <option value="qualified">Qualified Requirement</option>
+            <option value="survey_scheduled">Survey Scheduled</option>
+            <option value="closed_won">Closed Won</option>
+            <option value="closed_lost">Closed Lost</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Call Log / Follow-up Notes</label>
+          <textarea class="form-control rounded-3" id="modalLeadNotes" rows="3" placeholder="Customer requirements, roof type, budget..."></textarea>
+        </div>
+        <button class="btn btn-primary w-100 rounded-pill py-2 fw-bold" onclick="saveLeadStatus()">
+          <i class="bi bi-check2-circle me-1"></i>Save Lead Update
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+let allLeads = [];
+let currentLeadId = null;
+
+const stageBadgeMap = {
+  new: 'bg-primary-subtle text-primary',
+  contacted: 'bg-warning-subtle text-warning-emphasis',
+  qualified: 'bg-info-subtle text-info-emphasis',
+  survey_scheduled: 'bg-indigo-subtle text-indigo',
+  closed_won: 'bg-success-subtle text-success',
+  closed_lost: 'bg-danger-subtle text-danger'
+};
+
+async function loadSalesLeads() {
+  const tbody = document.getElementById('salesLeadsTbody');
+  try {
+    const res = await api('/api/leads');
+    if (res && res.success && Array.isArray(res.leads)) {
+      allLeads = res.leads;
+      renderLeads(allLeads);
+      updateKPIs(allLeads);
+    } else {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No sales leads found in the system.</td></tr>';
+    }
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Failed to load leads from server.</td></tr>';
+  }
+}
+
+function updateKPIs(leads) {
+  document.getElementById('kpiTotalLeads').textContent = leads.length;
+  const active = leads.filter(l => l.status !== 'closed_won' && l.status !== 'closed_lost').length;
+  document.getElementById('kpiActivePipeline').textContent = active;
+  const surveys = leads.filter(l => l.status === 'survey_scheduled').length;
+  document.getElementById('kpiSurveysBooked').textContent = surveys;
+  const won = leads.filter(l => l.status === 'closed_won').length;
+  document.getElementById('kpiDealsWon').textContent = won;
+}
+
+function renderLeads(leads) {
+  const tbody = document.getElementById('salesLeadsTbody');
+  if (!leads.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No leads matching filter criteria.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = leads.map(l => {
+    const dateStr = l.created_at ? new Date(l.created_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—';
+    const badgeClass = stageBadgeMap[l.status] || 'bg-light text-dark';
+    return `
+      <tr>
+        <td>
+          <strong class="text-dark">${escapeHtml(l.name)}</strong>
+          <div class="small text-muted"><i class="bi bi-telephone me-1"></i><a href="tel:${escapeHtml(l.phone)}" class="text-decoration-none">${escapeHtml(l.phone)}</a></div>
+          ${l.email ? `<div class="small text-muted" style="font-size:0.75rem"><i class="bi bi-envelope me-1"></i>${escapeHtml(l.email)}</div>` : ''}
+        </td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(l.state || 'Gujarat')}</span></td>
+        <td><small class="text-muted">${dateStr}</small></td>
+        <td><span class="badge ${badgeClass} text-uppercase px-2 py-1">${(l.status || 'new').replace('_', ' ')}</span></td>
+        <td><small class="text-secondary" style="max-width:250px;display:inline-block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(l.notes || 'No notes yet')}</small></td>
+        <td class="text-end">
+          <a href="https://wa.me/91${escapeHtml(l.phone.replace(/\\D/g, '').slice(-10))}?text=Hello%20${encodeURIComponent(l.name)},%20this%20is%20SuryaVayu%20Solar%20team%20regarding%20your%20solar%20inquiry." target="_blank" class="btn btn-sm btn-outline-success rounded-pill me-1" title="Chat on WhatsApp">
+            <i class="bi bi-whatsapp"></i>
+          </a>
+          <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="openLeadModal(${l.id})">
+            <i class="bi bi-pencil-square me-1"></i>Update
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterLeads() {
+  const q = document.getElementById('leadSearch').value.toLowerCase().trim();
+  const st = document.getElementById('leadFilterStatus').value;
+  let filtered = allLeads;
+  if (st !== 'all') filtered = filtered.filter(l => l.status === st);
+  if (q) {
+    filtered = filtered.filter(l => (l.name || '').toLowerCase().includes(q) || (l.phone || '').includes(q));
+  }
+  renderLeads(filtered);
+}
+
+function openLeadModal(leadId) {
+  currentLeadId = leadId;
+  const lead = allLeads.find(l => l.id === leadId);
+  if (!lead) return;
+  document.getElementById('modalLeadMeta').textContent = `Updating Lead: ${lead.name} (${lead.phone})`;
+  document.getElementById('modalLeadStatus').value = lead.status || 'new';
+  document.getElementById('modalLeadNotes').value = lead.notes || '';
+  new bootstrap.Modal(document.getElementById('leadActionModal')).show();
+}
+
+async function saveLeadStatus() {
+  if (!currentLeadId) return;
+  const status = document.getElementById('modalLeadStatus').value;
+  const notes = document.getElementById('modalLeadNotes').value.trim();
+
+  try {
+    const res = await api(`/api/leads/${currentLeadId}`, 'PUT', { status, notes });
+    if (res && res.success) {
+      showToast('Lead updated successfully', 'success');
+      bootstrap.Modal.getInstance(document.getElementById('leadActionModal')).hide();
+      loadSalesLeads();
+    } else {
+      showToast((res && res.error) ? res.error : 'Failed to update lead', 'danger');
+    }
+  } catch (err) {
+    showToast('Network error updating lead', 'danger');
+  }
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  return String(text).replace(/[&<>"']/g, function(m) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+  });
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const { user } = await api('/api/auth/me');
+    if (!user || (user.role !== 'boss' && user.role !== 'employee')) {
+      window.location.href = 'login.html';
+      return;
+    }
+    document.getElementById('salesUserBadge').innerHTML = `<i class="bi bi-person-circle me-1 text-primary"></i>${escapeHtml(user.name)}`;
+    loadSalesLeads();
+  } catch (err) {
+    window.location.href = 'login.html';
+  }
+});
+</script>
+</body>
+</html>

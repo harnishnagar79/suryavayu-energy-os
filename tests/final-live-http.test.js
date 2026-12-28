@@ -1,0 +1,147 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const db=require('../config/db'),{createApp}=require('../app');
+const bootstrap=require('../services/hostedBootstrap');
+const nativeFetch=global.fetch;
+const brevo=[];
+class Client{
+  constructor(){this.cookie='';this.token='';}
+  async request(path,method='GET',body=null,extra={}){
+    const headers={...extra.headers};if(this.cookie)headers.Cookie=this.cookie;
+    if(!['GET','HEAD'].includes(method)&&extra.csrf!==false)headers['X-CSRF-Token']=this.token;
+    if(body&&!(body instanceof FormData)){headers['Content-Type']='application/json';body=JSON.stringify(body);}
+    const res=await nativeFetch(this.base+path,{method,headers,body});
+    const cookie=res.headers.get('set-cookie');if(cookie)this.cookie=cookie.split(';')[0];
+    const data=res.headers.get('content-type')?.includes('application/json')?await res.json():await res.text();
+    if(data&&data.csrfToken)this.token=data.csrfToken;
+    return {status:res.status,data,headers:res.headers};
+  }
+  async init(){await this.request('/api/auth/csrf');return this;}
+  async login(identifier,password){return this.request('/api/auth/customer-login','POST',{identifier,password});}
+  async staffLogin(phone,password){return this.request('/api/auth/password-login','POST',{phone,password});}
+}
+
+test('Final live HTTP flow: starter accounts, customer signup/OTP/login/reset, staff controls and saved work entries',async()=>{
+  if(!process.env.DB_NAME?.endsWith('_test'))throw new Error('Dedicated disposable test database required');
+  const priorEnv={...process.env};
+  process.env.NOTIFICATION_MODE='disabled';
+  process.env.EMAIL_PROVIDER='brevo';
+  process.env.BREVO_API_KEY='brevo-test-fixture';
+  process.env.NOTIFICATION_FROM_EMAIL='owner@gmail.com';
+  delete process.env.RESEND_API_KEY;
+  global.fetch=async(url,options)=>{
+    const text=String(url);
+    if(text.startsWith('https://api.brevo.com')){
+      const payload=JSON.parse(options.body);
+      brevo.push({to:payload.to[0].email,subject:payload.subject,text:payload.textContent,html:payload.htmlContent});
+      return new Response('{}',{status:201});
+    }
+    return nativeFetch(url,options);
+  };
+  const app=createApp();await app.locals.sessionStore.onReady();
+  const server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
+  const base='http://127.0.0.1:'+server.address().port;
+  const client=async()=>{const c=new Client();c.base=base;await c.init();return c;};
+  const clearLimits=()=>db.query('DELETE FROM request_limits');
+  try{
+    const [[count]]=await db.query('SELECT COUNT(*) n FROM users');assert.equal(Number(count.n),0,'Fresh migration must not seed demo rows');
+
+    // Starter accounts: idempotent, real password logins, exactly the requested roles and customers.
+    process.env.BOOTSTRAP_ACCOUNTS='true';
+    process.env.BOOTSTRAP_STAFF_PASSWORD='Staff-Pass-2026';
+    process.env.BOOTSTRAP_CUSTOMER_PASSWORD='Customer-Pass-2026';
+    const first=await bootstrap.bootstrapAccountsFromEnv();
+    assert.equal(first.staffCreated,7);assert.equal(first.customersCreated,3);
+    const second=await bootstrap.bootstrapAccountsFromEnv();
+    assert.equal(second.staffCreated,0);assert.equal(second.customersCreated,0);
+    const [[staffCount]]=await db.query("SELECT COUNT(*) n FROM users WHERE role='employee'");assert.equal(Number(staffCount.n),7);
+    const [[custCount]]=await db.query("SELECT COUNT(*) n FROM users WHERE role='customer'");assert.equal(Number(custCount.n),3);
+    const seededCustomer=await client();
+    assert.equal((await seededCustomer.login('8800000101','Customer-Pass-2026')).status,200);
+    const byEmail=await client();
+    assert.equal((await byEmail.login('PRIYA.SHAH@EXAMPLE.COM','Customer-Pass-2026')).status,200);
+    const siteEngineer=await client();
+    const staffLogin=await siteEngineer.staffLogin('8800000001','Staff-Pass-2026');
+    assert.equal(staffLogin.status,200);assert.equal(staffLogin.data.user.role,'employee');
+    await clearLimits();
+
+    // Boss account from env.
+    process.env.BOOTSTRAP_ADMIN_NAME='Live Owner';
+    process.env.BOOTSTRAP_ADMIN_PHONE='9111111111';
+    process.env.BOOTSTRAP_ADMIN_PASSWORD='Owner-Pass-2026';
+    const adminResult=await bootstrap.bootstrapAdminFromEnv();assert.equal(adminResult.created,true);
+    const boss=await client();assert.equal((await boss.staffLogin('9111111111','Owner-Pass-2026')).status,200);
+    await clearLimits();
+
+    // Customer signup with email OTP and password, then login with phone and email.
+    const signupEmail='friend.customer@example.invalid';
+    const signup=await client();
+    const started=await signup.request('/api/auth/customer-signup','POST',{name:'Friend Customer',phone:'9876500001',email:signupEmail,password:'Friend-Pass-2026'});
+    assert.equal(started.status,200);assert.match(started.data.signupToken,/^[a-f0-9]{48}$/);
+    assert.equal(brevo.length,1);assert.equal(brevo[0].to,signupEmail);assert.match(brevo[0].subject,/verification/i);
+    const signupCode=brevo[0].text.match(/\b\d{6}\b/)[0];
+    assert.equal((await signup.request('/api/auth/customer-signup/verify','POST',{token:started.data.signupToken,otp:signupCode==='000000'?'000001':'000000'})).status,400);
+    const verified=await signup.request('/api/auth/customer-signup/verify','POST',{token:started.data.signupToken,otp:signupCode});
+    assert.equal(verified.status,200);assert.equal(verified.data.user.role,'customer');assert.equal(verified.data.user.email,signupEmail);
+    assert.equal((await signup.request('/api/auth/customer-signup','POST',{name:'Duplicate',phone:'9876500001',email:signupEmail,password:'Friend-Pass-2026'})).status,409);
+    const loginPhone=await client();
+    const lp=await loginPhone.login('9876500001','Friend-Pass-2026');assert.equal(lp.status,200);assert.equal(lp.data.user.role,'customer');
+    const loginEmail=await client();
+    const le=await loginEmail.login('FRIEND.CUSTOMER@EXAMPLE.INVALID','Friend-Pass-2026');assert.equal(le.status,200);
+    assert.equal((await (await client()).login('9876500001','Wrong-Pass-2026')).status,401);
+    await clearLimits();
+
+    // Forgot-password by email OTP and sign in with the new password.
+    const forgot=await client();
+    assert.equal((await forgot.request('/api/auth/customer-forgot-password','POST',{email:signupEmail})).status,200);
+    assert.equal(brevo.length,2);assert.equal(brevo[1].to,signupEmail);assert.match(brevo[1].subject,/reset/i);
+    const resetCode=brevo[1].text.match(/\b\d{6}\b/)[0];
+    assert.equal((await forgot.request('/api/auth/customer-reset-password','POST',{email:signupEmail,otp:resetCode,newPassword:'short'})).status,400);
+    assert.equal((await forgot.request('/api/auth/customer-reset-password','POST',{email:signupEmail,otp:resetCode,newPassword:'Friend-New-Pass-2027'})).status,200);
+    assert.equal((await (await client()).login('9876500001','Friend-Pass-2026')).status,401);
+    assert.equal((await (await client()).login(signupEmail,'Friend-New-Pass-2027')).status,200);
+    await clearLimits();
+
+    // Boss renames a staff member, changes the password and removes another staff member.
+    const rename=await boss.request('/api/employees/1','PUT',{name:'Rakesh Site Engineer'});
+    assert.equal(rename.status,200);
+    const resetStaff=await boss.request('/api/employees/1/reset-password','PUT',{password:'Staff-Pass-2027'});
+    assert.equal(resetStaff.status,200);
+    assert.equal((await (await client()).staffLogin('8800000001','Staff-Pass-2026')).status,401);
+    const renamed=await client();const rl=await renamed.staffLogin('8800000001','Staff-Pass-2027');assert.equal(rl.status,200);assert.equal(rl.data.user.name,'Rakesh Site Engineer');
+    const removed=await boss.request('/api/employees/2','DELETE');
+    assert.equal(removed.status,200);
+    assert.notEqual((await (await client()).staffLogin('8800000002','Staff-Pass-2026')).status,200);
+    await clearLimits();
+
+    // Employee work entries: all six types save to the employee account and show to the boss.
+    const entries=[
+      {entry_type:'site_visit',title:'Site visit at Nikol',customer_name:'Friend Customer',customer_phone:'9876500001',description:'Roof measured and shadow checked',work_date:'2026-12-28'},
+      {entry_type:'work_note',title:'Follow-up note',description:'Call customer about 3 kW quote\nSecond line',work_date:'2026-12-28'},
+      {entry_type:'booking',title:'Booking for survey',customer_name:'Friend Customer',customer_phone:'9876500001',description:'Requested morning slot',work_date:'2026-12-29'},
+      {entry_type:'customer',title:'New customer enquiry',customer_name:'Priya Shah',customer_phone:'8800000102',description:'Wants subsidy details',work_date:'2026-12-28'},
+      {entry_type:'payment',title:'Advance payment',customer_name:'Friend Customer',amount:25000,description:'UPI reference TEST-001',work_date:'2026-12-28'},
+      {entry_type:'petrol',title:'Petrol for site travel',amount:650,distance_km:38.5,description:'Two-wheeler fuel bill',work_date:'2026-12-28'}
+    ];
+    for(const payload of entries){const r=await renamed.request('/api/work','POST',payload);assert.equal(r.status,200,payload.entry_type+' '+JSON.stringify(r.data));assert.ok(r.data.id);}
+    assert.equal((await renamed.request('/api/work','POST',{entry_type:'payment',title:'No amount',customer_name:'X'})).status,400);
+    const own=await renamed.request('/api/work');assert.equal(own.status,200);assert.equal(own.data.entries.length,6);
+    assert.ok(own.data.entries.every(e=>e.employee_name==='Rakesh Site Engineer'));assert.equal('employees' in own.data,false);
+    assert.equal(Number(own.data.entries.find(e=>e.entry_type==='payment').amount),25000);
+    // Sign out and sign in again: the same rows remain.
+    await renamed.request('/api/auth/logout','POST');
+    const again=await client();assert.equal((await again.staffLogin('8800000001','Staff-Pass-2027')).status,200);
+    assert.equal((await again.request('/api/work')).data.entries.length,6);
+    // A second employee sees none of these rows.
+    const otherStaff=await client();assert.equal((await otherStaff.staffLogin('8800000003','Staff-Pass-2026')).status,200);
+    assert.equal((await otherStaff.request('/api/work')).data.entries.length,0);
+    // Boss sees all six, employee name, and can filter to the employee.
+    const bossView=await boss.request('/api/work');assert.equal(bossView.status,200);assert.equal(bossView.data.entries.length,6);
+    assert.ok(bossView.data.entries.every(e=>e.employee_name==='Rakesh Site Engineer'));assert.ok(Array.isArray(bossView.data.employees));
+    const filtered=await boss.request('/api/work?emp_id=1&entry_type=petrol');assert.equal(filtered.data.entries.length,1);assert.equal(Number(filtered.data.entries[0].amount),650);
+  }finally{
+    global.fetch=nativeFetch;for(const k of Object.keys(process.env))if(!(k in priorEnv))delete process.env[k];Object.assign(process.env,priorEnv);
+    require('../services/iotEngine').closeStreams();
+    if(server)await new Promise(resolve=>server.close(resolve));
+    await app.locals.sessionStore.close();await db.end();
+  }
+});

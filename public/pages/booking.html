@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Request Solar Site Visit — SuryaVayu Energy OS</title>
+<meta name="description" content="Schedule a company-reviewed solar site visit with SuryaVayu engineers. Monday through Friday slots."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+</head>
+<body style="background:var(--sv-bg);min-height:100vh">
+
+<div id="navbarMount" data-theme="light"></div>
+
+<div class="container py-5" style="padding-top:110px!important;max-width:800px">
+  
+  <div class="text-center mb-4" id="bkHeader">
+    <span class="section-badge badge-amber"><i class="bi bi-geo-alt-fill me-1"></i>COMPLIMENTARY ASSESSMENT</span>
+    <h2 class="fw-bold mb-2">Request Your Solar Site Visit</h2>
+    <p class="text-muted small mb-0">Your company reviews and assigns the visit; specialist qualifications and inspection scope must be confirmed separately — subject to the installer’s confirmed terms and fees.</p>
+    <div class="d-inline-flex align-items-center gap-2 mt-2 px-3 py-1 rounded-pill bg-light border small text-muted">
+      <i class="bi bi-clock-history text-success"></i>
+      <span>Solar audits are available Monday–Friday, 10:00 AM–6:00 PM.</span>
+    </div>
+    <div class="mt-2">
+      <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#trackBookingModal">
+        <i class="bi bi-search me-1"></i>Track Existing Booking
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP INDICATOR WIZARD -->
+  <div class="card p-3 p-md-4 mb-4" id="stepIndicatorCard" style="border-radius:20px;border:1px solid var(--sv-border)">
+    <div class="step-indicator mb-2">
+      <div class="step-dot active" id="dot1">1</div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-dot" id="dot2">2</div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-dot" id="dot3">3</div>
+      <div class="step-line" id="line3"></div>
+      <div class="step-dot" id="dot4">4</div>
+    </div>
+    <div class="d-flex justify-content-between px-1" style="font-size:0.78rem;font-weight:700">
+      <span class="text-success" id="lbl1">1. System</span>
+      <span class="text-muted" id="lbl2">2. Schedule</span>
+      <span class="text-muted" id="lbl3">3. Property</span>
+      <span class="text-muted" id="lbl4">4. Confirm</span>
+    </div>
+  </div>
+
+  <!-- STEP 1: SERVICE SELECTION -->
+  <div id="bkStep1" class="card p-4 mb-4" style="border-radius:20px">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <h5 class="fw-bold mb-1">What solution are you exploring?</h5>
+        <p class="text-muted small mb-0">Select the clean energy technology for your property.</p>
+      </div>
+      <span class="badge bg-light text-muted border">Step 1 of 4</span>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6">
+        <div class="svc-card p-3 rounded-4 text-center border selected" onclick="selSvc(this,'Solar Panels')" style="cursor:pointer;border:2px solid var(--sv-green)!important;background:var(--sv-green-soft)">
+          <div class="p-2 rounded-3 d-inline-flex align-items-center justify-content-center mb-2" style="background:rgba(5,150,105,0.15);width:52px;height:52px">
+            <i class="bi bi-sun-fill fs-3 text-warning"></i>
+          </div>
+          <div class="fw-bold text-dark" style="font-size:0.95rem">Solar Panels</div>
+          <small class="text-muted d-block" style="font-size:0.72rem">Rooftop Photovoltaic PV</small>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="svc-card p-3 rounded-4 text-center border" onclick="selSvc(this,'Hybrid System')" style="cursor:pointer;border:2px solid var(--sv-border)!important">
+          <div class="p-2 rounded-3 d-inline-flex align-items-center justify-content-center mb-2" style="background:rgba(13,148,136,0.15);width:52px;height:52px">
+            <i class="bi bi-lightning-charge-fill fs-3 text-success"></i>
+          </div>
+          <div class="fw-bold text-dark" style="font-size:0.95rem">Hybrid System</div>
+          <small class="text-muted d-block" style="font-size:0.72rem">Solar + Battery Reserve</small>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="svc-card p-3 rounded-4 text-center border" onclick="selSvc(this,'Wind Turbine')" style="cursor:pointer;border:2px solid var(--sv-border)!important">
+          <div class="p-2 rounded-3 d-inline-flex align-items-center justify-content-center mb-2" style="background:rgba(2,132,199,0.15);width:52px;height:52px">
+            <i class="bi bi-wind fs-3 text-primary"></i>
+          </div>
+          <div class="fw-bold text-dark" style="font-size:0.95rem">Wind Turbine</div>
+          <small class="text-muted d-block" style="font-size:0.72rem">Micro Aero Generation</small>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="svc-card p-3 rounded-4 text-center border" onclick="selSvc(this,'Maintenance')" style="cursor:pointer;border:2px solid var(--sv-border)!important">
+          <div class="p-2 rounded-3 d-inline-flex align-items-center justify-content-center mb-2" style="background:rgba(245,158,11,0.15);width:52px;height:52px">
+            <i class="bi bi-tools fs-3 text-warning"></i>
+          </div>
+          <div class="fw-bold text-dark" style="font-size:0.95rem">Solar Inspection</div>
+          <small class="text-muted d-block" style="font-size:0.72rem">Health & Performance Audit</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-warning fw-bold px-4 py-2" onclick="goStep(2)">
+        <span>Next: Select Weekday Slot</span>
+        <i class="bi bi-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2: SCHEDULE (MON-FRI ONLY, 10 AM - 6 PM) -->
+  <div id="bkStep2" class="card p-4 mb-4 d-none" style="border-radius:20px">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <h5 class="fw-bold mb-1">Select Inspection Date & Time Slot</h5>
+        <p class="text-muted small mb-0">Solar site audits can only be booked Monday through Friday.</p>
+      </div>
+      <span class="badge bg-light text-muted border">Step 2 of 4</span>
+    </div>
+
+    <div class="alert alert-info py-2 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2">
+      <i class="bi bi-info-circle-fill text-primary"></i>
+      <span><strong>Operating Window:</strong> Mon–Fri, 10:00 AM–6:00 PM. Weekends are reserved for field maintenance dispatches.</span>
+    </div>
+
+    <p class="form-label fw-bold small mb-2">Available Weekday Dates (Mon–Fri Only)</p>
+    <div class="d-flex gap-2 mb-4 flex-wrap" id="dateRow"></div>
+    <div class="invalid-feedback d-block text-danger small mb-3" id="err-visit_date"></div>
+
+    <p class="form-label fw-bold small mb-2">Select Convenient Time Slot (10:00 AM – 06:00 PM)</p>
+    <div class="row g-2 mb-4" id="timeSlotsGrid">
+      <!-- 9 Slots automatically populated -->
+    </div>
+    <div class="invalid-feedback d-block text-danger small mb-3" id="err-visit_time"></div>
+
+    <div class="d-flex justify-content-between">
+      <button class="btn btn-outline-secondary" onclick="goStep(1)">
+        <i class="bi bi-arrow-left"></i> Back
+      </button>
+      <button class="btn btn-warning fw-bold px-4" onclick="validateStep2()">
+        <span>Next: Client & Property Details</span>
+        <i class="bi bi-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 3: CLIENT & PROPERTY DETAILS WITH STRONG VALIDATIONS -->
+  <div id="bkStep3" class="card p-4 mb-4 d-none" style="border-radius:20px">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <h5 class="fw-bold mb-1">Client & Property Information</h5>
+        <p class="text-muted small mb-0">Provide complete details to ensure proper engineer dispatch.</p>
+      </div>
+      <span class="badge bg-light text-muted border">Step 3 of 4</span>
+    </div>
+
+<div id="savedPropsContainer" class="d-none alert alert-light border p-2 mb-3 rounded-3">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <label class="form-label small fw-bold mb-0 text-primary" for="savedPropsSelect">
+          <i class="bi bi-buildings-fill me-1"></i>Autofill from Registered Premises:
+        </label>
+        <select class="form-select form-select-sm w-auto" id="savedPropsSelect" onchange="onSelectSavedProperty(this.value)">
+          <option value="">-- Choose Premises --</option>
+        </select>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small fw-bold" for="bookName">Full Name *</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
+          <input class="form-control" id="bookName" type="text" placeholder="e.g. Rajesh Sharma"/>
+        </div>
+        <div class="invalid-feedback d-block text-danger small" id="err-full_name"></div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label small fw-bold" for="bookPhone">Mobile Number (10 Digits) *</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light text-muted">🇮🇳 +91</span>
+          <input class="form-control" id="bookPhone" type="tel" placeholder="9876543210" maxlength="10"/>
+        </div>
+        <div class="invalid-feedback d-block text-danger small" id="err-phone"></div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label small fw-bold" for="bookEmail">Email Address (For Confirmation &amp; 3D Report) *</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+          <input class="form-control" id="bookEmail" type="email" placeholder="rajesh@example.com"/>
+        </div>
+        <div class="invalid-feedback d-block text-danger small" id="err-email"></div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label small fw-bold" for="bookProperty">Property Type *</label>
+        <select class="form-select" id="bookProperty">
+          <option value="Residential" selected>Residential (Individual Bungalow / Villa)</option>
+          <option value="Apartment Society">Apartment Society / RWA Common Meter</option>
+          <option value="Commercial">Commercial (Shop / Clinic / Office)</option>
+          <option value="Industrial">Industrial / Factory</option>
+          <option value="Farm">Agricultural Farmhouse</option>
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small fw-bold" for="bookAddr">Complete Site Address *</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light text-muted"><i class="bi bi-geo-alt"></i></span>
+          <input class="form-control" id="bookAddr" type="text" placeholder="Plot / Flat No., Society Name, Landmark, Road..."/>
+        </div>
+        <div class="invalid-feedback d-block text-danger small" id="err-address"></div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-bold" for="bookCity">City *</label>
+        <input class="form-control" id="bookCity" type="text" placeholder="e.g. Ahmedabad" value="Ahmedabad"/>
+        <div class="invalid-feedback d-block text-danger small" id="err-city"></div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-bold" for="bookState">State *</label>
+        <select class="form-select" id="bookState">
+          <option value="Gujarat" selected>Gujarat</option>
+          <option value="Maharashtra">Maharashtra</option>
+          <option value="Rajasthan">Rajasthan</option>
+          <option value="Uttar Pradesh">Uttar Pradesh</option>
+          <option value="Karnataka">Karnataka</option>
+          <option value="Madhya Pradesh">Madhya Pradesh</option>
+          <option value="Delhi NCR">Delhi NCR</option>
+        </select>
+        <div class="invalid-feedback d-block text-danger small" id="err-state"></div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label small fw-bold" for="bookPincode">Pincode (6 Digits) *</label>
+        <input class="form-control" id="bookPincode" type="text" placeholder="380015" maxlength="6"/>
+        <div class="invalid-feedback d-block text-danger small" id="err-pincode"></div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label small fw-bold" for="bookBill">Average Monthly Electricity Bill (₹)</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light text-muted">₹</span>
+          <input class="form-control" id="bookBill" type="number" placeholder="5000" min="500"/>
+        </div>
+        <div class="invalid-feedback d-block text-danger small" id="err-electricity_bill"></div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label small fw-bold" for="bookSize">Solar Requirement</label>
+        <select class="form-select" id="bookSize">
+          <option value="3 kW Array (Standard Home)">3 kW Array (Eligible for ₹78,000 Subsidy)</option>
+          <option value="5 kW Array (Medium Villa)" selected>5 kW Array (Most Popular · 4-5 BHK)</option>
+          <option value="10 kW Array (Large Estate)">10 kW Array (Heavy Air-Conditioner Load)</option>
+          <option value="Custom Commercial System">15+ kW Commercial Enterprise</option>
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small fw-bold" for="bookNotes">Specific Site Notes or Roof Access <span class="text-muted fw-normal">(Optional)</span></label>
+        <textarea class="form-control" id="bookNotes" rows="2" placeholder="e.g. Staircase access to terrace; 3-phase meter already installed..."></textarea>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between mt-4">
+      <button class="btn btn-outline-secondary" onclick="goStep(2)">
+        <i class="bi bi-arrow-left"></i> Back
+      </button>
+      <button class="btn btn-warning fw-bold px-4" onclick="validateStep3()">
+        <span>Review & Confirm</span>
+        <i class="bi bi-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 4: REVIEW & CONFIRM -->
+  <div id="bkStep4" class="card p-4 mb-4 d-none" style="border-radius:20px">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <h5 class="fw-bold mb-1">Review Your Appointment</h5>
+        <p class="text-muted small mb-0">Confirm the details before dispatching to the engineering desk.</p>
+      </div>
+      <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">Final Review</span>
+    </div>
+
+    <div class="p-3 rounded-4 mb-4" style="background:#F8FCFA;border:1px solid var(--sv-border)">
+      <div class="d-flex justify-content-between py-2 border-bottom">
+        <span class="text-muted small">Applicant Name:</span>
+        <strong id="confName" class="text-dark">—</strong>
+      </div>
+      <div class="d-flex justify-content-between py-2 border-bottom">
+        <span class="text-muted small">Mobile &amp; Email:</span>
+        <strong id="confContact" class="text-dark">—</strong>
+      </div>
+      <div class="d-flex justify-content-between py-2 border-bottom">
+        <span class="text-muted small">Service Required:</span>
+        <strong id="confSvc" class="text-dark">—</strong>
+      </div>
+      <div class="d-flex justify-content-between py-2 border-bottom">
+        <span class="text-muted small">Date &amp; Slot:</span>
+        <strong id="confDT" class="text-dark">—</strong>
+      </div>
+      <div class="d-flex justify-content-between py-2 border-bottom">
+        <span class="text-muted small">Site Address:</span>
+        <strong id="confAddr" class="text-dark text-end" style="max-width:320px">—</strong>
+      </div>
+      <div class="d-flex justify-content-between py-2">
+        <span class="text-muted small">Survey Fee:</span>
+        <strong class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Confirm fees with your installer</strong>
+      </div>
+    </div>
+
+    <div class="alert alert-success d-flex align-items-center gap-3 p-3 rounded-3 mb-4">
+      <i class="bi bi-shield-check fs-3 flex-shrink-0 text-success"></i>
+      <div class="small">
+        <strong>Booking Updates:</strong> Your request is saved in the portal. Email and SMS updates depend on successful delivery.
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between">
+      <button class="btn btn-outline-secondary" onclick="goStep(3)">
+        <i class="bi bi-arrow-left"></i> Back
+      </button>
+      <button class="btn btn-success fw-bold px-4 py-2 shadow-sm" id="btnConfirmBooking" onclick="submitBooking()">
+        <i class="bi bi-check2-circle me-1"></i>Confirm Survey Appointment
+      </button>
+    </div>
+  </div>
+
+  <!-- IN-WEBSITE CONFIRMATION SCREEN (Shown immediately upon successful booking) -->
+  <div id="bkSuccessCard" class="card p-4 p-md-5 mb-4 d-none text-center" style="border-radius:24px;background:#FFFFFF;box-shadow:0 24px 60px rgba(0,0,0,0.1);border:1.5px solid var(--sv-green)">
+    <div class="sv-navbar-logo-badge mx-auto mb-3" style="width:64px;height:64px">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+        <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
+        <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
+      </svg>
+    </div>
+
+    <span class="badge bg-success bg-opacity-15 text-success border border-success border-opacity-25 px-3 py-1 rounded-pill fw-bold mb-2">BOOKING RECEIVED</span>
+    <h3 class="fw-bold text-dark mb-1" style="font-family:'Syne',sans-serif">Your Solar Site Visit Request is Received!</h3>
+    <p class="text-muted small mb-4" id="succDelivery">View your booking status in the portal.</p>
+
+    <div class="p-3 rounded-4 mb-4 text-start bg-light border mx-auto" style="max-width:540px">
+      <div class="d-flex justify-content-between py-2 border-bottom">
+        <span class="text-muted small">Booking Reference ID:</span>
+        <strong class="text-success" id="succId">#SV-BK-—</strong>
+      </div>
+      <div class="d-flex justify-content-between py-2 border-bottom">
+        <span class="text-muted small">Customer Name:</span>
+        <strong class="text-dark" id="succName">—</strong>
+      </div>
+      <div class="d-flex justify-content-between py-2 border-bottom">
+        <span class="text-muted small">Scheduled Visit Window:</span>
+        <strong class="text-dark" id="succDT">—</strong>
+      </div>
+      <div class="d-flex justify-content-between py-2 border-bottom">
+        <span class="text-muted small">Site Address:</span>
+        <strong class="text-dark" id="succAddr">—</strong>
+      </div>
+      <div class="d-flex justify-content-between py-2">
+        <span class="text-muted small">Service:</span>
+        <strong class="text-primary" id="succSvc">—</strong>
+      </div>
+    </div>
+
+    <!-- What happens next 5 steps -->
+    <div class="text-start p-4 rounded-4 mb-4 mx-auto" style="max-width:540px;background:#EEF8F2;border-left:4px solid var(--sv-green)">
+      <h6 class="fw-bold text-success mb-2"><i class="bi bi-list-check me-1"></i>What Happens Next</h6>
+      <ol class="small text-muted mb-0 ps-3" style="line-height:1.6">
+        <li><strong>Engineer Review:</strong> The company reviews the request and decides whether to assign a site visit.</li>
+        <li><strong>Pre-Visit Call:</strong> Confirm timing and contact arrangements with the assigned company.</li>
+        <li><strong>On-Site Survey:</strong> The assigned employee records observations; specialist assessments require qualified review.</li>
+        <li><strong>Technical Planning:</strong> Any CAD design or engineering proposal is prepared separately by the installer.</li>
+        <li><strong>Quotation &amp; Subsidy:</strong> The installer confirms pricing and current eligibility separately; no subsidy is guaranteed.</li>
+      </ol>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="dashboard.html" class="btn btn-warning px-4 py-2 fw-bold shadow">
+        <i class="bi bi-speedometer2 me-1"></i>Manage My Booking in Portal
+      </a>
+      <button class="btn btn-outline-secondary px-4 py-2" onclick="window.print()">
+        <i class="bi bi-printer me-1"></i>Print Booking Pass
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+let bk = {
+  service: 'Solar Panels',
+  date: '',
+  dateFormatted: '',
+  time: '11:00 AM'
+};
+
+const VALID_TIMES = [
+  '10:00 AM',
+  '11:00 AM',
+  '12:00 PM',
+  '01:00 PM',
+  '02:00 PM',
+  '03:00 PM',
+  '04:00 PM',
+  '05:00 PM',
+  '06:00 PM'
+];
+
+function selSvc(el, name) {
+  document.querySelectorAll('.svc-card').forEach(c => {
+    c.style.border = '2px solid var(--sv-border)';
+    c.style.background = '#FFFFFF';
+  });
+  el.style.border = '2px solid var(--sv-green)';
+  el.style.background = 'var(--sv-green-soft)';
+  bk.service = name;
+}
+
+function selTime(el, time) {
+  if (el.disabled) return;
+  document.querySelectorAll('.time-btn').forEach(b => {
+    b.className = 'btn btn-outline-secondary w-100 time-btn py-2';
+  });
+  el.className = 'btn btn-warning w-100 time-btn fw-bold py-2';
+  bk.time = time;
+  document.getElementById('err-visit_time').textContent = '';
+}
+
+function goStep(s) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById('bkStep'+i)?.classList.toggle('d-none', i!==s);
+    const dot = document.getElementById('dot'+i);
+    const lbl = document.getElementById('lbl'+i);
+    if (dot) {
+      dot.className = 'step-dot' + (i<s ? ' done' : i===s ? ' active' : '');
+      dot.textContent = i<s ? '✓' : i;
+    }
+    if (lbl) {
+      lbl.className = i<=s ? 'text-success' : 'text-muted';
+    }
+    if (i<4) {
+      const line = document.getElementById('line'+i);
+      if (line) line.className = 'step-line' + (i<s ? ' done' : '');
+    }
+  });
+
+  if (s===4) {
+    document.getElementById('confName').textContent = document.getElementById('bookName')?.value.trim();
+    document.getElementById('confContact').textContent = `${document.getElementById('bookPhone')?.value.trim()} • ${document.getElementById('bookEmail')?.value.trim()}`;
+    document.getElementById('confSvc').textContent = bk.service;
+    document.getElementById('confDT').textContent = `${bk.date} at ${bk.time} (Mon–Fri Window)`;
+    document.getElementById('confAddr').textContent = `${document.getElementById('bookAddr')?.value.trim()}, ${document.getElementById('bookCity')?.value.trim()}, ${document.getElementById('bookState')?.value.trim()} - ${document.getElementById('bookPincode')?.value.trim()}`;
+  }
+}
+
+// Build upcoming Monday through Friday dates (Strict Schedule Rule)
+function buildWeekdayDates() {
+  const row = document.getElementById('dateRow');
+  if (!row) return;
+  row.innerHTML = '';
+
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date();
+  let generated = 0;
+  let offset = 1;
+
+  while (generated < 7) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + offset);
+    offset++;
+
+    const dow = d.getDay();
+    // Exclude Saturday (6) and Sunday (0)
+    if (dow === 0 || dow === 6) continue;
+
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const isoDate = `${yyyy}-${mm}-${dd}`;
+
+    const btn = document.createElement('button');
+    const isFirst = (generated === 0);
+    btn.type = 'button';
+    btn.className = 'btn btn-outline-secondary date-btn' + (isFirst ? ' btn-warning' : '');
+    btn.style.cssText = 'width:68px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;font-size:0.8rem;padding:4px;border:1.5px solid var(--sv-border)';
+    btn.innerHTML = `<span style="font-size:0.7rem;text-transform:uppercase;opacity:0.8;font-weight:700">${dayNames[dow]}</span><span class="fw-bold fs-5">${d.getDate()}</span><small style="font-size:0.65rem">${d.toLocaleDateString('en-US',{month:'short'})}</small>`;
+    
+    if (isFirst) {
+      bk.date = isoDate;
+      checkOccupiedSlots(isoDate);
+    }
+
+    btn.onclick = function() {
+      document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('btn-warning','active'));
+      this.classList.add('btn-warning');
+      bk.date = isoDate;
+      document.getElementById('err-visit_date').textContent = '';
+      checkOccupiedSlots(isoDate);
+    };
+
+    row.appendChild(btn);
+    generated++;
+  }
+}
+
+// Populate 9 Monday-Friday 10am-6pm slots and disable occupied ones
+function renderTimeSlots(occupied = []) {
+  const grid = document.getElementById('timeSlotsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  VALID_TIMES.forEach(slot => {
+    const isOccupied = occupied.includes(slot);
+    const col = document.createElement('div');
+    col.className = 'col-4';
+
+    const isSelected = (!isOccupied && slot === bk.time);
+    col.innerHTML = `
+      <button type="button" class="btn ${isOccupied ? 'btn-light text-muted border' : isSelected ? 'btn-warning fw-bold' : 'btn-outline-secondary'} w-100 time-btn py-2"
+              ${isOccupied ? 'disabled' : ''} onclick="selTime(this, '${slot}')">
+        <i class="bi ${isOccupied ? 'bi-lock-fill' : 'bi-clock'} me-1"></i>${slot}
+        ${isOccupied ? '<small class="d-block" style="font-size:0.65rem">(Booked)</small>' : ''}
+      </button>
+    `;
+    grid.appendChild(col);
+  });
+}
+
+async function checkOccupiedSlots(date) {
+  try {
+    const res = await api(`/api/bookings/occupied-slots?date=${date}`);
+    renderTimeSlots(res.occupied || []);
+  } catch (e) {
+    renderTimeSlots([]);
+  }
+}
+
+function validateStep2() {
+  let valid = true;
+  if (!bk.date) {
+    document.getElementById('err-visit_date').textContent = 'Please choose an available weekday';
+    valid = false;
+  }
+  if (!bk.time) {
+    document.getElementById('err-visit_time').textContent = 'Please select a time slot between 10:00 AM and 06:00 PM';
+    valid = false;
+  }
+  if (valid) goStep(3);
+}
+
+function validateStep3() {
+  const name = document.getElementById('bookName').value.trim();
+  const phone = document.getElementById('bookPhone').value.replace(/\D/g, '');
+  const email = document.getElementById('bookEmail').value.trim();
+  const addr = document.getElementById('bookAddr').value.trim();
+  const city = document.getElementById('bookCity').value.trim();
+  const state = document.getElementById('bookState').value.trim();
+  const pincode = document.getElementById('bookPincode').value.replace(/\D/g, '');
+  const bill = document.getElementById('bookBill').value;
+
+  // Clear errors
+  ['full_name', 'phone', 'email', 'address', 'city', 'state', 'pincode', 'electricity_bill'].forEach(f => {
+    const el = document.getElementById('err-' + f);
+    if (el) el.textContent = '';
+  });
+
+  let valid = true;
+
+  if (!name || !/^[A-Za-z\s.'-]{2,100}$/.test(name)) {
+    document.getElementById('err-full_name').textContent = 'Enter a valid full name (letters and spaces only)';
+    valid = false;
+  }
+
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    document.getElementById('err-phone').textContent = 'Enter a valid 10-digit Indian mobile number';
+    valid = false;
+  }
+
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    document.getElementById('err-email').textContent = 'Enter a valid email address';
+    valid = false;
+  }
+
+  if (!addr || addr.length < 10) {
+    document.getElementById('err-address').textContent = 'Enter complete installation site address (minimum 10 characters)';
+    valid = false;
+  }
+
+  if (!city) {
+    document.getElementById('err-city').textContent = 'City is required';
+    valid = false;
+  }
+
+  if (!state) {
+    document.getElementById('err-state').textContent = 'State is required';
+    valid = false;
+  }
+
+  if (!/^\d{6}$/.test(pincode)) {
+    document.getElementById('err-pincode').textContent = 'Pincode must be exactly 6 digits';
+    valid = false;
+  }
+
+  if (bill && parseFloat(bill) <= 0) {
+    document.getElementById('err-electricity_bill').textContent = 'Bill must be a positive number';
+    valid = false;
+  }
+
+  if (valid) goStep(4);
+}
+
+async function submitBooking() {
+  const btn = document.getElementById('btnConfirmBooking');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Confirming Appointment...';
+  }
+
+  const payload = {
+    property_id: _selectedPropertyId,
+    full_name: document.getElementById('bookName').value.trim(),
+    phone: document.getElementById('bookPhone').value.trim(),
+    email: document.getElementById('bookEmail').value.trim(),
+    service: bk.service,
+    visit_date: bk.date,
+    visit_time: bk.time,
+    address: document.getElementById('bookAddr').value.trim(),
+    city: document.getElementById('bookCity').value.trim(),
+    state: document.getElementById('bookState').value.trim(),
+    pincode: document.getElementById('bookPincode').value.trim(),
+    property_type: document.getElementById('bookProperty').value,
+    solar_requirement: document.getElementById('bookSize').value,
+    electricity_bill: document.getElementById('bookBill').value || null,
+    notes: document.getElementById('bookNotes').value.trim()
+  };
+
+  try {
+    const res = await api('/api/bookings', 'POST', payload);
+    if (res.success) {
+      showToast(res.message || 'Booking received. View its status in your dashboard.', 'success');
+      const accepted=(res.delivery || []).filter(channel=>channel.status==='sent' && channel.channel!=='in_app').map(channel=>channel.channel.toUpperCase());
+      document.getElementById('succDelivery').textContent=accepted.length ? accepted.join(' and ')+' updates were accepted for delivery. View the final visit status in your portal.' : 'Your request is saved. View the status in your portal; email or SMS delivery was unavailable.';
+      
+      // Render in-website confirmation screen
+      document.getElementById('stepIndicatorCard').classList.add('d-none');
+      document.getElementById('bkHeader').classList.add('d-none');
+      document.getElementById('bkStep4').classList.add('d-none');
+
+      document.getElementById('succId').textContent = res.bookingReference || `#SV-BK-${res.bookingId}`;
+      document.getElementById('succName').textContent = payload.full_name;
+      document.getElementById('succDT').textContent = `${payload.visit_date} (${payload.visit_time})`;
+      document.getElementById('succAddr').textContent = `${payload.address}, ${payload.city} - ${payload.pincode}`;
+      document.getElementById('succSvc').textContent = payload.service;
+
+      document.getElementById('bkSuccessCard').classList.remove('d-none');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      showToast(res.error || 'Booking error. Please check inputs.', 'danger');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Confirm Survey Appointment';
+    }
+  } catch (err) {
+    showToast(err.message || 'Error communicating with booking server', 'danger');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Confirm Survey Appointment';
+  }
+}
+
+// Prefill URL parameters from Calculator or Quiz
+window.addEventListener('DOMContentLoaded', async () => {
+  buildWeekdayDates();
+  renderTimeSlots();
+
+  // Prefill if user logged in
+  const cu = await loadCurrentUser();
+  if (cu) {
+    if (document.getElementById('bookName') && cu.name) document.getElementById('bookName').value = cu.name;
+    if (document.getElementById('bookPhone') && cu.phone) document.getElementById('bookPhone').value = cu.phone;
+    await loadSavedBookingProperties(cu);
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('bill')) {
+    document.getElementById('bookBill').value = params.get('bill');
+  }
+  if (params.get('property')) {
+    document.getElementById('bookProperty').value = params.get('property');
+  }
+  if (params.get('req')) {
+    document.getElementById('bookSize').value = params.get('req');
+  }
+});
+let _selectedPropertyId=null,_userSavedProperties=[];
+async function loadSavedBookingProperties(user){if(user?.role!=='customer')return;try{const d=await api('/api/properties');_userSavedProperties=d.properties||[];const select=document.getElementById('savedPropsSelect');select.replaceChildren();const initial=svNode('option','','Choose a saved site');initial.value='';select.append(initial);for(const p of _userSavedProperties){const option=svNode('option','',`${p.property_name} (${p.property_type}) · ${p.city}`);option.value=String(p.id);select.append(option);}document.getElementById('savedPropsContainer').classList.toggle('d-none',!_userSavedProperties.length);const requested=new URLSearchParams(window.location.search).get('property_id');if(requested&&_userSavedProperties.some(p=>String(p.id)===requested)){select.value=requested;onSelectSavedProperty(requested);}}catch(e){showToast('Saved sites could not be loaded. You may enter a new site address.','warning');}}
+function onSelectSavedProperty(value){const p=_userSavedProperties.find(x=>Number(x.id)===Number(value));_selectedPropertyId=p?Number(p.id):null;if(!p)return;for(const [id,key] of [['bookAddr','address'],['bookCity','city'],['bookState','state'],['bookPincode','pincode'],['bookBill','monthly_bill']]){const input=document.getElementById(id);if(input)input.value=p[key]??'';}const property=document.getElementById('bookProperty');if(property){const aliases={residential:'residential',factory:'industrial',farm:'agricultural'};const word=aliases[p.property_type]||p.property_type;const option=[...property.options].find(x=>x.value.toLowerCase().includes(word));if(option)property.value=option.value;}}
+
+async function trackBookingStatus() {
+  const ref = document.getElementById('trackRefInput').value.trim();
+  const phone = document.getElementById('trackPhoneInput').value.replace(/\D/g, '').slice(-10);
+  if (!ref) { showToast('Please enter your booking reference', 'warning'); return; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { showToast('Please enter a valid 10-digit mobile number', 'warning'); return; }
+  const btn = document.getElementById('btnTrackBooking');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Checking...';
+  try {
+    const res = await api(`/api/bookings/track/${encodeURIComponent(ref)}?phone=${encodeURIComponent(phone)}`);
+    if (res.success && res.booking) {
+      const b = res.booking;
+      document.getElementById('trackResRef').textContent = b.reference;
+      document.getElementById('trackResName').textContent = b.name;
+      document.getElementById('trackResSlot').textContent = `${b.visit_date} (${b.visit_time})`;
+      document.getElementById('trackResEng').textContent = b.assigned_engineer;
+      document.getElementById('trackResAddr').textContent = b.address;
+      const badge = document.getElementById('trackStatusBadge');
+      const badgeMap = {
+        pending: { text: 'NEW REQUEST', cls: 'bg-warning text-dark' },
+        under_review: { text: 'UNDER REVIEW', cls: 'bg-warning text-dark' },
+        approved: { text: 'CONFIRMED', cls: 'bg-primary' },
+        confirmed: { text: 'CONFIRMED', cls: 'bg-primary' },
+        assigned: { text: 'ENGINEER ASSIGNED', cls: 'bg-info text-dark' },
+        in_progress: { text: 'VISIT IN PROGRESS', cls: 'bg-primary' },
+        completed: { text: 'COMPLETED', cls: 'bg-success' },
+        rejected: { text: 'REJECTED', cls: 'bg-danger' }
+      };
+      const st = badgeMap[b.status] || { text: b.status.toUpperCase(), cls: 'bg-secondary' };
+      badge.textContent = st.text;
+      badge.className = 'badge ' + st.cls;
+      document.getElementById('trackResultContainer').classList.remove('d-none');
+    } else {
+      showToast(res.error || 'Booking not found', 'danger');
+    }
+  } catch (err) {
+    showToast(err.message || 'Booking not found or mobile number mismatch', 'danger');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-search me-1"></i>Check Audit Status';
+  }
+}
+</script>
+
+<!-- TRACK BOOKING MODAL -->
+<div class="modal fade" id="trackBookingModal" tabindex="-1" aria-labelledby="trackBookingModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:20px">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="trackBookingModalLabel"><i class="bi bi-geo-alt-fill text-success me-2"></i>Track Solar Site Visit</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="text-muted small mb-3">Enter your booking reference and the 10-digit mobile number used when submitting your request.</p>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Booking Reference ID</label>
+          <input type="text" class="form-control" id="trackRefInput" placeholder="e.g. SV-BK-2026-00001 or 1">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Registered Mobile Number</label>
+          <input type="tel" class="form-control" id="trackPhoneInput" placeholder="10-digit Indian mobile number" maxlength="10">
+        </div>
+        <button class="btn btn-success w-100 fw-bold py-2 mb-3" id="btnTrackBooking" onclick="trackBookingStatus()">
+          <i class="bi bi-search me-1"></i>Check Audit Status
+        </button>
+        <div id="trackResultContainer" class="d-none p-3 rounded-3 bg-light border">
+          <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+            <span class="small text-muted">Status:</span>
+            <span id="trackStatusBadge" class="badge bg-secondary">UNKNOWN</span>
+          </div>
+          <div class="small mb-1"><strong>Reference:</strong> <span id="trackResRef">—</span></div>
+          <div class="small mb-1"><strong>Applicant:</strong> <span id="trackResName">—</span></div>
+          <div class="small mb-1"><strong>Scheduled Slot:</strong> <span id="trackResSlot">—</span></div>
+          <div class="small mb-1"><strong>Assigned Engineer:</strong> <span id="trackResEng">—</span></div>
+          <div class="small"><strong>Site Address:</strong> <span id="trackResAddr">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

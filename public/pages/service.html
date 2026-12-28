@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Solar Maintenance &amp; Field Engineering Services — SuryaVayu</title>
+<meta name="description" content="SuryaVayu certified solar operations and maintenance. On-demand inverter repairs, high-pressure panel cleaning, preventative AMC contracts, and live ticket tracking."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<style>
+  .service-hero {
+    background: linear-gradient(135deg, #062419 0%, #0D3B2A 60%, #154D38 100%);
+    border-radius: 28px;
+    color: #fff;
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(6, 36, 25, 0.25);
+  }
+  .service-hero::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 450px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .service-feature-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .service-feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  }
+  .status-badge-pending { background: #FEF3C7; color: #92400E; }
+  .status-badge-assigned { background: #E0F2FE; color: #0369A1; }
+  .status-badge-in_progress { background: #DBEAFE; color: #1E40AF; }
+  .status-badge-completed { background: #D1FAE5; color: #065F46; }
+  .status-badge-cancelled { background: #FEE2E2; color: #991B1B; }
+</style>
+</head>
+<body style="background:var(--sv-bg);min-height:100vh">
+
+<div id="navbarMount" data-theme="light"></div>
+
+<div class="container py-5" style="padding-top:110px!important;max-width:1050px">
+
+  <!-- HERO SECTION -->
+  <div class="service-hero mb-4">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <span class="badge mb-2 px-3 py-2 text-uppercase fw-semibold" style="background:rgba(255,255,255,0.15);letter-spacing:0.06em;color:#A7F3D0">
+          <i class="bi bi-wrench-adjustable me-1"></i>Operations &amp; Maintenance (O&amp;M)
+        </span>
+        <h1 class="display-6 fw-bold mb-2 text-white" style="font-family:'Syne',sans-serif">Solar Service &amp; Field Engineering</h1>
+        <p class="text-white-50 mb-0 fs-6">
+          Maximize generation and prevent downtime with certified solar technicians. On-demand inverter repairs, thermal drone imaging, deionized panel washing, and live ticket tracking.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end mt-3 mt-lg-0 d-flex gap-2 justify-content-lg-end flex-wrap">
+        <button class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#svcModal">
+          <i class="bi bi-plus-circle-fill me-1"></i>Book Service
+        </button>
+        <button class="btn btn-light fw-bold px-4 py-2 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#trackServiceModal">
+          <i class="bi bi-search me-1 text-success"></i>Track Ticket
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICE TIERS / SPECIALTIES -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="service-feature-card text-center">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#ECFDF5;color:#059669;width:52px;height:52px">
+          <i class="bi bi-droplet-half fs-4"></i>
+        </div>
+        <h6 class="fw-bold mb-1">Deionized Panel Cleaning</h6>
+        <p class="text-muted small mb-0">High-pressure RO washing removes stubborn dust &amp; soiling, recovering 8–15% lost generation.</p>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="service-feature-card text-center">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#FEF3C7;color:#D97706;width:52px;height:52px">
+          <i class="bi bi-cpu fs-4"></i>
+        </div>
+        <h6 class="fw-bold mb-1">Inverter Diagnostics</h6>
+        <p class="text-muted small mb-0">Error code clearance, firmware upgrade, MPPT calibration, and SPD surge protection checks.</p>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="service-feature-card text-center">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#E0F2FE;color:#0284C7;width:52px;height:52px">
+          <i class="bi bi-shield-check fs-4"></i>
+        </div>
+        <h6 class="fw-bold mb-1">Annual AMC Maintenance</h6>
+        <p class="text-muted small mb-0">Comprehensive earthing pit resistance measurement (&lt;2Ω), thermal scan, and wiring torque audit.</p>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="service-feature-card text-center">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#F3E8FF;color:#7C3AED;width:52px;height:52px">
+          <i class="bi bi-battery-charging fs-4"></i>
+        </div>
+        <h6 class="fw-bold mb-1">Battery Storage Health</h6>
+        <p class="text-muted small mb-0">Lithium-ion &amp; Lead-acid state-of-health (SoH) diagnostics, BMS balancing, and cycle testing.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT & EMERGENCY HELPLINE -->
+  <div class="card p-3 mb-4 rounded-4 border-0 shadow-sm" style="background:#FFFFFF;border-left:5px solid var(--sv-gold)!important">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="p-2 rounded-3 text-warning" style="background:#FEF3C7">
+          <i class="bi bi-telephone-inbound-fill fs-3"></i>
+        </div>
+        <div>
+          <h6 class="fw-bold mb-0 text-dark">Solar Inverter Emergency Breakdown Support</h6>
+          <p class="text-muted small mb-0">Experiencing a total grid trip or blackout? Call our 24/7 technical operations helpline.</p>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="tel:+917940007878" class="btn btn-outline-dark btn-sm fw-bold">
+          <i class="bi bi-telephone me-1"></i>+91 79 4000 7878
+        </a>
+        <a href="https://wa.me/919484855042?text=Hello%20SuryaVayu%20Service%20Team%2C%20I%20need%20emergency%20solar%20support" target="_blank" class="btn btn-success btn-sm fw-bold">
+          <i class="bi bi-whatsapp me-1"></i>WhatsApp Dispatch (+91 94848 55042)
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY SERVICE REQUESTS SECTION -->
+  <div class="card p-4 p-md-5 mb-4 border-0 shadow-sm" style="border-radius:24px;background:#FFFFFF">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0 text-dark">Active Service Requests &amp; Historical Tickets</h5>
+        <p class="text-muted small mb-0">Live status updates from field engineers and service technicians.</p>
+      </div>
+      <button class="btn btn-sm btn-outline-secondary" onclick="loadMyRequests()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+      </button>
+    </div>
+    <div id="myRequests">
+      <div class="text-center py-4 text-muted">
+        <div class="spinner-border spinner-border-sm text-success mb-2" role="status"></div>
+        <p class="small mb-0">Loading your active service records...</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     NEW SERVICE REQUEST MODAL
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="svcModal" tabindex="-1" aria-labelledby="svcModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border-radius:24px;border:none;box-shadow:0 25px 60px rgba(0,0,0,0.2)">
+      <div class="modal-header px-4 pt-4 pb-2 border-0">
+        <div>
+          <span class="badge px-3 py-1 mb-2" style="background:#ECFDF5;color:#059669;font-size:0.75rem">
+            <i class="bi bi-tools me-1"></i>DISPATCH TICKET
+          </span>
+          <h5 class="modal-title fw-bold" id="svcModalLabel" style="font-family:'Syne',sans-serif">Book a Solar Service Visit</h5>
+          <p class="text-muted small mb-0">A certified SuryaVayu field engineer will be assigned to inspect and service your installation.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body px-4 py-3">
+        <form id="svcForm" onsubmit="event.preventDefault(); submitSvcReq();">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="svcName">Full Name *</label>
+              <input type="text" class="form-control" id="svcName" placeholder="Enter your full name" required/>
+              <div class="invalid-feedback" id="err-name"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="svcPhone">Mobile Number (10 digits) *</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light text-muted">+91</span>
+                <input type="tel" class="form-control" id="svcPhone" placeholder="10-digit mobile" maxlength="10" required/>
+              </div>
+              <div class="invalid-feedback" id="err-phone"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="svcEmail">Email Address (Optional)</label>
+              <input type="email" class="form-control" id="svcEmail" placeholder="name@example.com"/>
+              <div class="invalid-feedback" id="err-email"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="svcType">Service Type *</label>
+              <select class="form-select" id="svcType" required>
+                <option value="Inspection">General System Inspection</option>
+                <option value="Panel Cleaning">High-Pressure Panel Cleaning</option>
+                <option value="Inverter Issue">Inverter Fault / Diagnostics</option>
+                <option value="Repair">Wiring / Earthing / Hardware Repair</option>
+                <option value="Warranty Claim">Warranty Claim Assessment</option>
+                <option value="Solar Performance Inspection">Low Generation / Shading Audit</option>
+                <option value="Other">Other Custom Service</option>
+              </select>
+              <div class="invalid-feedback" id="err-type"></div>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold" for="svcAddress">Site Installation Address *</label>
+              <input type="text" class="form-control" id="svcAddress" placeholder="Plot / Flat No., Building, Street, City, Pincode" required/>
+              <div class="invalid-feedback" id="err-address"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="svcDate">Preferred Visit Date</label>
+              <input type="date" class="form-control" id="svcDate"/>
+              <div class="invalid-feedback" id="err-preferred_date"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold" for="svcTime">Preferred Time Window</label>
+              <select class="form-select" id="svcTime">
+                <option value="Morning (9:00 AM – 1:00 PM)">Morning (9:00 AM – 1:00 PM)</option>
+                <option value="Afternoon (1:00 PM – 5:00 PM)">Afternoon (1:00 PM – 5:00 PM)</option>
+                <option value="Flexible (Anytime)">Flexible (Anytime)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold" for="svcDesc">Description of Issue / Observations *</label>
+              <textarea class="form-control" id="svcDesc" rows="3" placeholder="Please describe what you are observing (e.g. inverter error code, dirty panels, generation drop, broken cable)..." required></textarea>
+              <div class="invalid-feedback" id="err-description"></div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success fw-bold px-4" id="svcSubmitBtn">
+              <i class="bi bi-send-fill me-1"></i>Submit Service Request
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     TRACK SERVICE TICKET MODAL
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="trackServiceModal" tabindex="-1" aria-labelledby="trackServiceModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:24px;border:none;box-shadow:0 25px 60px rgba(0,0,0,0.2)">
+      <div class="modal-header px-4 pt-4 pb-2 border-0">
+        <div>
+          <span class="badge px-3 py-1 mb-2" style="background:#E0F2FE;color:#0284C7;font-size:0.75rem">
+            <i class="bi bi-search me-1"></i>REAL-TIME STATUS
+          </span>
+          <h5 class="modal-title fw-bold" id="trackServiceModalLabel" style="font-family:'Syne',sans-serif">Track Service Request</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body px-4 py-3">
+        <form onsubmit="event.preventDefault(); trackServiceTicket();">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="trackTicketRef">Service Ticket Number *</label>
+            <input type="text" class="form-control" id="trackTicketRef" placeholder="e.g. SV-SR-2026-00001" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" for="trackPhone">Registered Mobile Number *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light text-muted">+91</span>
+              <input type="tel" class="form-control" id="trackPhone" placeholder="10-digit mobile" maxlength="10" required/>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm" id="btnTrackService">
+            <i class="bi bi-search me-1"></i>Lookup Ticket Status
+          </button>
+        </form>
+
+        <div id="serviceTrackResult" class="d-none mt-4 p-3 rounded-4 bg-light border">
+          <!-- Dynamically filled -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+let svcSubmitting = false;
+
+function clearSvcErrors() {
+  document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+  document.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
+}
+
+function showSvcError(field, msg) {
+  const el = document.getElementById('svc' + field.charAt(0).toUpperCase() + field.slice(1)) || document.getElementById('svc' + field);
+  const errEl = document.getElementById('err-' + field);
+  if (el) el.classList.add('is-invalid');
+  if (errEl) errEl.textContent = msg;
+}
+
+async function submitSvcReq() {
+  if (svcSubmitting) return;
+  clearSvcErrors();
+
+  const name = document.getElementById('svcName').value.trim();
+  const phone = document.getElementById('svcPhone').value.trim();
+  const email = document.getElementById('svcEmail').value.trim();
+  const type = document.getElementById('svcType').value;
+  const address = document.getElementById('svcAddress').value.trim();
+  const preferred_date = document.getElementById('svcDate').value;
+  const preferred_time = document.getElementById('svcTime').value;
+  const description = document.getElementById('svcDesc').value.trim();
+
+  let hasError = false;
+  if (!name || name.length < 2) {
+    showSvcError('name', 'Please enter your name');
+    hasError = true;
+  }
+  if (!phone || !/^[6-9]\d{9}$/.test(phone)) {
+    showSvcError('phone', 'Please enter a valid 10-digit Indian mobile number');
+    hasError = true;
+  }
+  if (!description || description.length < 5) {
+    showSvcError('description', 'Please describe the issue (minimum 5 characters)');
+    hasError = true;
+  }
+  if (!address) {
+    showSvcError('address', 'Site installation address is required');
+    hasError = true;
+  }
+  if (hasError) return;
+
+  svcSubmitting = true;
+  const btn = document.getElementById('svcSubmitBtn');
+  const originalText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Dispatching Ticket...';
+
+  try {
+    const d = await api('/api/service', 'POST', {
+      name,
+      phone,
+      email,
+      type,
+      category: type,
+      description,
+      address,
+      preferred_date: preferred_date || null,
+      preferred_time: preferred_time || null
+    });
+
+    if (d.success) {
+      showToast(d.message || 'Service request submitted successfully!', 'success');
+      const modalEl = document.getElementById('svcModal');
+      const modal = bootstrap.Modal.getInstance(modalEl);
+      if (modal) modal.hide();
+
+      // Show instant ticket modal
+      document.getElementById('trackTicketRef').value = d.ticketNumber || `SV-SR-${d.requestId}`;
+      document.getElementById('trackPhone').value = phone;
+      const trackModal = new bootstrap.Modal(document.getElementById('trackServiceModal'));
+      trackModal.show();
+      trackServiceTicket();
+      loadMyRequests();
+    } else if (d.fields) {
+      Object.entries(d.fields).forEach(([f, msg]) => showSvcError(f, msg));
+    } else {
+      showToast(d.error || 'Failed to submit service ticket', 'danger');
+    }
+  } catch (err) {
+    showToast(err.message || 'Network error while booking service ticket', 'danger');
+  } finally {
+    svcSubmitting = false;
+    btn.disabled = false;
+    btn.innerHTML = originalText;
+  }
+}
+
+async function trackServiceTicket() {
+  const ref = document.getElementById('trackTicketRef').value.trim();
+  const phone = document.getElementById('trackPhone').value.trim();
+  const resBox = document.getElementById('serviceTrackResult');
+  const btn = document.getElementById('btnTrackService');
+
+  if (!ref || !phone) {
+    showToast('Please provide both the ticket number and mobile number', 'warning');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Searching...';
+
+  try {
+    const res = await api(`/api/service/track/${encodeURIComponent(ref)}?phone=${encodeURIComponent(phone)}`);
+    if (res.success && res.ticket) {
+      const t = res.ticket;
+      const statusPill = {
+        pending: '<span class="badge status-badge-pending">PENDING TRIAGE</span>',
+        assigned: '<span class="badge status-badge-assigned">ENGINEER ASSIGNED</span>',
+        accepted: '<span class="badge status-badge-assigned">DISPATCH ACCEPTED</span>',
+        in_progress: '<span class="badge status-badge-in_progress">IN PROGRESS</span>',
+        completed: '<span class="badge status-badge-completed">RESOLVED &amp; VERIFIED</span>',
+        cancelled: '<span class="badge status-badge-cancelled">CANCELLED</span>'
+      }[t.status] || `<span class="badge bg-secondary">${t.status.toUpperCase()}</span>`;
+
+      resBox.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong class="text-dark">${escapeHtml(t.ticket_number)}</strong>
+          ${statusPill}
+        </div>
+        <p class="small text-muted mb-2"><strong>Issue:</strong> ${escapeHtml(t.type)} — ${escapeHtml(t.description)}</p>
+        <div class="p-2 rounded-3 bg-white border mb-2 small">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Assigned Technician:</span>
+            <span class="fw-bold text-success">${escapeHtml(t.assigned_name)}</span>
+          </div>
+          ${t.preferred_date ? `<div class="d-flex justify-content-between mb-1"><span class="text-muted">Target Visit:</span><span>${new Date(t.preferred_date).toLocaleDateString('en-IN')}</span></div>` : ''}
+          ${t.technician_diagnosis ? `<div class="mt-2 text-dark"><strong>Diagnosis:</strong> ${escapeHtml(t.technician_diagnosis)}</div>` : ''}
+          ${t.parts_used ? `<div class="mt-1 text-primary"><strong>Parts Replaced:</strong> ${escapeHtml(t.parts_used)}</div>` : ''}
+          ${t.technician_notes ? `<div class="mt-1 text-muted"><strong>Tech Notes:</strong> ${escapeHtml(t.technician_notes)}</div>` : ''}
+        </div>
+        <div class="text-end small text-muted">Created: ${new Date(t.created_at).toLocaleString('en-IN')}</div>
+      `;
+      resBox.classList.remove('d-none');
+    } else {
+      showToast(res.error || 'Ticket not found. Verify your ticket number and mobile number.', 'danger');
+      resBox.classList.add('d-none');
+    }
+  } catch (err) {
+    showToast(err.message || 'Error tracking ticket', 'danger');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-search me-1"></i>Lookup Ticket Status';
+  }
+}
+
+const statusColor = {
+  pending:     '#F59E0B',
+  assigned:    '#0284C7',
+  accepted:    '#0284C7',
+  in_progress: '#0D9488',
+  on_hold:     '#9CA3AF',
+  completed:   '#059669',
+  cancelled:   '#EF4444'
+};
+
+async function loadMyRequests() {
+  const el = document.getElementById('myRequests');
+  try {
+    const d = await api('/api/service');
+    if (!d.success) {
+      el.innerHTML = `
+        <div class="text-center py-4">
+          <p class="text-muted small mb-2">Track any ticket using your ticket number and mobile number above, or sign in to view all your historical requests.</p>
+          <a href="login.html" class="btn btn-outline-success btn-sm">Sign In to View All Tickets</a>
+        </div>`;
+      return;
+    }
+    if (!d.requests || !d.requests.length) {
+      el.innerHTML = `
+        <div class="text-center py-4 text-muted">
+          <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#F1F5F9;width:48px;height:48px">
+            <i class="bi bi-inbox fs-4 text-muted"></i>
+          </div>
+          <p class="small mb-0">No active service tickets. Click "Book Service" above whenever maintenance is needed.</p>
+        </div>`;
+      return;
+    }
+    el.innerHTML = d.requests.map(r => `
+      <div class="d-flex gap-3 align-items-start p-3 rounded-4 mb-2 bg-light border">
+        <div style="width:10px;height:10px;border-radius:50%;background:${statusColor[r.status] || '#9CA3AF'};margin-top:6px;flex-shrink:0"></div>
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-dark bg-opacity-75" style="font-size:0.7rem">${escapeHtml(r.ticket_number || 'SV-SR-' + r.id)}</span>
+            <span class="fw-bold small text-dark">${escapeHtml(r.type)}</span>
+          </div>
+          ${r.description ? `<p class="text-muted mb-1 small">${escapeHtml(r.description)}</p>` : ''}
+          ${r.technician_diagnosis ? `<div class="p-2 rounded-3 bg-white border small text-dark mb-1"><strong>Technician Diagnosis:</strong> ${escapeHtml(r.technician_diagnosis)}</div>` : ''}
+          ${r.parts_used ? `<div class="small text-primary mb-1"><i class="bi bi-gear-wide-connected me-1"></i>Parts: ${escapeHtml(r.parts_used)}</div>` : ''}
+          <div class="d-flex gap-3 flex-wrap text-muted" style="font-size:0.75rem">
+            ${r.preferred_date ? `<span><i class="bi bi-calendar3 me-1"></i>${new Date(r.preferred_date).toLocaleDateString('en-IN')}${r.preferred_time ? ' · ' + r.preferred_time : ''}</span>` : ''}
+            ${r.assigned_name ? `<span class="text-success fw-semibold"><i class="bi bi-person-badge me-1"></i>Eng. ${escapeHtml(r.assigned_name)}</span>` : '<span>Awaiting assignment</span>'}
+          </div>
+        </div>
+        <div class="text-end flex-shrink-0">
+          <div class="text-muted mb-1" style="font-size:0.72rem">${new Date(r.created_at).toLocaleDateString('en-IN')}</div>
+          <span class="badge" style="background:${statusColor[r.status] || '#9CA3AF'};color:#fff">${r.status.replace('_',' ').toUpperCase()}</span>
+        </div>
+      </div>`).join('');
+  } catch (err) {
+    el.innerHTML = `
+      <div class="text-center py-4">
+        <p class="text-muted small mb-2">Track any ticket using your ticket number and mobile number above, or sign in to view all your historical requests.</p>
+        <a href="login.html" class="btn btn-outline-success btn-sm">Sign In to View All Tickets</a>
+      </div>`;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const { user } = await api('/api/auth/me');
+    if (user) {
+      document.getElementById('svcName').value = user.name || '';
+      document.getElementById('svcPhone').value = user.phone || '';
+      document.getElementById('svcEmail').value = user.email || '';
+    }
+  } catch (_) {}
+  loadMyRequests();
+});
+</script>
+</body>
+</html>

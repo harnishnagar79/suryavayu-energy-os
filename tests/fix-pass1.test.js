@@ -1,0 +1,197 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),{JSDOM}=require('jsdom');
+const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+const {validPassword,PASSWORD_MESSAGE}=require('../services/otp');
+
+async function page(file,fixtures={}){
+  const html=read('public/pages/'+file),dom=new JSDOM(html,{url:'http://localhost:3000/pages/'+file,runScripts:'outside-only',pretendToBeVisual:true});
+  const w=dom.window,calls=[];
+  w.console={log(){},warn(){},error(){}};
+  w.fetch=async(url,opts={})=>{
+    calls.push({url:String(url),opts});
+    const k=String(url).split('?')[0];
+    if(k==='/api/auth/csrf')return new Response(JSON.stringify({csrfToken:'fixture-csrf'}),{status:200,headers:{'Content-Type':'application/json'}});
+    const payload=fixtures[k]||{success:true,user:{id:1,name:'Admin',role:'boss'},bookings:[],requests:[],notifications:[],employees:[],tasks:[],customers:[],profiles:[],deals:[],stats:{}};
+    return new Response(JSON.stringify(payload),{status:200,headers:{'Content-Type':'application/json'}});
+  };
+  w.AbortController=AbortController;w.setInterval=()=>1;w.scrollTo=()=>{};
+  w.confirm=()=>true;w.prompt=()=>null;
+  w.IntersectionObserver=class{observe(){}unobserve(){}disconnect(){}};
+  w.matchMedia=()=>({matches:false,addListener(){},addEventListener(){}});
+  w.bootstrap={Toast:class{show(){}},Modal:class{show(){}hide(){}static getInstance(){return {hide(){}};}}};
+  w.Chart=class{destroy(){}};
+  w.eval(read('public/js/main.js'));
+  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim()&&!/^<script[^>]*\bsrc=/i.test(m[0]))w.eval(m[1]);
+  await new Promise(r=>setTimeout(r,40));
+  return {w,dom,calls};
+}
+const buttonTexts=row=>[...row.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(Boolean).sort();
+
+test('Fix Pass 1: field summary SQL is portable and uses CASE instead of MySQL boolean SUM',()=>{
+  const field=read('routes/field.js');
+  assert.match(field,/SUM\(CASE WHEN status='assigned' AND scheduled_date<\? THEN 1 ELSE 0 END\) delayed_visits/);
+  assert.doesNotMatch(field,/SUM\(status=/);
+  assert.match(field,/router\.get\('\/admin\/visits',requireBoss/);
+});
+
+test('Fix Pass 1: password rule agrees at 12 characters across server and UI',()=>{
+  assert.equal(validPassword('short'),false);
+  assert.equal(validPassword('a'.repeat(11)),false);
+  assert.equal(validPassword('a'.repeat(12)),true);
+  assert.equal(validPassword('Safe-password-2026'),true);
+  assert.equal(validPassword('a'.repeat(73)),false);
+  assert.equal(validPassword('é'.repeat(40)),false,'multibyte passwords over 72 bytes must be rejected');
+  assert.match(PASSWORD_MESSAGE,/12 characters/);
+  for(const file of ['routes/auth.js','routes/users.js','routes/employees.js']){
+    const source=read(file);
+    assert.match(source,/PASSWORD_MESSAGE/,'server route must use the shared password message: '+file);
+    assert.doesNotMatch(source,/between 6 and 72|length < 6|at least 6 characters/i);
+  }
+  const admin=read('public/pages/admin.html');
+  const login=read('public/pages/login.html');
+  for(const html of [admin,login]){
+    assert.doesNotMatch(html,/at least 6 characters|min 6 characters|Minimum 6 characters|password\.length\s*<\s*6/i);
+    assert.match(html,/at least 12 characters/i);
+  }
+  assert.match(login,/id="recoveryPassword"[^>]*minlength="12"/);
+  assert.match(admin,/for \(let i = 0; i < 14; i\+\+\)/);
+});
+
+test('Fix Pass 1: login page has no demo admin credentials and shows the waiting-for-approval state',async()=>{
+  const html=read('public/pages/login.html');
+  assert.doesNotMatch(html,/9484855042|Admin-Secure-2026|Auto-Fill|fillAdminDemo|gradient-text/);
+  assert.match(html,/Waiting for approval/);
+  assert.match(html,/id="step1"/);
+  assert.match(html,/id="staffWaitingPanel"/);
+  const fixtures={'/api/auth/me':{user:null},'/api/auth/staff-signup':{success:true,pending:true,message:'Your staff access request is sent.'}};
+  const {w,dom,calls}=await page('login.html',fixtures);
+  try{
+    assert.equal(w.document.getElementById('step1').classList.contains('d-none'),false,'customer OTP flow is first');
+    assert.equal(w.document.getElementById('step2').classList.contains('d-none'),true,'OTP panel is closed initially');
+    assert.equal(w.document.getElementById('staffLoginPanel').classList.contains('d-none'),true,'staff panel is a separate view');
+    assert.equal(w.document.getElementById('staffRecoveryPanel').parentElement.classList.contains('d-none'),true);
+    w.document.getElementById('staffName').value='Sita Staff';
+    w.document.getElementById('staffPhoneSignup').value='9876500011';
+    w.document.getElementById('staffEmail').value='sita@example.invalid';
+    w.document.getElementById('staffCity').value='Surat';
+    w.document.getElementById('staffDesig').value='Surveyor';
+    w.document.getElementById('staffNewPassword').value='Staff-Request-2026';
+    w.document.getElementById('staffConfirmPassword').value='Staff-Request-2026';
+    await w.submitStaffSignup();
+    const call=calls.find(c=>c.url==='/api/auth/staff-signup'&&c.opts.method==='POST');
+    assert.ok(call,'staff signup calls the server');
+    const body=JSON.parse(call.opts.body);
+    assert.equal(body.phone,'9876500011');
+    assert.equal(body.password,'Staff-Request-2026');
+    assert.equal(body.designation,'Surveyor');
+    assert.equal(w.document.getElementById('staffWaitingPanel').classList.contains('d-none'),false);
+    assert.equal(w.document.getElementById('staffSignupPanel').classList.contains('d-none'),true);
+    assert.match(w.document.getElementById('staffWaitingPanel').textContent,/Waiting for approval/);
+    assert.equal(calls.some(c=>c.url==='/api/auth/password-login'),false,'signup must not sign the user in');
+  }finally{dom.window.close();}
+});
+
+test('Fix Pass 1: admin bookings show only valid actions for each status and show server errors',async()=>{
+  const bookings=[
+    {id:1,user_name:'A',status:'pending',admin_review_status:'not_required',service:'Solar',visit_date:'2027-01-01',visit_time:'09:00 AM'},
+    {id:2,user_name:'B',status:'approved',assigned_to:null,admin_review_status:'not_required',service:'Solar',visit_date:'2027-01-01',visit_time:'10:00 AM'},
+    {id:3,user_name:'C',status:'assigned',assigned_to:9,assigned_name:'Eng',admin_review_status:'not_required',service:'Solar',visit_date:'2027-01-01',visit_time:'11:00 AM'},
+    {id:4,user_name:'D',status:'rejected',admin_review_status:'not_required',service:'Solar',visit_date:'2027-01-01',visit_time:'12:00 PM'},
+    {id:5,user_name:'E',status:'completed',admin_review_status:'not_required',service:'Solar',visit_date:'2027-01-01',visit_time:'01:00 PM'},
+    {id:6,user_name:'F',status:'pending',admin_review_status:'pending_review',service:'Solar',visit_date:'2027-01-01',visit_time:'02:00 PM'}
+  ];
+  const {w,dom,calls}=await page('admin.html',{'/api/bookings':{success:true,bookings}});
+  try{
+    await w.loadBookings('all',null);
+    const row=id=>w.document.querySelector(`[data-booking-id="${id}"]`);
+    assert.deepEqual(buttonTexts(row(1)),['Approve','Reject']);
+    assert.deepEqual(buttonTexts(row(2)),['Assign','Reject']);
+    assert.deepEqual(buttonTexts(row(3)),['Reject']);
+    assert.deepEqual(buttonTexts(row(4)),['Reopen']);
+    assert.equal(buttonTexts(row(5)).length,0);
+    assert.match(row(5).textContent,/No actions/);
+    assert.deepEqual(buttonTexts(row(6)),['Review']);
+    // Reject requires confirmation: a cancelled confirm sends no request.
+    w.confirm=()=>false;
+    const before=calls.filter(c=>c.url.includes('/api/bookings/3/status')).length;
+    await w.setBkStatus(3,'rejected');
+    assert.equal(calls.filter(c=>c.url.includes('/api/bookings/3/status')).length,before);
+    // Server rejection message reaches the toast.
+    const original=w.fetch;
+    w.fetch=async(url,opts={})=>{
+      calls.push({url:String(url),opts});
+      if(String(url)==='/api/auth/csrf')return new Response(JSON.stringify({csrfToken:'fixture-csrf'}),{status:200,headers:{'Content-Type':'application/json'}});
+      if(String(url).includes('/api/bookings/3/status'))return new Response(JSON.stringify({error:'A assigned booking cannot be changed to approved'}),{status:409,headers:{'Content-Type':'application/json'}});
+      return original(url,opts);
+    };
+    await w.setBkStatus(3,'approved');
+    assert.match(w.document.getElementById('toastBody').textContent,/cannot be changed to approved/);
+  }finally{dom.window.close();}
+});
+
+test('Fix Pass 1: admin staff access requests show count and approve with chosen role and designation',async()=>{
+  const request={id:7,name:'Sita Staff',phone:'9876500001',email:'sita@example.invalid',city:'Surat',requested_designation:'Surveyor',status:'pending'};
+  const {w,dom,calls}=await page('admin.html',{
+    '/api/employees':{success:true,employees:[{id:1,name:'Eng One',phone:'9876500002',designation:'Field Engineer',active:true,salary:20000}]},
+    '/api/employees/requests':{success:true,requests:[request],pendingCount:1}
+  });
+  try{
+    await w.loadEmp();
+    await new Promise(r=>setTimeout(r,30));
+    assert.equal(w.document.getElementById('staffReqCount').textContent,'1');
+    assert.equal(w.document.getElementById('staffReqCount').classList.contains('d-none'),false);
+    const row=w.document.querySelector('[data-request-id="7"]');
+    assert.ok(row);assert.match(row.textContent,/Sita Staff/);
+    w.openApproveStaffRequest(7);
+    assert.equal(w.document.getElementById('reqDesignation').value,'Surveyor');
+    assert.equal(w.document.getElementById('reqCity').value,'Surat');
+    assert.equal(w.document.getElementById('reqRole').value,'employee');
+    w.document.getElementById('reqDepartment').value='Solar PV';
+    w.document.getElementById('reqSalary').value='25000';
+    await w.submitApproveStaffRequest();
+    const approve=calls.find(c=>c.url==='/api/employees/requests/7/approve'&&c.opts.method==='PUT');
+    assert.ok(approve);
+    const body=JSON.parse(approve.opts.body);
+    assert.equal(body.role,'employee');
+    assert.equal(body.designation,'Surveyor');
+    assert.equal(body.department,'Solar PV');
+    assert.equal(body.city,'Surat');
+    assert.equal(String(body.salary),'25000');
+    await w.rejectStaffRequest(7);
+    assert.ok(calls.find(c=>c.url==='/api/employees/requests/7/reject'&&c.opts.method==='PUT'));
+  }finally{dom.window.close();}
+});
+
+test('Fix Pass 1: staff pages use the safe directory and customer dashboard redirects staff',async()=>{
+  const operations=read('public/pages/operations.html');
+  assert.match(operations,/\/api\/employees\/directory/);
+  assert.doesNotMatch(operations,/api\('\/api\/employees'\)/);
+  assert.match(operations,/renderOpsActions/);
+  assert.match(operations,/err\.message \|\| 'Failed to update booking'/);
+  const accounting=read('public/pages/accounting.html');
+  assert.match(accounting,/\/api\/employees\/directory/);
+  assert.match(accounting,/canSeePayroll/);
+  assert.match(accounting,/Restricted/);
+  const dashboard=read('public/pages/dashboard.html');
+  assert.match(dashboard,/if \(user\.role !== 'customer'\)/);
+  assert.match(dashboard,/admin\.html/);
+  const booking=read('public/pages/booking.html');
+  assert.doesNotMatch(booking,/textContent\s*=.*&bull;/i);
+  assert.match(booking,/confContact'\)\.textContent = .*•/);
+});
+
+test('Fix Pass 1: accounting page gives staff the safe list and hides salary data',async()=>{
+  const {w,dom,calls}=await page('accounting.html',{
+    '/api/auth/me':{user:{id:5,name:'Staff User',role:'employee'}},
+    '/api/employees/directory':{success:true,employees:[{id:1,name:'Eng One',designation:'Field Engineer',department:'Solar PV',city:'Surat',active:true}]}
+  });
+  try{
+    await w.loadPayroll();
+    const employeeCalls=calls.filter(c=>c.url.split('?')[0]==='/api/employees');
+    assert.equal(employeeCalls.length,0,'staff must not call the boss-only /api/employees list');
+    assert.ok(calls.some(c=>c.url==='/api/employees/directory'));
+    assert.match(w.document.getElementById('payrollTbody').textContent,/Eng One/);
+    assert.match(w.document.getElementById('payrollTbody').textContent,/Restricted/);
+    assert.doesNotMatch(w.document.getElementById('payrollTbody').textContent,/₹/);
+    assert.equal(w.document.getElementById('kpiTotalSalary').textContent,'Restricted');
+  }finally{dom.window.close();}
+});

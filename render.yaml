@@ -1,0 +1,55 @@
+services:
+  - type: web
+    name: suryavayu-energy-os
+    runtime: node
+    plan: free
+    buildCommand: npm ci --ignore-scripts
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: HOSTED_DEMO_MODE
+        value: "true"
+      - key: DB_DRIVER
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DOCUMENT_ENCRYPTION_KEY
+        generateValue: true
+      - key: RUN_MIGRATIONS_ON_START
+        value: "true"
+      - key: NOTIFICATION_MODE
+        value: disabled
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: NOTIFICATION_FROM_EMAIL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ALLOW_SIMULATION
+        value: "false"
+      - key: IOT_OFFLINE_TIMEOUT_SECONDS
+        value: "60"
+      - key: IOT_MAX_ENERGY_GAP_SECONDS
+        value: "60"
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: BOOTSTRAP_ADMIN_NAME
+        value: Harnish
+      - key: BOOTSTRAP_ADMIN_PHONE
+        value: "9484855042"
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_ACCOUNTS
+        value: "true"
+      - key: BOOTSTRAP_STAFF_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_CUSTOMER_PASSWORD
+        sync: false

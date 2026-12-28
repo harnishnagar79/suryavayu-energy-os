@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Enterprise Clean-Tech Command Center — SuryaVayu</title>
+<meta name="description" content="Centralized management console for solar telemetry, engineer dispatch, lead audits, and customer systems."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* Command Center Bespoke Enhancements */
+.btn-table {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border-radius: var(--sv-radius-xs);
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: var(--sv-transition);
+}
+.btn-table:hover { transform: translateY(-1px); }
+.btn-table-green {
+  background: rgba(16, 185, 129, 0.15);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+.btn-table-green:hover {
+  background: var(--sv-green);
+  color: #FFFFFF;
+}
+.btn-table-red {
+  background: rgba(239, 68, 68, 0.15);
+  color: #B91C1C;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.btn-table-red:hover {
+  background: #DC2626;
+  color: #FFFFFF;
+}
+.btn-table-sky {
+  background: rgba(2, 132, 199, 0.15);
+  color: #0369A1;
+  border-color: rgba(2, 132, 199, 0.3);
+}
+.btn-table-sky:hover {
+  background: var(--sv-sky);
+  color: #FFFFFF;
+}
+</style>
+</head>
+<body style="background:var(--sv-bg);min-height:100vh">
+
+<!-- TOPBAR -->
+<nav class="navbar sv-navbar light fixed-top px-3 px-md-4" style="height:62px">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="../index.html">
+      <span class="sv-navbar-logo-badge" style="width:34px;height:34px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
+          <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
+        </svg>
+      </span>
+      <span style="font-family:'Syne',sans-serif;font-weight:800;color:var(--sv-dark);font-size:1.05rem;letter-spacing:-0.02em">SURYAVAYU</span>
+      <span class="badge bg-dark text-warning ms-1" style="font-size:0.65rem;letter-spacing:0.06em">COMMAND CENTER</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-2 gap-md-3">
+      <div class="px-2 py-1 rounded-3 bg-light border d-flex align-items-center gap-2">
+        <span class="pulse-dot"></span>
+        <span class="text-dark small fw-bold" id="adminRoleBadge">Authenticating...</span>
+      </div>
+
+      <a href="https://wa.me/919484855042" target="_blank" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1 shadow-sm" title="WhatsApp (+91 94848 55042)">
+        <i class="bi bi-whatsapp"></i><span class="d-none d-md-inline">WhatsApp</span>
+      </a>
+
+      <button class="btn btn-outline-dark btn-sm d-none d-sm-inline-flex align-items-center gap-1 boss-only" onclick="openAdminPasswordModal()" title="Change Admin Password">
+        <i class="bi bi-shield-lock-fill text-warning"></i><span>My Password</span>
+      </button>
+
+      <a href="dashboard.html" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex">
+        <i class="bi bi-speedometer2 me-1"></i>My Dashboard
+      </a>
+
+      <button class="btn btn-outline-danger btn-sm" onclick="logout()" title="Sign Out">
+        <i class="bi bi-box-arrow-right me-md-1"></i><span class="d-none d-md-inline">Sign Out</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Tab Navigation Bar (Horizontal Scrollable Rail) -->
+<div class="d-lg-none overflow-auto" id="mobTabNav" style="padding-top:62px;background:#061B12;white-space:nowrap;padding-left:0.75rem;padding-right:0.75rem;padding-bottom:0.6rem;padding-top:calc(62px + 0.6rem);border-bottom:1px solid rgba(255,255,255,0.1)">
+  <button class="btn btn-sm active mob-tab me-1" onclick="showSec('overview',this)" style="background:rgba(245,158,11,0.25);color:#FBBF24;border:1px solid rgba(245,158,11,0.4);border-radius:20px;font-size:0.8rem">📊 Overview</button>
+  <button class="btn btn-sm mob-tab me-1" onclick="showSec('bookings',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📅 Bookings</button>
+  <button class="btn btn-sm mob-tab me-1" onclick="showSec('support',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">🎧 Support</button>
+  <button class="btn btn-sm mob-tab me-1" onclick="showSec('svcreq',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">🔧 Service</button>
+  <button class="btn btn-sm mob-tab me-1" onclick="showSec('solar',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">☀️ Solar</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('leads',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📋 Leads</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('employees',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">👷 Employees</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('customers',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">👥 Customers</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('profiles',this)">Customer 360</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('fieldops',this)">Field Ops</button>
+  <button class="btn btn-sm mob-tab me-1" onclick="showSec('crm',this)">CRM</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('salary',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">💰 Salary</button>
+  <button class="btn btn-sm mob-tab me-1" onclick="showSec('tasks',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📋 Tasks</button>
+  <button class="btn btn-sm mob-tab me-1" onclick="showSec('work',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📝 My Work</button>
+</div>
+
+<div class="d-flex" style="padding-top:62px;min-height:100vh">
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="admin-sidebar d-none d-lg-flex">
+    <div class="px-4 pb-3 mb-2" style="border-bottom:1px solid rgba(255,255,255,0.08)">
+      <div class="text-white-50 small text-uppercase fw-bold" style="font-size:0.68rem;letter-spacing:1.5px">Clean-Tech Control</div>
+      <div class="text-white fw-bold mt-1" id="sideRoleLabel">Loading profile...</div>
+    </div>
+
+    <nav class="nav flex-column mt-2">
+      <button class="nav-link active text-start" onclick="showSec('overview',this)">
+        <i class="bi bi-grid-1x2-fill"></i><span>Executive Overview</span>
+      </button>
+      <button class="nav-link text-start" id="navWork" onclick="showSec('work',this)">
+        <i class="bi bi-journal-text"></i><span>My Work Entries</span>
+      </button>
+      <button class="nav-link text-start" onclick="showSec('bookings',this)">
+        <i class="bi bi-calendar-check-fill"></i><span>Site Bookings</span>
+      </button>
+      <button class="nav-link text-start" onclick="showSec('support',this)">
+        <i class="bi bi-headset"></i><span>Support Tickets</span>
+      </button>
+      <button class="nav-link text-start" onclick="showSec('svcreq',this)">
+        <i class="bi bi-tools"></i><span>Service Tickets</span>
+      </button>
+      <button class="nav-link text-start" onclick="showSec('solar',this)">
+        <i class="bi bi-sun-fill"></i><span>Solar Telemetry</span>
+      </button>
+      <a class="nav-link text-start" href="iot.html">
+        <i class="bi bi-cpu-fill"></i><span>IoT Solar Monitor</span>
+      </a>
+      <button class="nav-link text-start boss-only" onclick="showSec('leads',this)">
+        <i class="bi bi-clipboard2-data-fill"></i><span>Free Audit Leads</span>
+      </button>
+      <button class="nav-link text-start boss-only" onclick="showSec('employees',this)">
+        <i class="bi bi-people-fill"></i><span>Field Engineers</span>
+      </button>
+      <button class="nav-link text-start boss-only" onclick="showSec('customers',this)">
+        <i class="bi bi-person-lines-fill"></i><span>Customer Database</span>
+      </button>
+      <button class="nav-link text-start boss-only" onclick="showSec('profiles',this)">
+        <i class="bi bi-person-badge-fill"></i><span>Customer 360</span>
+      </button>
+      <button class="nav-link text-start boss-only" onclick="showSec('salary',this)">
+        <i class="bi bi-cash-stack"></i><span>Payroll &amp; Salary</span>
+      </button>
+      <button class="nav-link text-start" onclick="showSec('tasks',this)">
+        <i class="bi bi-list-task"></i><span>Operational Tasks</span>
+      </button>
+      <button class="nav-link text-start boss-only" onclick="showSec('fieldops',this)">
+        <i class="bi bi-geo-alt-fill"></i><span>Field Visits &amp; Expenses</span>
+      </button>
+      <button class="nav-link text-start" onclick="showSec('crm',this)">
+        <i class="bi bi-bar-chart-steps"></i><span>Sales CRM</span>
+      </button>
+
+      <div class="mt-3 pt-2 px-3 border-top border-secondary border-opacity-25">
+        <div class="text-white-50 small fw-bold text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:1px">Employee Workspaces</div>
+        <a class="nav-link py-1 px-2 small" href="field.html" target="_blank"><i class="bi bi-phone me-1 text-success"></i>Field Engineer</a>
+        <a class="nav-link py-1 px-2 small" href="sales.html" target="_blank"><i class="bi bi-graph-up-arrow me-1 text-primary"></i>Sales Executive</a>
+        <a class="nav-link py-1 px-2 small" href="technician.html" target="_blank"><i class="bi bi-wrench me-1 text-info"></i>Service Technician</a>
+        <a class="nav-link py-1 px-2 small" href="operations.html" target="_blank"><i class="bi bi-sliders me-1 text-warning"></i>Operations Manager</a>
+        <a class="nav-link py-1 px-2 small" href="accounting.html" target="_blank"><i class="bi bi-cash me-1 text-emerald" style="color:#10B981"></i>Accountant &amp; Finance</a>
+      </div>
+    </nav>
+
+    <div class="mt-auto px-3 pb-3" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1rem">
+      <button class="nav-link text-start w-100 text-danger rounded-3 p-2" onclick="logout()" style="background:rgba(239,68,68,0.1)">
+        <i class="bi bi-box-arrow-right"></i><span>Sign Out Console</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN COMMAND CENTER CONTENT -->
+  <main class="admin-main flex-grow-1 p-3 p-md-4">
+
+    <!-- 1. OVERVIEW SECTION -->
+    <div id="sec-overview" class="admin-section active">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-speedometer2 me-1"></i>OPERATIONS STATUS</span>
+          <h4 class="fw-bold mb-0">Executive Mission Control</h4>
+        </div>
+        <div class="text-muted small">Live System Synchronization &bull; All Units Online</div>
+      </div>
+
+      <div class="admin-stat-grid mb-4">
+        <div class="card stat-card stat-gold p-3 text-center">
+          <div class="stat-num text-warning-emphasis" id="st-total">—</div>
+          <div class="text-muted small mt-1">Total Bookings</div>
+        </div>
+        <div class="card stat-card stat-red p-3 text-center">
+          <div class="stat-num text-danger" id="st-pending">—</div>
+          <div class="text-muted small mt-1">Pending Approval</div>
+        </div>
+        <div class="card stat-card stat-green p-3 text-center">
+          <div class="stat-num text-success" id="st-done">—</div>
+          <div class="text-muted small mt-1">Completed Surveys</div>
+        </div>
+        <div class="card stat-card stat-blue p-3 text-center boss-only">
+          <div class="stat-num text-primary" id="st-emp">—</div>
+          <div class="text-muted small mt-1">Engineers Active</div>
+        </div>
+        <div class="card stat-card p-3 text-center boss-only">
+          <div class="stat-num text-dark" id="st-cust">—</div>
+          <div class="text-muted small mt-1">Customers Active</div>
+        </div>
+        <div class="card stat-card stat-blue p-3 text-center">
+          <div class="stat-num text-primary" id="st-approved">—</div>
+          <div class="text-muted small mt-1">Approved &amp; Scheduled</div>
+        </div>
+        <div class="card stat-card stat-red p-3 text-center">
+          <div class="stat-num text-danger" id="st-support">—</div>
+          <div class="text-muted small mt-1">Open Support</div>
+        </div>
+        <div class="card stat-card stat-gold p-3 text-center">
+          <div class="stat-num text-warning-emphasis" id="st-service">—</div>
+          <div class="text-muted small mt-1">Open Maintenance</div>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Quick Dispatch Actions</h6>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-outline-primary btn-sm px-3" onclick="showSec('bookings',null)">
+            <i class="bi bi-calendar-check me-1"></i>Review Bookings Queue
+          </button>
+          <button class="btn btn-outline-info btn-sm px-3" onclick="showSec('support',null)">
+            <i class="bi bi-headset me-1"></i>Support Helpdesk
+          </button>
+          <button class="btn btn-outline-warning btn-sm boss-only px-3" onclick="showSec('employees',null)">
+            <i class="bi bi-people me-1"></i>Manage Engineers
+          </button>
+          <button class="btn btn-outline-success btn-sm px-3" onclick="showSec('tasks',null)">
+            <i class="bi bi-list-task me-1"></i>Operational Tasks
+          </button>
+          <button class="btn btn-outline-secondary btn-sm px-3" onclick="showSec('solar',null)">
+            <i class="bi bi-sun me-1"></i>Monitor Telemetry
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. BOOKINGS SECTION -->
+    <div id="sec-bookings" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-calendar3 me-1"></i>SITE VISITS</span>
+          <h4 class="fw-bold mb-0">Client Site Bookings Queue</h4>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-sm btn-warning active filter-btn" onclick="loadBookings('all',this)">All Bookings</button>
+          <button class="btn btn-sm btn-outline-secondary filter-btn" onclick="loadBookings('pending',this)">Pending</button>
+          <button class="btn btn-sm btn-outline-success filter-btn" onclick="loadBookings('approved',this)">Approved</button>
+          <button class="btn btn-sm btn-outline-primary filter-btn" onclick="loadBookings('completed',this)">Completed</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Customer Profile</th>
+                <th>Requested System</th>
+                <th>Schedule Date / Slot</th>
+                <th>Status</th>
+                <th>Assigned Engineer</th>
+                <th>Dispatch Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTbody">
+              <tr><td colspan="6" class="text-center py-4 text-muted">Loading bookings queue...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. SOLAR PERFORMANCE TELEMETRY SECTION -->
+    <div id="sec-solar" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-sun-fill me-1"></i>IOT MONITORING</span>
+          <h4 class="fw-bold mb-0">Solar Output Telemetry &amp; Diagnostics</h4>
+        </div>
+        <div class="d-flex gap-2 boss-only">
+          <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#thresholdModal">
+            <i class="bi bi-sliders me-1"></i>Threshold Settings
+          </button>
+          <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#assignEngModal">
+            <i class="bi bi-person-plus me-1"></i>Assign Engineer
+          </button>
+        </div>
+      </div>
+
+      <!-- Decreased Performance Notification Card -->
+      <div class="card p-4 mb-4" id="decreasedCard" style="display:none;background:linear-gradient(135deg,#061B12 0%,#193829 100%);border:1.5px solid rgba(245,158,11,0.4)">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i>
+          <h6 class="text-white fw-bold mb-0">Underperforming Systems Requiring Inspection</h6>
+        </div>
+        <div id="decreasedList" class="d-flex flex-column gap-2"></div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Customer Selector Sidebar -->
+        <div class="col-lg-4">
+          <div class="card p-3">
+            <h6 class="fw-bold mb-2">Select Active System</h6>
+            <div class="input-group mb-3">
+              <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+              <input class="form-control border-start-0" id="solarCustSearch" placeholder="Search by name or phone..." oninput="renderSolarCustList()"/>
+            </div>
+            
+            <div id="solarCustList" style="max-height:420px;overflow-y:auto" class="d-flex flex-column gap-2">
+              <p class="text-muted small text-center py-3">Loading systems...</p>
+            </div>
+
+            <!-- Register New Solar System (Boss Only) -->
+            <div class="mt-4 pt-3 boss-only" style="border-top:1px solid #EDF4F0">
+              <h6 class="fw-bold mb-2" style="font-size:0.85rem"><i class="bi bi-plus-circle-fill text-warning me-1"></i>Register Customer System</h6>
+              <select class="form-select form-select-sm mb-2" id="regCustSel"><option value="">Select customer...</option></select>
+              <input class="form-control form-control-sm mb-2" id="regCapacity" placeholder="Capacity (kW, e.g. 5.0)" type="number" step="0.1"/>
+              <input class="form-control form-control-sm mb-2" id="regExpected" placeholder="Expected Daily Yield (kWh, e.g. 22.5)" type="number" step="0.1"/>
+              <input class="form-control form-control-sm mb-2" id="regInstallDate" type="date"/>
+              <button class="btn btn-warning btn-sm w-100 fw-bold" onclick="registerSolarSystem()">Save &amp; Commission System</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry Detail Panel -->
+        <div class="col-lg-8">
+          <div id="solarDetail">
+            <div class="card p-5 text-center text-muted">
+              <div class="empty-state-icon mx-auto"><i class="bi bi-sun"></i></div>
+              <h6 class="fw-bold text-dark mt-2 mb-1">Select a Customer System</h6>
+              <p class="small mb-0">Click any customer on the left to inspect real-time production, health score, and alerts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. SERVICE REQUESTS SECTION -->
+    <div id="sec-svcreq" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-tools me-1"></i>FIELD TICKETS</span>
+          <h4 class="fw-bold mb-0">Service &amp; Maintenance Requests</h4>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Customer &amp; Address</th>
+                <th>Request Type</th>
+                <th>Preferred Window</th>
+                <th>Assigned Engineer</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="svcTbody">
+              <tr><td colspan="6" class="text-center py-4 text-muted">Loading service tickets...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4B. CUSTOMER SUPPORT TICKETS SECTION -->
+    <div id="sec-support" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-headset me-1"></i>CUSTOMER CARE</span>
+          <h4 class="fw-bold mb-0">Customer Support &amp; Technical Tickets</h4>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-sm btn-warning active support-filter-btn" onclick="loadSupportTickets('all',this)">All Tickets</button>
+          <button class="btn btn-sm btn-outline-secondary support-filter-btn" onclick="loadSupportTickets('open',this)">Open</button>
+          <button class="btn btn-sm btn-outline-primary support-filter-btn" onclick="loadSupportTickets('in_progress',this)">In Progress</button>
+          <button class="btn btn-sm btn-outline-success support-filter-btn" onclick="loadSupportTickets('resolved',this)">Resolved</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Ticket Ref &amp; Time</th>
+                <th>Customer Contact</th>
+                <th>Category &amp; Priority</th>
+                <th>Subject &amp; Inquiry</th>
+                <th>Assigned Agent</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="supportTbody">
+              <tr><td colspan="7" class="text-center py-4 text-muted">Loading support tickets...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. FREE AUDIT LEADS SECTION (Boss Only) -->
+    <div id="sec-leads" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge badge-amber"><i class="bi bi-funnel-fill me-1"></i>INBOUND LEADS</span>
+          <h4 class="fw-bold mb-0">Free Energy Audit Consultation Leads</h4>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Contact Name</th>
+                <th>Mobile Number</th>
+                <th>Email Address</th>
+                <th>State / Region</th>
+                <th>Lifecycle Status</th>
+                <th>Received</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTbody">
+              <tr><td colspan="6" class="text-center py-4 text-muted">Loading audit leads...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. EMPLOYEES SECTION (Boss Only) -->
+    <div id="sec-employees" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-people-fill me-1"></i>ENGINEERING STAFF</span>
+          <h4 class="fw-bold mb-0">Field Engineers &amp; Technicians</h4>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-4" id="staffRequestsCard">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+          <div>
+            <h6 class="fw-bold mb-1"><i class="bi bi-person-exclamation text-warning me-2"></i>Staff Access Requests <span id="staffReqCount" class="badge bg-warning text-dark d-none">0</span></h6>
+            <small class="text-muted">People who requested staff access from the login page. Approve to pick their role and allow sign in.</small>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Mobile Number</th>
+                <th>Email</th>
+                <th>Requested Role</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody id="staffReqTbody">
+              <tr><td colspan="5" class="text-center py-3 text-muted">No staff access requests waiting</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-person-plus-fill text-success me-2"></i>Onboard New Field Engineer</h6>
+        <div class="row g-3">
+          <div class="col-md-4"><input class="form-control" id="neName" placeholder="Full Name *" type="text"/></div>
+          <div class="col-md-4"><input class="form-control" id="nePhone" placeholder="Mobile Number (10 digits) *" type="tel"/></div>
+          <div class="col-md-4"><input class="form-control" id="neEmail" placeholder="Email Address" type="email"/></div>
+          <div class="col-md-4"><input class="form-control" id="neDesig" placeholder="Designation (e.g. Lead Engineer)" type="text"/></div>
+          <div class="col-md-4"><input class="form-control" id="neDept" placeholder="Department (e.g. Solar PV)" type="text"/></div>
+          <div class="col-md-4"><input class="form-control" id="neCity" placeholder="Operating Hub / City" type="text"/></div>
+          <div class="col-md-4"><input class="form-control" id="neSalary" placeholder="Monthly Compensation (₹)" type="number"/></div>
+          <div class="col-md-4 d-flex align-items-end">
+            <button class="btn btn-warning w-100 fw-bold" onclick="addEmployee()">
+              <i class="bi bi-person-check-fill me-1"></i>Create Staff Account
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-green p-3"><h6 class="mb-0 text-white fw-bold">Active Engineering Workforce</h6></div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Engineer Name</th>
+                <th>Mobile Number</th>
+                <th>Designation</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Salary</th>
+                <th>Operations</th>
+              </tr>
+            </thead>
+            <tbody id="empTbody">
+              <tr><td colspan="7" class="text-center py-4 text-muted">No employees registered</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. CUSTOMERS SECTION (Boss Only) -->
+    <div id="sec-customers" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-person-lines-fill me-1"></i>CLIENT DIRECTORY</span>
+          <h4 class="fw-bold mb-0">Registered Clean Energy Customers</h4>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Client Name</th>
+                <th>Mobile Number</th>
+                <th>State / Region</th>
+                <th>Registration Date</th>
+              </tr>
+            </thead>
+            <tbody id="custTbody">
+              <tr><td colspan="4" class="text-center py-4 text-muted">Loading customer records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. SALARY & PAYROLL SECTION (Boss Only) -->
+    <div id="sec-salary" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-cash-coin me-1"></i>FINANCE &amp; PAYROLL</span>
+          <h4 class="fw-bold mb-0">Engineering Workforce Payroll</h4>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-4 text-white" style="background:linear-gradient(135deg,#061F15 0%,#0D3B2A 60%,#154D38 100%);border-radius:20px;border:none">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-white-50 small mb-1 text-uppercase" style="letter-spacing:0.06em">Total Monthly Engineering Payroll</p>
+            <h2 class="fw-bold mb-0" style="color:var(--sv-gold-light);font-family:'Syne',sans-serif" id="totalPayroll">₹0</h2>
+          </div>
+          <div class="p-3 rounded-circle" style="background:rgba(255,255,255,0.1);font-size:2rem">
+            <i class="bi bi-cash-stack text-warning"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Engineer Name</th>
+                <th>Designation</th>
+                <th>City Hub</th>
+                <th>Monthly Compensation</th>
+                <th>Current Status</th>
+              </tr>
+            </thead>
+            <tbody id="salTbody">
+              <tr><td colspan="5" class="text-center py-4 text-muted">Loading payroll data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. OPERATIONAL TASKS SECTION -->
+    <div id="sec-tasks" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-check2-square me-1"></i>ACTION ITEMS</span>
+          <h4 class="fw-bold mb-0">Operational Engineering Tasks</h4>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-4 boss-only">
+        <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle-fill text-warning me-2"></i>Assign Operational Task to Engineer</h6>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <select class="form-select" id="taskEmpSel"><option value="">Select Employee...</option></select>
+          </div>
+          <div class="col-md-4"><input class="form-control" id="taskTitle" placeholder="Task Title / Objective" type="text"/></div>
+          <div class="col-md-4"><input class="form-control" id="taskDue" type="date"/></div>
+          <div class="col-12"><textarea class="form-control" id="taskDesc" rows="2" placeholder="Detailed technical scope / client gate instructions..."></textarea></div>
+          <div class="col-md-3">
+            <button class="btn btn-warning w-100 fw-bold" onclick="assignTask()">
+              <i class="bi bi-send-fill me-1"></i>Assign Task
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tasksContainer"><p class="text-muted text-center py-4">Loading operational tasks...</p></div>
+    </div>
+
+<div id="sec-profiles" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-person-badge-fill me-1"></i>CUSTOMER INTELLIGENCE</span>
+          <h4 class="fw-bold mb-0">Customer 360° Profiles &amp; Asset Management</h4>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-secondary" onclick="loadProfiles()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh Profiles
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filter Controls -->
+      <div class="card p-3 mb-4">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-6">
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+              <input aria-label="Search customer profiles" type="text" class="form-control border-start-0" id="profSearchInput" placeholder="Search by customer name, phone, email, state..." oninput="debounceProfiles()"/>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select aria-label="Sort customer profiles" class="form-select" id="profSortSelect" onchange="loadProfiles()">
+              <option value="newest" selected>Sort by: Newest Registered</option>
+              <option value="oldest">Sort by: Oldest Customer</option>
+              <option value="name">Sort by: Name (A-Z)</option>
+            </select>
+          </div>
+          <div class="col-md-3 text-md-end text-muted small">
+            Total Client Profiles: <strong id="profTotalCount" class="text-dark">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profiles Grid/Table -->
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Customer ID &amp; Name</th>
+                <th>Contact Details</th>
+                <th>Properties</th>
+                <th>Audit Bookings</th>
+                <th>Solar System</th>
+                <th>Govt. Subsidy</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="profilesTbody">
+              <tr><td colspan="7" class="text-center py-4 text-muted">Loading Customer 360 Profiles...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+<div id="sec-fieldops" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-geo-alt-fill me-1"></i>DISPATCH &amp; FIELD OPS</span>
+          <h4 class="fw-bold mb-0">Field Visits, Inspections &amp; Travel Expenses</h4>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="field.html" target="_blank" class="btn btn-sm btn-warning fw-bold">
+            <i class="bi bi-phone me-1"></i>Open Field Workspace
+          </a>
+          <button class="btn btn-sm btn-outline-secondary" onclick="loadFieldOps()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Visits KPI Strip -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="card stat-card stat-gold p-3 text-center">
+            <div class="stat-num text-warning-emphasis" id="fops-today">—</div>
+            <div class="text-muted small mt-1">Visits Today</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card stat-green p-3 text-center">
+            <div class="stat-num text-success" id="fops-completed">—</div>
+            <div class="text-muted small mt-1">Completed Audits</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card stat-red p-3 text-center">
+            <div class="stat-num text-danger" id="fops-delayed">—</div>
+            <div class="text-muted small mt-1">Delayed / Pending</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card stat-blue p-3 text-center">
+            <div class="stat-num text-primary" id="fops-total">—</div>
+            <div class="text-muted small mt-1">Total Dispatches</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs: Visits Queue vs Expense Claims -->
+      <ul class="nav nav-pills mb-3" id="fieldOpsTabs" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active fw-bold" id="tab-visits-btn" data-bs-toggle="pill" data-bs-target="#tab-visits-pane">
+            <i class="bi bi-calendar2-range me-1"></i>Engineer Dispatches &amp; Checklists
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link fw-bold" id="tab-expenses-btn" data-bs-toggle="pill" data-bs-target="#tab-expenses-pane">
+            <i class="bi bi-receipt-cutoff me-1"></i>Field Expense Claims &amp; Approvals
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Visits Queue Pane -->
+        <div class="tab-pane fade show active" id="tab-visits-pane">
+          <div class="card">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Visit ID / Purpose</th>
+                    <th>Customer &amp; Location</th>
+                    <th>Assigned Engineer</th>
+                    <th>Scheduled Slot</th>
+                    <th>Status</th>
+                    <th>Check-in / Out</th>
+                    <th>Measurements</th>
+                  </tr>
+                </thead>
+                <tbody id="fieldVisitsTbody">
+                  <tr><td colspan="7" class="text-center py-4 text-muted">Loading field visits...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expense Claims Pane -->
+        <div class="tab-pane fade" id="tab-expenses-pane">
+          <div class="card">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Engineer</th>
+                    <th>Category</th>
+                    <th>Amount &amp; Distance</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="fieldExpensesTbody">
+                  <tr><td colspan="6" class="text-center py-4 text-muted">Loading expense claims...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+<div id="sec-crm" class="admin-section"><div class="d-flex justify-content-between align-items-center mb-3"><h4>Sales CRM</h4><button class="btn btn-outline-secondary" onclick="loadCrm()">Refresh</button></div><p class="text-muted">Record actual opportunities and follow-up activity. Amounts are estimates, not received payments.</p><form id="crmCreateForm" class="card p-3 mb-3"><div class="row g-2"><div class="col-md-4"><label for="crmTitle" class="form-label">Opportunity title</label><input id="crmTitle" class="form-control" required maxlength="200"></div><div class="col-md-2"><label for="crmCustomer" class="form-label">Customer ID</label><input id="crmCustomer" class="form-control" type="number" min="1" required></div><div class="col-md-2"><label for="crmValue" class="form-label">Estimated value (₹)</label><input id="crmValue" class="form-control" type="number" min="0" value="0" step="0.01"></div><div class="col-md-2"><label for="crmKw" class="form-label">Proposed kWp</label><input id="crmKw" class="form-control" type="number" min="0.01" step="0.01" required></div><div class="col-md-2"><label for="crmRep" class="form-label">Rep employee ID (admin)</label><input id="crmRep" class="form-control" type="number" min="1"></div></div><label for="crmFollowup" class="form-label mt-2">Next follow-up</label><input id="crmFollowup" class="form-control" type="date"><label for="crmNotes" class="form-label mt-2">Notes</label><textarea id="crmNotes" class="form-control" maxlength="5000"></textarea><button class="btn btn-primary mt-2" type="submit">Create opportunity</button></form><div class="table-responsive card"><table class="table"><thead><tr><th>Opportunity / Customer</th><th>Value / Rep</th><th>Stage / Next action</th><th>Update</th></tr></thead><tbody id="crmTbody"></tbody></table></div></div>
+    <!-- EMPLOYEE WORK ENTRIES -->
+    <div id="sec-work" class="admin-section">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <span class="section-badge"><i class="bi bi-journal-text me-1"></i>EMPLOYEE WORK LOG</span>
+          <h4 class="fw-bold mb-0">Site Visits, Work Notes, Bookings, Customers, Payments &amp; Petrol</h4>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary" onclick="loadWorkEntries()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+      </div>
+      <p class="text-muted small">Entries are saved to the signed-in employee account in the database. Staff see only their own entries; the boss sees entries for every employee.</p>
+      <form id="workEntryForm" class="card p-3 mb-4" onsubmit="saveWorkEntry(event)">
+        <div class="row g-2">
+          <div class="col-md-3 boss-only">
+            <label class="form-label" for="workEmpId">Employee *</label>
+            <select class="form-select" id="workEmpId"><option value="">Select employee...</option></select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="workType">Work type *</label>
+            <select class="form-select" id="workType" required>
+              <option value="site_visit">Site visit</option>
+              <option value="work_note">Work note</option>
+              <option value="booking">Booking</option>
+              <option value="customer">Customer</option>
+              <option value="payment">Payment</option>
+              <option value="petrol">Petrol / fuel</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="workDate">Date *</label>
+            <input class="form-control" id="workDate" type="date" required>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="workTitle">Title / work summary *</label>
+            <input class="form-control" id="workTitle" type="text" maxlength="200" required placeholder="e.g. Site survey at Nikol / Payment from Patel">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="workCustomer">Customer name</label>
+            <input class="form-control" id="workCustomer" type="text" maxlength="150" placeholder="Required for booking, customer and payment">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="workPhone">Customer mobile</label>
+            <input class="form-control" id="workPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="workAmount">Amount (₹)</label>
+            <input class="form-control" id="workAmount" type="number" min="0.01" step="0.01">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="workDistance">Distance (km)</label>
+            <input class="form-control" id="workDistance" type="number" min="0" step="0.01">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="workDesc">Details / notes</label>
+            <textarea class="form-control" id="workDesc" rows="2" maxlength="5000" placeholder="What work was done, customer details, payment reference, vehicle/odometer..."></textarea>
+          </div>
+          <div class="col-12 d-flex align-items-center gap-2">
+            <button class="btn btn-warning fw-bold" type="submit"><i class="bi bi-save me-1"></i>Save Work Entry</button>
+            <span id="workAlert" class="small" role="status"></span>
+          </div>
+        </div>
+      </form>
+      <div class="card p-3">
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+          <div class="boss-only">
+            <label class="form-label small mb-1" for="workFilterEmp">Filter by employee</label>
+            <select class="form-select form-select-sm" id="workFilterEmp" onchange="loadWorkEntries()"><option value="">All employees</option></select>
+          </div>
+          <div>
+            <label class="form-label small mb-1" for="workFilterType">Filter by type</label>
+            <select class="form-select form-select-sm" id="workFilterType" onchange="loadWorkEntries()">
+              <option value="">All types</option>
+              <option value="site_visit">Site visit</option>
+              <option value="work_note">Work note</option>
+              <option value="booking">Booking</option>
+              <option value="customer">Customer</option>
+              <option value="payment">Payment</option>
+              <option value="petrol">Petrol / fuel</option>
+            </select>
+          </div>
+          <div class="ms-auto small text-muted">Entries shown: <strong id="workCount">0</strong></div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Date</th><th class="boss-only">Employee</th><th>Type</th><th>Title</th><th>Customer</th><th>Details</th><th>Amount / km</th><th>Saved</th></tr></thead>
+            <tbody id="workTbody"><tr><td colspan="8" class="text-center py-4 text-muted">Loading work entries...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL: Assign Engineer to Booking -->
+<div class="modal fade" id="assignModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-2 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">👷 Assign Engineer to Booking</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">Select a assigned field employee to conduct this site inspection.</p>
+        <select class="form-select" id="assignEmpSel"><option value="">Select employee...</option></select>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning fw-bold px-4" onclick="confirmAssign()">Confirm Assignment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Assign Engineer to Service Request -->
+<div class="modal fade" id="svcAssignModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-2 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">🔧 Assign Service Ticket</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">Select an active engineer to resolve this ticket.</p>
+        <select class="form-select" id="svcAssignEmpSel"><option value="">Select employee...</option></select>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning fw-bold px-4" onclick="confirmSvcAssign()">Confirm Assignment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Threshold Settings (Boss Only) -->
+<div class="modal fade" id="thresholdModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-2 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">⚙ Performance Alert Thresholds</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">If a customer's average generation drops below this % of rated output over the window, a proactive ticket is auto-generated.</p>
+        <label class="form-label">Trigger Threshold (%)</label>
+        <input class="form-control mb-3" id="thThreshold" type="number" min="1" max="100"/>
+        <label class="form-label">Trailing Rolling Window (Days)</label>
+        <input class="form-control" id="thWindow" type="number" min="1" max="30"/>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning fw-bold px-4" onclick="saveThreshold()">Save Threshold</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Assign Engineer to Customer (Boss Only) -->
+<div class="modal fade" id="assignEngModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-2 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">👷 Assign Primary Engineer to Client</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Customer</label>
+        <select class="form-select mb-3" id="aeCustSel"><option value="">Select customer...</option></select>
+        <label class="form-label">Primary Engineer</label>
+        <select class="form-select" id="aeEmpSel"><option value="">Select employee...</option></select>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning fw-bold px-4" onclick="saveAssignment()">Assign Lead Engineer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Manual Reading -->
+<div class="modal fade" id="readingModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-2 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">📈 Log Manual Telemetry Reading</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Reading Date</label>
+        <input class="form-control mb-3" id="rdDate" type="date"/>
+        <label class="form-label">Production Yield (kWh)</label>
+        <input class="form-control mb-3" id="rdProd" type="number" step="0.1" placeholder="e.g. 18.5"/>
+        <label class="form-label">Grid Consumption (kWh)</label>
+        <input class="form-control" id="rdCons" type="number" step="0.1" placeholder="e.g. 12.0"/>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning fw-bold px-4" onclick="saveReading()">Record Reading</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Create Maintenance Request for Customer -->
+<div class="modal fade" id="maintModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-2 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">🔧 Open Customer Maintenance Ticket</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Ticket Type</label>
+        <select class="form-select mb-3" id="mtType">
+          <option value="Panel Cleaning" selected>Deionized Panel Washing</option>
+          <option value="Inspection">Annual 25-Point System Inspection</option>
+          <option value="Repair">Hardware / Circuit Breaker Repair</option>
+          <option value="Warranty Claim">Warranty Replacement Claim</option>
+          <option value="Inverter Issue">Inverter Cloud Telemetry Troubleshooting</option>
+          <option value="Solar Performance Inspection">Solar Performance Inspection</option>
+        </select>
+        <label class="form-label">Technical Notes / Diagnostics</label>
+        <textarea class="form-control mb-3" id="mtDesc" rows="3" placeholder="Provide diagnostic rationale..."></textarea>
+        <label class="form-label boss-only">Assign Field Engineer (Optional)</label>
+        <select class="form-select boss-only" id="mtEmpSel"><option value="">Unassigned</option></select>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning fw-bold px-4" onclick="saveMaintenance()">Dispatch Ticket</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Assign Support Ticket -->
+<div class="modal fade" id="supportAssignModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-3 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-person-plus text-primary me-2"></i>Assign Support Ticket</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted mb-3" id="supportAssignMeta">Select an employee or technician</p>
+        <select class="form-select mb-3" id="supportAssignEmpSel"><option value="">Select Employee...</option></select>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary fw-bold" onclick="confirmSupportAssign()">Assign Agent</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Update Support Ticket Status -->
+<div class="modal fade" id="supportStatusModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-3 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-headset text-success me-2"></i>Update Ticket Status</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted mb-3" id="supportStatusMeta">Ticket #</p>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Status</label>
+          <select class="form-select" id="supportStatusSelect">
+            <option value="open">Open</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Resolution Notes</label>
+          <textarea class="form-control" id="supportResolutionNotes" rows="3" placeholder="Action taken or customer communication notes..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-success fw-bold" onclick="confirmSupportStatus()">Update Ticket</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+let _assignId = null;
+
+function formatAdminDate(value) {
+  if (!value) return '';
+  const raw = String(value);
+  const dateOnly = raw.slice(0, 10);
+  const parts = dateOnly.split('-').map(Number);
+  const date = parts.length === 3 && parts.every(Number.isFinite)
+    ? new Date(parts[0], parts[1] - 1, parts[2])
+    : new Date(value);
+  return Number.isNaN(date.getTime()) ? raw : date.toLocaleDateString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric'
+  });
+}
+
+function showSec(name, el) {
+  document.querySelectorAll('.admin-section').forEach(s => {
+    s.classList.remove('active', 'd-block');
+    s.style.display = 'none';
+  });
+  const sec = document.getElementById('sec-' + name);
+  if (sec) {
+    sec.classList.add('active');
+    sec.style.display = 'block';
+  }
+  document.querySelectorAll('.admin-sidebar .nav-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.mob-tab').forEach(l => {
+    l.style.background = 'rgba(255,255,255,.08)';
+    l.style.color = 'rgba(255,255,255,.8)';
+  });
+  if (el) {
+    el.classList.add('active');
+    if (el.classList.contains('mob-tab')) {
+      el.style.background = 'rgba(245,158,11,.25)';
+      el.style.color = '#FBBF24';
+    }
+  }
+  if (name === 'bookings')  loadBookings('all', null);
+  if (name === 'support')   loadSupportTickets('all', null);
+  if (name === 'solar')     loadSolar();
+  if (name === 'svcreq')    loadSvcReq();
+  if (name === 'leads')     loadLeads();
+  if (name === 'employees') loadEmp();
+  if (name === 'customers') loadCust();
+  if (name === 'salary')    loadSalary();
+  if (name === 'tasks')     loadTasks();
+  if (name === 'profiles') loadProfiles();
+  if (name === 'fieldops') loadFieldOps();
+  if (name === 'crm') loadCrm();
+  if (name === 'work') loadWorkEntries();
+  if (name === 'overview' && CU?.role === 'boss') loadStats();
+}
+
+document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
+const ovEl = document.getElementById('sec-overview');
+if (ovEl) ovEl.style.display = 'block';
+
+async function loadStats() {
+  try {
+    const d = await api('/api/users/stats');
+    if (!d.success) return;
+    const s = d.stats;
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set('st-total', s.totalBookings);
+    set('st-pending', s.pending);
+    set('st-done', s.completed);
+    set('st-approved', s.approved);
+    set('st-emp', s.employees);
+    set('st-cust', s.customers);
+    set('st-support', s.openTickets ?? 0);
+    set('st-service', s.openService ?? 0);
+  } catch (err) {
+    console.error('[Admin] Error loading stats:', err);
+  }
+}
+
+async function loadBookings(filter, el) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'btn-warning'));
+  if (el) {
+    el.classList.add('active', 'btn-warning');
+    el.classList.remove('btn-outline-secondary', 'btn-outline-success', 'btn-outline-primary');
+  }
+  const tbody = document.getElementById('bookingsTbody');
+  try {
+    const d = await api('/api/bookings');
+    if (!d.success) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Error loading bookings queue</td></tr>';
+      return;
+    }
+    window._phase3Bookings=d.bookings;
+    let rows = d.bookings;
+    if (filter !== 'all') rows = rows.filter(b => b.status === filter);
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No bookings found matching filter criteria</td></tr>';
+      return;
+    }
+    const isBoss = CU?.role === 'boss';
+    tbody.innerHTML = rows.map(b => `
+      <tr data-booking-id="${Number(b.id)}">
+        <td><strong class="text-dark">${escapeHtml(b.user_name)}</strong><br><small class="text-muted"><i class="bi bi-telephone me-1"></i>${escapeHtml(b.user_phone)}</small></td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(b.service)}</span></td>
+        <td><strong>${escapeHtml(b.visit_date)}</strong><br><small class="text-muted"><i class="bi bi-clock me-1"></i>${escapeHtml(b.visit_time)}</small></td>
+        <td><span class="badge badge-status-${b.status}">${b.status.toUpperCase()}</span></td>
+        <td>${b.assigned_name ? `<span class="fw-semibold text-dark"><i class="bi bi-person-badge me-1 text-success"></i>${escapeHtml(b.assigned_name)}</span>` : '<span class="text-muted">Unassigned</span>'}</td>
+        <td class="text-nowrap">${bookingRowActions(b, isBoss)}</td>
+      </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Network error loading bookings</td></tr>';
+  }
+}
+
+// Only offer actions that are valid for the booking's current state.
+function bookingRowActions(b, isBoss) {
+  if (!isBoss) {
+    return `<a class="btn btn-sm btn-outline-primary" href="field.html">Open field workflow</a>`;
+  }
+  const id = Number(b.id);
+  const out = [];
+  if (b.admin_review_status === 'pending_review' && ['pending', 'approved'].includes(b.status)) {
+    return `<button class="btn-table btn-table-sky" title="Review" onclick="openReviewBookingById(${id})"><i class="bi bi-shield-exclamation"></i> Review</button>`;
+  }
+  if (b.status === 'pending') {
+    out.push(`<button class="btn-table btn-table-green me-1" title="Approve" onclick="setBkStatus(${id},'approved')"><i class="bi bi-check-lg"></i> Approve</button>`);
+  }
+  if (b.status === 'approved' && !b.assigned_to) {
+    out.push(`<button class="btn-table btn-table-sky me-1" title="Assign Engineer" onclick="openAssign(${id})"><i class="bi bi-person-plus"></i> Assign</button>`);
+  }
+  if (['pending', 'approved', 'assigned'].includes(b.status)) {
+    out.push(`<button class="btn-table btn-table-red me-1" title="Reject" onclick="setBkStatus(${id},'rejected')"><i class="bi bi-x-lg"></i> Reject</button>`);
+  }
+  if (b.status === 'rejected') {
+    out.push(`<button class="btn-table btn-table-sky" title="Reopen booking" onclick="setBkStatus(${id},'pending')"><i class="bi bi-arrow-counterclockwise"></i> Reopen</button>`);
+  }
+  if (out.length === 0) return '<span class="text-muted small">No actions</span>';
+  return out.join('');
+}
+
+function openReviewBookingById(id) {
+  const b = (window._phase3Bookings || []).find(x => Number(x.id) === Number(id));
+  if (!b) { showToast('Booking not found. Reload the list.', 'danger'); return; }
+  openReviewBooking(b.id, b.audit_type, b.admin_review_reason, b.audit_fee);
+}
+
+async function setBkStatus(id, status) {
+  if (status === 'rejected' && !confirm('Reject this booking? The customer will be notified and any open visit will be cancelled.')) return;
+  if (status === 'pending' && !confirm('Reopen this booking and move it back to pending?')) return;
+  try {
+    const d = await api(`/api/bookings/${id}/status`, 'PUT', { status });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    loadBookings('all', null);
+  } catch (err) {
+    showToast(err.message || 'Failed to update booking status', 'danger');
+  }
+}
+
+function openAssign(id) {
+  _assignId = id;
+  api('/api/employees').then(d => {
+    if (!d.success) return;
+    const sel = document.getElementById('assignEmpSel');
+    sel.innerHTML = '<option value="">Select employee...</option>' +
+      d.employees.map(e => `<option value="${e.id}|${escapeHtml(e.name)}">${escapeHtml(e.name)} (${escapeHtml(e.city)})</option>`).join('');
+    new bootstrap.Modal(document.getElementById('assignModal')).show();
+  });
+}
+
+async function confirmAssign() {
+  const v = document.getElementById('assignEmpSel').value;
+  if (!v) { showToast('Please select an engineer', 'danger'); return; }
+  const [empId, empName] = v.split('|');
+  try {
+    const d = await api(`/api/bookings/${_assignId}/assign`, 'PUT', { emp_id: empId, emp_name: empName });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    bootstrap.Modal.getInstance(document.getElementById('assignModal'))?.hide();
+    loadBookings('all', null);
+  } catch (err) {
+    showToast(err.message || 'Failed to assign engineer', 'danger');
+  }
+}
+
+// SERVICE REQUESTS
+const svcStatusColor = {
+  pending:     '#F59E0B',
+  assigned:    '#0284C7',
+  accepted:    '#0284C7',
+  in_progress: '#0D9488',
+  on_hold:     '#9CA3AF',
+  completed:   '#059669',
+  cancelled:   '#EF4444'
+};
+let _svcAssignId = null;
+
+async function loadSvcReq() {
+  const tbody = document.getElementById('svcTbody');
+  try {
+    const d = await api('/api/service');
+    if (!d.success || !d.requests.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No service requests currently open</td></tr>';
+      return;
+    }
+    tbody.innerHTML = d.requests.map(r => `
+      <tr>
+        <td>
+          ${r.ticket_number ? `<span class="badge bg-dark mb-1">${escapeHtml(r.ticket_number)}</span><br>` : ''}
+          <strong class="text-dark">${escapeHtml(r.user_name)}</strong>
+          ${r.address ? `<br><small class="text-muted">${escapeHtml(r.address)}</small>` : ''}
+        </td>
+        <td>
+          <span class="badge bg-light text-dark border">${escapeHtml(r.type)}</span>
+          ${r.source === 'performance_alert' ? ' <span class="badge bg-warning text-dark">Auto</span>' : ''}
+          ${r.priority ? `<br><span class="badge bg-secondary-subtle text-secondary" style="font-size:0.65rem">${escapeHtml(r.priority)}</span>` : ''}
+        </td>
+        <td>${r.preferred_date ? new Date(r.preferred_date).toLocaleDateString('en-IN') + (r.preferred_time ? ' ' + escapeHtml(r.preferred_time) : '') : '—'}</td>
+        <td>${r.assigned_name ? `<span class="fw-semibold text-dark"><i class="bi bi-person-badge text-success me-1"></i>${escapeHtml(r.assigned_name)}</span>` : '<span class="text-muted">Unassigned</span>'}</td>
+        <td><span class="badge" style="background:${svcStatusColor[r.status] || '#999'}">${r.status.replace('_',' ').toUpperCase()}</span></td>
+        <td class="text-nowrap">${svcActionButtons(r)}</td>
+      </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Failed to load service requests</td></tr>';
+  }
+}
+
+// ── SUPPORT TICKETS MANAGEMENT ────────────────
+let allSupportTickets = [];
+let activeSupportTicketId = null;
+
+async function loadSupportTickets(filter = 'all', el = null) {
+  if (el) {
+    document.querySelectorAll('.support-filter-btn').forEach(b => {
+      b.classList.remove('active', 'btn-warning');
+      b.classList.add('btn-outline-secondary');
+    });
+    el.classList.add('active', 'btn-warning');
+    el.classList.remove('btn-outline-secondary');
+  }
+  const tbody = document.getElementById('supportTbody');
+  try {
+    const res = await api('/api/support');
+    if (!res.success || !Array.isArray(res.tickets)) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No support tickets found</td></tr>';
+      return;
+    }
+    allSupportTickets = res.tickets;
+    let list = allSupportTickets;
+    if (filter !== 'all') list = list.filter(t => t.status === filter);
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No tickets matching this status</td></tr>';
+      return;
+    }
+    const isBoss = CU?.role === 'boss';
+    tbody.innerHTML = list.map(t => {
+      const dateStr = t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN', { day:'numeric', month:'short' }) : '—';
+      const statusColor = t.status === 'open' ? 'bg-warning text-dark' : t.status === 'in_progress' ? 'bg-primary' : t.status === 'resolved' ? 'bg-success' : 'bg-secondary';
+      const priorityColor = t.priority === 'urgent' ? 'bg-danger' : t.priority === 'high' ? 'bg-warning text-dark' : 'bg-light text-secondary border';
+      return `
+        <tr>
+          <td><span class="badge bg-dark">${escapeHtml(t.ticket_ref)}</span><br><small class="text-muted">${dateStr}</small></td>
+          <td><strong class="text-dark">${escapeHtml(t.name)}</strong><br><small class="text-muted"><i class="bi bi-telephone me-1"></i>${escapeHtml(t.phone)}</small></td>
+          <td><span class="badge bg-light text-dark border">${escapeHtml(t.category)}</span><br><span class="badge ${priorityColor}">${escapeHtml(t.priority)}</span></td>
+          <td><strong class="text-dark">${escapeHtml(t.subject)}</strong><br><small class="text-muted" style="max-width:250px;display:inline-block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.message)}</small></td>
+          <td>${t.assigned_name ? `<span class="fw-semibold text-dark"><i class="bi bi-person-badge text-success me-1"></i>${escapeHtml(t.assigned_name)}</span>` : '<span class="text-muted">Unassigned</span>'}</td>
+          <td><span class="badge ${statusColor} text-uppercase">${escapeHtml(t.status.replace('_', ' '))}</span></td>
+          <td class="text-nowrap text-end">
+            ${isBoss ? `<button class="btn-table btn-table-sky me-1" onclick="openSupportAssign(${t.id})"><i class="bi bi-person-plus"></i> Assign</button>` : ''}
+            <button class="btn-table btn-table-green" onclick="openSupportStatus(${t.id})"><i class="bi bi-check2-circle"></i> Status</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger">Failed to load support tickets</td></tr>';
+  }
+}
+
+function openSupportAssign(ticketId) {
+  activeSupportTicketId = ticketId;
+  const t = allSupportTickets.find(item => item.id === ticketId);
+  if (t) document.getElementById('supportAssignMeta').textContent = `Ticket: ${t.ticket_ref} — ${t.name}`;
+  api('/api/employees').then(d => {
+    if (!d.success) return;
+    const sel = document.getElementById('supportAssignEmpSel');
+    sel.innerHTML = '<option value="">Select employee...</option>' +
+      d.employees.map(e => `<option value="${e.id}|${escapeHtml(e.name)}">${escapeHtml(e.name)} (${escapeHtml(e.city)})</option>`).join('');
+    new bootstrap.Modal(document.getElementById('supportAssignModal')).show();
+  });
+}
+
+async function confirmSupportAssign() {
+  if (!activeSupportTicketId) return;
+  const val = document.getElementById('supportAssignEmpSel').value;
+  if (!val) { showToast('Please select an employee', 'warning'); return; }
+  const [empId, empName] = val.split('|');
+  try {
+    const res = await api(`/api/support/${activeSupportTicketId}/assign`, {
+      method: 'PUT',
+      body: JSON.stringify({ emp_id: empId, emp_name: empName })
+    });
+    if (res && res.success) {
+      showToast('Ticket assigned successfully', 'success');
+      bootstrap.Modal.getInstance(document.getElementById('supportAssignModal'))?.hide();
+      loadSupportTickets();
+    } else {
+      showToast((res && res.error) ? res.error : 'Failed to assign ticket', 'danger');
+    }
+  } catch (err) {
+    showToast('Network error assigning ticket', 'danger');
+  }
+}
+
+function openSupportStatus(ticketId) {
+  activeSupportTicketId = ticketId;
+  const t = allSupportTickets.find(item => item.id === ticketId);
+  if (t) {
+    document.getElementById('supportStatusMeta').textContent = `Ticket: ${t.ticket_ref} — ${t.name}`;
+    document.getElementById('supportStatusSelect').value = t.status || 'open';
+    document.getElementById('supportResolutionNotes').value = t.resolution_notes || '';
+  }
+  new bootstrap.Modal(document.getElementById('supportStatusModal')).show();
+}
+
+async function confirmSupportStatus() {
+  if (!activeSupportTicketId) return;
+  const status = document.getElementById('supportStatusSelect').value;
+  const resolution_notes = document.getElementById('supportResolutionNotes').value.trim();
+  try {
+    const res = await api(`/api/support/${activeSupportTicketId}/status`, {
+      method: 'PUT',
+      body: JSON.stringify({ status, resolution_notes })
+    });
+    if (res && res.success) {
+      showToast('Ticket status updated', 'success');
+      bootstrap.Modal.getInstance(document.getElementById('supportStatusModal'))?.hide();
+      loadSupportTickets();
+    } else {
+      showToast((res && res.error) ? res.error : 'Failed to update ticket', 'danger');
+    }
+  } catch (err) {
+    showToast('Network error updating ticket', 'danger');
+  }
+}
+
+function svcActionButtons(r) {
+  const btns = [];
+  if (CU?.role === 'boss') {
+    btns.push(`<button class="btn-table btn-table-sky me-1" onclick="openSvcAssign(${r.id})"><i class="bi bi-person-plus"></i> Assign</button>`);
+  }
+  if (r.status === 'assigned') btns.push(`<button class="btn-table btn-table-sky me-1" onclick="svcSetStatus(${r.id},'accepted')">Accept</button>`);
+  if (r.status === 'accepted') btns.push(`<button class="btn-table btn-table-sky me-1" onclick="svcSetStatus(${r.id},'in_progress')">Start</button>`);
+  if (r.status === 'in_progress') {
+    btns.push(`<button class="btn-table btn-table-sky me-1" onclick="svcSetStatus(${r.id},'on_hold')">Hold</button>`);
+    btns.push(`<button class="btn-table btn-table-green me-1" onclick="svcSetStatus(${r.id},'completed')">Complete</button>`);
+  }
+  if (r.status === 'on_hold') btns.push(`<button class="btn-table btn-table-sky me-1" onclick="svcSetStatus(${r.id},'in_progress')">Resume</button>`);
+  if (!['completed', 'cancelled'].includes(r.status)) btns.push(`<button class="btn-table btn-table-red" onclick="svcSetStatus(${r.id},'cancelled')">Cancel</button>`);
+  return btns.join('');
+}
+
+async function svcSetStatus(id, status) {
+  try {
+    const d = await api(`/api/service/${id}/status`, 'PUT', { status });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    loadSvcReq();
+  } catch (err) {
+    showToast('Failed to update status', 'danger');
+  }
+}
+
+function openSvcAssign(id) {
+  _svcAssignId = id;
+  api('/api/employees').then(d => {
+    if (!d.success) return;
+    const sel = document.getElementById('svcAssignEmpSel');
+    sel.innerHTML = '<option value="">Select employee...</option>' +
+      d.employees.filter(e => e.active).map(e => `<option value="${e.id}|${escapeHtml(e.name)}">${escapeHtml(e.name)} (${escapeHtml(e.city)})</option>`).join('');
+    new bootstrap.Modal(document.getElementById('svcAssignModal')).show();
+  });
+}
+
+async function confirmSvcAssign() {
+  const v = document.getElementById('svcAssignEmpSel').value;
+  if (!v) { showToast('Select an employee', 'danger'); return; }
+  const [empId, empName] = v.split('|');
+  try {
+    const d = await api(`/api/service/${_svcAssignId}/assign`, 'PUT', { emp_id: empId, emp_name: empName });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    bootstrap.Modal.getInstance(document.getElementById('svcAssignModal'))?.hide();
+    loadSvcReq();
+  } catch (err) {
+    showToast('Failed to assign ticket', 'danger');
+  }
+}
+
+// FREE AUDIT LEADS
+async function loadLeads() {
+  const tbody = document.getElementById('leadsTbody');
+  try {
+    const d = await api('/api/leads');
+    if (!d.success || !d.leads.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No inbound audit leads recorded</td></tr>';
+      return;
+    }
+    tbody.innerHTML = d.leads.map(l => `
+      <tr>
+        <td><strong class="text-dark">${escapeHtml(l.name)}</strong></td>
+        <td><i class="bi bi-telephone me-1 text-muted"></i>${escapeHtml(l.phone)}</td>
+        <td>${l.email ? `<i class="bi bi-envelope me-1 text-muted"></i>${escapeHtml(l.email)}` : '—'}</td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(l.state)}</span></td>
+        <td>
+          <select class="form-select form-select-sm" style="width:130px" onchange="updateLeadStatus(${l.id}, this.value)">
+            ${['new','contacted','scheduled','completed','rejected'].map(s => `<option value="${s}" ${s === l.status ? 'selected' : ''}>${s.toUpperCase()}</option>`).join('')}
+          </select>
+        </td>
+        <td class="text-muted small">${new Date(l.created_at).toLocaleDateString('en-IN')}</td>
+      </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Failed to load leads</td></tr>';
+  }
+}
+
+async function updateLeadStatus(id, status) {
+  try {
+    const d = await api(`/api/leads/${id}/status`, 'PUT', { status });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+  } catch (err) {
+    showToast('Failed to update lead status', 'danger');
+  }
+}
+
+// EMPLOYEES
+let cachedEmployees = [];
+async function loadEmp() {
+  const tbody = document.getElementById('empTbody');
+  loadStaffRequests();
+  try {
+    const d = await api('/api/employees');
+    if (!d.success || d.employees.length === 0) {
+      cachedEmployees = [];
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No employees registered</td></tr>';
+      return;
+    }
+    cachedEmployees = d.employees;
+    tbody.innerHTML = d.employees.map(e => `
+      <tr>
+        <td><strong class="text-dark">${escapeHtml(e.name)}</strong>${e.email ? `<br><small class="text-muted">${escapeHtml(e.email)}</small>` : ''}</td>
+        <td>${escapeHtml(e.phone)}</td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(e.designation)}</span></td>
+        <td>${escapeHtml(e.department || '—')}</td>
+        <td><span class="badge ${e.active ? 'bg-success' : 'bg-secondary'}">${e.active ? 'Active' : 'Deactivated'}</span></td>
+        <td class="text-success fw-bold">₹${(e.salary || 0).toLocaleString('en-IN')}/mo</td>
+        <td class="text-nowrap">
+          <button class="btn-table btn-table-sky me-1" onclick="openTaskFor(${e.id})">📋 Task</button>
+          <button class="btn-table btn-table-sky me-1" onclick="renameEmp(${e.id})">✏️ Rename</button>
+          <button class="btn-table ${e.active ? 'btn-table-red' : 'btn-table-sky'} me-1" onclick="toggleEmpActive(${e.id},${!e.active})">${e.active ? 'Deactivate' : 'Activate'}</button>
+          <button class="btn-table btn-table-sky me-1" onclick="openSetEmpPasswordModal(${e.id})">🔑 Set Password</button>
+          <button class="btn-table btn-table-red" title="Remove staff access (history is kept)" onclick="removeEmp(${e.id})">Remove</button>
+        </td>
+      </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger">Failed to load workforce</td></tr>';
+  }
+}
+
+let cachedStaffRequests = [];
+async function loadStaffRequests() {
+  const tbody = document.getElementById('staffReqTbody');
+  const badge = document.getElementById('staffReqCount');
+  if (!tbody) return;
+  try {
+    const d = await api('/api/employees/requests');
+    cachedStaffRequests = Array.isArray(d.requests) ? d.requests : [];
+    if (badge) {
+      badge.textContent = cachedStaffRequests.length;
+      badge.classList.toggle('d-none', cachedStaffRequests.length === 0);
+    }
+    if (!cachedStaffRequests.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted">No staff access requests waiting</td></tr>';
+      return;
+    }
+    tbody.innerHTML = cachedStaffRequests.map(r => `
+      <tr data-request-id="${Number(r.id)}">
+        <td><strong class="text-dark">${escapeHtml(r.name)}</strong>${r.city ? `<br><small class="text-muted">${escapeHtml(r.city)}</small>` : ''}</td>
+        <td>${escapeHtml(r.phone)}</td>
+        <td>${escapeHtml(r.email || '—')}</td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(r.requested_designation || 'Staff')}</span></td>
+        <td class="text-nowrap">
+          <button class="btn-table btn-table-green me-1" onclick="openApproveStaffRequest(${Number(r.id)})"><i class="bi bi-check-lg"></i> Approve</button>
+          <button class="btn-table btn-table-red" onclick="rejectStaffRequest(${Number(r.id)})"><i class="bi bi-x-lg"></i> Reject</button>
+        </td>
+      </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="5" class="text-center py-3 text-danger">${escapeHtml(err.message || 'Failed to load staff requests')}</td></tr>`;
+  }
+}
+
+function openApproveStaffRequest(id) {
+  const r = cachedStaffRequests.find(x => Number(x.id) === Number(id));
+  if (!r) return;
+  document.getElementById('reqApproveId').value = Number(id);
+  document.getElementById('reqApproveName').textContent = `${r.name} · ${r.phone}`;
+  document.getElementById('reqRole').value = 'employee';
+  document.getElementById('reqDesignation').value = r.requested_designation || 'Field Engineer';
+  document.getElementById('reqDepartment').value = '';
+  document.getElementById('reqCity').value = r.city || 'Ahmedabad';
+  document.getElementById('reqSalary').value = '';
+  const alertEl = document.getElementById('reqApproveAlert');
+  if (alertEl) { alertEl.className = 'alert d-none py-2 mb-0'; alertEl.textContent = ''; }
+  new bootstrap.Modal(document.getElementById('modalApproveStaff')).show();
+}
+
+async function submitApproveStaffRequest() {
+  const id = Number(document.getElementById('reqApproveId').value);
+  const alertEl = document.getElementById('reqApproveAlert');
+  const payload = {
+    role: document.getElementById('reqRole').value,
+    designation: document.getElementById('reqDesignation').value.trim(),
+    department: document.getElementById('reqDepartment').value.trim(),
+    city: document.getElementById('reqCity').value.trim(),
+    salary: document.getElementById('reqSalary').value || 0
+  };
+  try {
+    const d = await api(`/api/employees/requests/${id}/approve`, 'PUT', payload);
+    showToast(d.message || 'Staff approved', 'success');
+    bootstrap.Modal.getInstance(document.getElementById('modalApproveStaff'))?.hide();
+    loadEmp();
+  } catch (err) {
+    if (alertEl) {
+      alertEl.className = 'alert alert-danger py-2 mb-0';
+      alertEl.textContent = err.message || 'Failed to approve staff request';
+    }
+    showToast(err.message || 'Failed to approve staff request', 'danger');
+  }
+}
+
+async function rejectStaffRequest(id) {
+  if (!confirm('Reject this staff access request? They will not be able to sign in.')) return;
+  try {
+    const d = await api(`/api/employees/requests/${Number(id)}/reject`, 'PUT', {});
+    showToast(d.message || 'Staff access request rejected', 'success');
+    loadEmp();
+  } catch (err) {
+    showToast(err.message || 'Failed to reject staff request', 'danger');
+  }
+}
+
+async function addEmployee() {
+  const name   = document.getElementById('neName').value.trim();
+  const phone  = document.getElementById('nePhone').value.trim();
+  const email  = document.getElementById('neEmail').value.trim();
+  const desig  = document.getElementById('neDesig').value.trim();
+  const dept   = document.getElementById('neDept').value.trim();
+  const city   = document.getElementById('neCity').value.trim();
+  const salary = document.getElementById('neSalary').value;
+
+  if (!name) { showToast('Name is required', 'danger'); return; }
+  if (!/^\d{10}$/.test(phone.replace(/\D/g, ''))) { showToast('Enter a valid 10-digit mobile number', 'danger'); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Enter a valid email address', 'danger'); return; }
+
+  try {
+    const d = await api('/api/employees', 'POST', { name, phone, email, designation: desig, department: dept, city, salary });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    if (d.success) {
+      ['neName', 'nePhone', 'neEmail', 'neDesig', 'neDept', 'neCity', 'neSalary'].forEach(id => {
+        const field = document.getElementById(id);
+        if (field) field.value = '';
+      });
+      loadEmp();
+    }
+  } catch (err) {
+    showToast(err.message || 'Failed to create employee', 'danger');
+  }
+}
+
+async function toggleEmpActive(id, active) {
+  try {
+    const d = await api(`/api/employees/${id}/active`, 'PUT', { active });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    loadEmp();
+  } catch (err) {
+    showToast('Failed to update status', 'danger');
+  }
+}
+
+async function resetEmpPassword(id) {
+  if (!confirm("Reset this employee's password? A randomized security credential will be issued.")) return;
+  try {
+    const d = await api(`/api/employees/${id}/reset-password`, 'PUT');
+    if (d.success) {
+      showToast(`New password: ${d.newPassword} — share this securely`, 'success');
+    } else {
+      showToast(d.error, 'danger');
+    }
+  } catch (err) {
+    showToast('Password reset failed', 'danger');
+  }
+}
+
+function openSetEmpPasswordModal(id, name, phone) {
+  const emp = (cachedEmployees || []).find(x => x.id === Number(id)) || {};
+  const empName = name || emp.name || 'Employee';
+  const empPhone = phone || emp.phone || '';
+  document.getElementById('sepEmpId').value = id;
+  document.getElementById('sepEmpName').textContent = empName;
+  document.getElementById('sepEmpPhone').textContent = empPhone ? `Mobile: ${empPhone}` : '';
+  document.getElementById('sepPassword').value = '';
+  document.getElementById('sepMustChange').checked = false;
+  const alertEl = document.getElementById('sepAlert');
+  if (alertEl) { alertEl.className = 'alert d-none py-2 mb-0'; alertEl.textContent = ''; }
+  const modalEl = document.getElementById('modalSetEmpPassword');
+  if (modalEl) new bootstrap.Modal(modalEl).show();
+}
+
+function suggestEmpPassword() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$';
+  let p = '';
+  for (let i = 0; i < 14; i++) p += chars.charAt(Math.floor(Math.random() * chars.length));
+  document.getElementById('sepPassword').value = p;
+}
+
+async function saveEmployeeManualPassword() {
+  const id = document.getElementById('sepEmpId').value;
+  const password = document.getElementById('sepPassword').value.trim();
+  const must_change_password = document.getElementById('sepMustChange').checked;
+  const alertEl = document.getElementById('sepAlert');
+  if (!password || password.length < 12 || new TextEncoder().encode(password).length > 72) {
+    if (alertEl) {
+      alertEl.className = 'alert alert-danger py-2 mb-0';
+      alertEl.textContent = 'Password must have at least 12 characters and at most 72 bytes.';
+    }
+    return;
+  }
+  try {
+    const res = await api(`/api/employees/${id}/reset-password`, 'PUT', { password, must_change_password });
+    if (res.success) {
+      if (alertEl) {
+        alertEl.className = 'alert alert-success py-2 mb-0';
+        alertEl.innerHTML = `<strong>Password set successfully!</strong><br>Give this password to employee: <code class="fs-6">${escapeHtml(res.newPassword || password)}</code>`;
+      }
+      showToast('Employee password set successfully', 'success');
+    } else {
+      if (alertEl) {
+        alertEl.className = 'alert alert-danger py-2 mb-0';
+        alertEl.textContent = res.error || 'Failed to set password';
+      }
+      showToast(res.error || 'Failed to set password', 'danger');
+    }
+  } catch (err) {
+    if (alertEl) {
+      alertEl.className = 'alert alert-danger py-2 mb-0';
+      alertEl.textContent = err.message || 'Network error';
+    }
+    showToast(err.message || 'Network error', 'danger');
+  }
+}
+
+function openAdminPasswordModal() {
+  document.getElementById('adminNewPass').value = '';
+  document.getElementById('adminConfirmPass').value = '';
+  const alertEl = document.getElementById('adminPassAlert');
+  if (alertEl) { alertEl.className = 'alert d-none py-2 mb-0'; alertEl.textContent = ''; }
+  const modalEl = document.getElementById('modalAdminPassword');
+  if (modalEl) new bootstrap.Modal(modalEl).show();
+}
+
+async function saveAdminPassword() {
+  const p1 = document.getElementById('adminNewPass').value;
+  const p2 = document.getElementById('adminConfirmPass').value;
+  const alertEl = document.getElementById('adminPassAlert');
+  if (!p1 || p1.length < 12 || new TextEncoder().encode(p1).length > 72) {
+    if (alertEl) {
+      alertEl.className = 'alert alert-danger py-2 mb-0';
+      alertEl.textContent = 'Password must have at least 12 characters and at most 72 bytes.';
+    }
+    return;
+  }
+  if (p1 !== p2) {
+    if (alertEl) {
+      alertEl.className = 'alert alert-danger py-2 mb-0';
+      alertEl.textContent = 'Passwords do not match.';
+    }
+    return;
+  }
+  try {
+    const res = await api('/api/users/admin-password', 'PUT', { newPassword: p1 });
+    if (res.success) {
+      if (alertEl) {
+        alertEl.className = 'alert alert-success py-2 mb-0';
+        alertEl.textContent = 'Admin password updated successfully!';
+      }
+      showToast('Admin password updated successfully!', 'success');
+      setTimeout(() => {
+        bootstrap.Modal.getInstance(document.getElementById('modalAdminPassword'))?.hide();
+      }, 1200);
+    } else {
+      if (alertEl) {
+        alertEl.className = 'alert alert-danger py-2 mb-0';
+        alertEl.textContent = res.error || 'Failed to update password';
+      }
+      showToast(res.error || 'Failed to update password', 'danger');
+    }
+  } catch (err) {
+    if (alertEl) {
+      alertEl.className = 'alert alert-danger py-2 mb-0';
+      alertEl.textContent = err.message || 'Network error';
+    }
+    showToast(err.message || 'Network error', 'danger');
+  }
+}
+
+async function renameEmp(id) {
+  const emp = (cachedEmployees || []).find(x => x.id === Number(id));
+  if (!emp) return;
+  const name = prompt('Enter the new name for ' + emp.name, emp.name);
+  if (name === null) return;
+  const clean = name.trim();
+  if (clean.length < 2 || clean.length > 100) { showToast('Name must be 2 to 100 characters', 'danger'); return; }
+  try {
+    const d = await api('/api/employees/' + Number(id), 'PUT', { name: clean });
+    showToast(d.message || 'Employee updated', 'success');
+    loadEmp();
+  } catch (err) {
+    showToast(err.message || 'Failed to rename employee', 'danger');
+  }
+}
+
+async function removeEmp(id) {
+  const emp = (cachedEmployees || []).find(x => x.id === Number(id));
+  if (!confirm('Remove staff access for ' + (emp?.name || 'this employee') + '? Their login will stop working and past work entries stay visible.')) return;
+  try {
+    const d = await api('/api/employees/' + id, 'DELETE');
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    loadEmp();
+  } catch (err) {
+    showToast(err.message || 'Failed to remove employee', 'danger');
+  }
+}
+
+// CUSTOMERS
+async function loadCust() {
+  const tbody = document.getElementById('custTbody');
+  try {
+    const d = await api('/api/users/customers');
+    if (!d.success || d.customers.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No customers registered</td></tr>';
+      return;
+    }
+    tbody.innerHTML = d.customers.map(c => `
+      <tr>
+        <td><strong class="text-dark">${escapeHtml(c.name)}</strong></td>
+        <td><i class="bi bi-telephone me-1 text-muted"></i>${escapeHtml(c.phone)}</td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(c.state || '—')}</span></td>
+        <td class="text-muted small">${new Date(c.created_at).toLocaleDateString('en-IN')}</td>
+      </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-danger">Failed to load customer list</td></tr>';
+  }
+}
+
+// SALARY
+async function loadSalary() {
+  const tbody = document.getElementById('salTbody');
+  try {
+    const d = await api('/api/employees');
+    if (!d.success || d.employees.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No employee payroll data</td></tr>';
+      return;
+    }
+    let total = 0;
+    tbody.innerHTML = d.employees.map(e => {
+      total += e.salary || 0;
+      return `
+        <tr>
+          <td><strong class="text-dark">${escapeHtml(e.name)}</strong></td>
+          <td><span class="badge bg-light text-dark border">${escapeHtml(e.designation)}</span></td>
+          <td>${escapeHtml(e.city)}</td>
+          <td class="text-success fw-bold">₹${(e.salary || 0).toLocaleString('en-IN')}</td>
+          <td>${e.sal_paid ? '<span class="badge bg-success">Disbursed ✓</span>' : `<button class="btn-table btn-table-green" onclick="markPaid(${e.id})">Mark Disbursed</button>`}</td>
+        </tr>`;
+    }).join('');
+    document.getElementById('totalPayroll').textContent = '₹' + total.toLocaleString('en-IN');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-danger">Failed to load payroll</td></tr>';
+  }
+}
+
+async function markPaid(id) {
+  try {
+    const d = await api(`/api/employees/${id}/salary`, 'PUT');
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    loadSalary();
+  } catch (err) {
+    showToast('Failed to update salary status', 'danger');
+  }
+}
+
+// OPERATIONAL TASKS
+async function loadTasks() {
+  const c = document.getElementById('tasksContainer');
+  if (CU?.role === 'boss') {
+    const ed = await api('/api/employees');
+    if (ed.success) {
+      document.getElementById('taskEmpSel').innerHTML = '<option value="">Select Employee...</option>' +
+        ed.employees.map(e => `<option value="${e.id}|${escapeHtml(e.name)}">${escapeHtml(e.name)}</option>`).join('');
+    }
+  }
+  try {
+    const d = await api('/api/tasks');
+    if (!d.success || d.tasks.length === 0) {
+      c.innerHTML = '<p class="text-center py-4 text-muted">No active tasks in scope.</p>';
+      return;
+    }
+    const statusMap = {
+      pending:     'badge-status-pending',
+      in_progress: 'badge-status-approved',
+      completed:   'badge-status-completed'
+    };
+    c.innerHTML = d.tasks.map(tk => `
+      <div class="card p-3 mb-2">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <p class="fw-bold mb-1 small text-dark">${escapeHtml(tk.title)}</p>
+            ${tk.description ? `<p class="text-muted mb-1" style="font-size:0.78rem">${escapeHtml(tk.description)}</p>` : ''}
+            ${tk.due_date ? `<p class="text-muted mb-1" style="font-size:0.72rem"><i class="bi bi-calendar-event me-1"></i>Due: ${formatAdminDate(tk.due_date)}</p>` : ''}
+            <p class="text-success mb-0" style="font-size:0.72rem"><i class="bi bi-person-badge me-1"></i>${escapeHtml(tk.emp_name)}</p>
+          </div>
+          <span class="badge ${statusMap[tk.status] || 'badge-status-pending'}">${tk.status.replace('_',' ').toUpperCase()}</span>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          ${tk.status === 'pending' ? `<button class="btn-table btn-table-sky" onclick="updTask(${tk.id},'in_progress')">Start</button>` : ''}
+          ${tk.status !== 'completed' ? `<button class="btn-table btn-table-green" onclick="updTask(${tk.id},'completed')">Mark Done</button>` : ''}
+          ${CU?.role === 'boss' ? `<button class="btn-table btn-table-red" onclick="delTask(${tk.id})"><i class="bi bi-trash"></i></button>` : ''}
+        </div>
+      </div>`).join('');
+  } catch (err) {
+    c.innerHTML = '<p class="text-center py-4 text-danger">Failed to load tasks</p>';
+  }
+}
+
+async function openTaskFor(id) {
+  showSec('tasks',null);
+  await loadTasks();
+  const select=document.getElementById('taskEmpSel');
+  const option=Array.from(select.options).find(o=>o.value.split('|')[0]===String(id));
+  if(option)select.value=option.value;
+  document.getElementById('taskTitle').focus();
+}
+
+async function assignTask() {
+  const v = document.getElementById('taskEmpSel').value;
+  const title = document.getElementById('taskTitle').value.trim();
+  if (!v || !title) { showToast('Select employee and enter title', 'danger'); return; }
+  const [empId, empName] = v.split('|');
+  const desc = document.getElementById('taskDesc').value;
+  const due = document.getElementById('taskDue').value;
+  try {
+    const d = await api('/api/tasks', 'POST', { emp_id: empId, emp_name: empName, title, description: desc, due_date: due });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    if (d.success) {
+      document.getElementById('taskTitle').value = '';
+      document.getElementById('taskDesc').value = '';
+      loadTasks();
+    }
+  } catch (err) {
+    showToast('Failed to assign task', 'danger');
+  }
+}
+
+async function updTask(id, status) {
+  try {
+    const d = await api('/api/tasks/' + id, 'PUT', { status });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    loadTasks();
+  } catch (err) {
+    showToast('Failed to update task', 'danger');
+  }
+}
+
+async function delTask(id) {
+  if (!confirm('Delete this task?')) return;
+  try {
+    const d = await api('/api/tasks/' + id, 'DELETE');
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    loadTasks();
+  } catch (err) {
+    showToast('Failed to delete task', 'danger');
+  }
+}
+
+// SOLAR TELEMETRY
+let _solarCustomers = [];
+let _solarCustId = null;
+let solarChartInstance = null;
+const svStatusColor = {
+  pending:     '#F59E0B',
+  assigned:    '#0284C7',
+  in_progress: '#0D9488',
+  completed:   '#059669',
+  cancelled:   '#EF4444'
+};
+
+async function loadSolar() {
+  try {
+    const d = await api('/api/solar/customers');
+    _solarCustomers = d.success ? d.customers : [];
+    renderSolarCustList();
+    loadDecreasedList();
+
+    if (CU?.role === 'boss') {
+      const cd = await api('/api/users/customers');
+      if (cd.success) {
+        document.getElementById('regCustSel').innerHTML = '<option value="">Select customer...</option>' +
+          cd.customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.phone)})</option>`).join('');
+      }
+    }
+  } catch (err) {
+    console.error('[Admin] Error loading solar systems:', err);
+  }
+}
+
+function renderSolarCustList() {
+  const q = (document.getElementById('solarCustSearch').value || '').toLowerCase();
+  const list = document.getElementById('solarCustList');
+  const filtered = _solarCustomers.filter(c => c.customer_name.toLowerCase().includes(q) || c.customer_phone.includes(q));
+  if (!filtered.length) {
+    list.innerHTML = '<p class="text-muted small text-center py-3">No matching systems found</p>';
+    return;
+  }
+  list.innerHTML = filtered.map(c => `
+    <div class="p-2 rounded-3 border bg-white" style="cursor:pointer" onclick="selectSolarCustomer(${c.customer_id})">
+      <p class="fw-bold mb-0 small text-dark"><i class="bi bi-sun text-warning me-1"></i>${escapeHtml(c.customer_name)}</p>
+      <p class="text-muted mb-0" style="font-size:0.72rem">${escapeHtml(c.customer_phone)} &bull; ${parseFloat(c.capacity_kw).toFixed(1)} kW</p>
+    </div>`).join('');
+}
+
+async function loadDecreasedList() {
+  try {
+    const d = await api('/api/solar/alerts');
+    const card = document.getElementById('decreasedCard');
+    const list = document.getElementById('decreasedList');
+    if (!d.success) return;
+    const active = d.alerts.filter(a => a.status === 'open' || a.status === 'notified' || a.status === 'service_booked');
+    if (!active.length) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    list.innerHTML = active.map(a => `
+      <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background:rgba(255,255,255,0.08);cursor:pointer" onclick="selectSolarCustomer(${a.customer_id})">
+        <div>
+          <p class="text-white fw-bold mb-0 small">${escapeHtml(a.customer_name || 'Customer')}</p>
+          <p class="text-white-50 mb-0" style="font-size:0.7rem">${parseFloat(a.performance_pct).toFixed(0)}% of expected &bull; ${new Date(a.created_at).toLocaleDateString('en-IN')}</p>
+        </div>
+        <span class="badge bg-warning text-dark">${a.status.toUpperCase()}</span>
+      </div>`).join('');
+  } catch (err) {
+    console.error('[Admin] Error loading alerts:', err);
+  }
+}
+
+async function selectSolarCustomer(customerId) {
+  _solarCustId = customerId;
+  const detail = document.getElementById('solarDetail');
+  detail.innerHTML = '<div class="card p-5 text-center text-muted">Loading telemetry data...</div>';
+
+  try {
+    const d = await api('/api/solar/customers/' + customerId);
+    if (!d.success) { detail.innerHTML = `<div class="card p-5 text-center text-danger">${d.error}</div>`; return; }
+    if (!d.system) { detail.innerHTML = '<div class="card p-5 text-center text-muted">No solar system commissioned for this client yet.</div>'; return; }
+
+    const s = d.system;
+    const sum = d.summary;
+    const healthMap = {
+      good:      '<span class="badge bg-success">Optimal</span>',
+      fair:      '<span class="badge bg-primary">Fair</span>',
+      attention: '<span class="badge bg-warning text-dark">Attention Required</span>',
+      no_data:   '<span class="badge bg-secondary">Awaiting Feed</span>'
+    };
+    const trendMap = { improving: '📈 Improving', declining: '📉 Declining', stable: '➡️ Stable', unknown: '' };
+    const perfBadge = d.performancePct === null ? healthMap.no_data
+      : `<span class="fw-bold me-1 text-dark">${d.performancePct}%</span>${healthMap[d.health] || ''}${d.trend && trendMap[d.trend] ? ` <span class="text-muted small">${trendMap[d.trend]}</span>` : ''}`;
+
+    detail.innerHTML = `
+      <div class="card p-4 mb-3">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+          <div>
+            <h5 class="fw-bold mb-1">${s.capacity_kw} kW Monocrystalline Array</h5>
+            <p class="text-muted small mb-0">Commissioned: ${s.install_date ? new Date(s.install_date).toLocaleDateString('en-IN') : '—'} &bull; Benchmark: ${s.expected_daily_kwh} kWh/day</p>
+          </div>
+          <div>${perfBadge}</div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-md-3"><div class="p-2 rounded-3 text-center bg-light border"><div class="fw-bold fs-5">${(sum.dailyProd==null?'Not recorded':sum.dailyProd.toFixed(1))}</div><div class="text-muted" style="font-size:0.7rem">Today's Yield (kWh)</div></div></div>
+          <div class="col-6 col-md-3"><div class="p-2 rounded-3 text-center bg-light border"><div class="fw-bold fs-5">${(sum.dailyCons==null?'Not recorded':sum.dailyCons.toFixed(1))}</div><div class="text-muted" style="font-size:0.7rem">Today's Usage (kWh)</div></div></div>
+          <div class="col-6 col-md-3"><div class="p-2 rounded-3 text-center bg-light border"><div class="fw-bold fs-5">${(sum.monthlyProd==null?'Not recorded':sum.monthlyProd.toFixed(1))}</div><div class="text-muted" style="font-size:0.7rem">Month Yield (kWh)</div></div></div>
+          <div class="col-6 col-md-3"><div class="p-2 rounded-3 text-center bg-light border"><div class="fw-bold fs-5">${(sum.monthlyCons==null?'Not recorded':sum.monthlyCons.toFixed(1))}</div><div class="text-muted" style="font-size:0.7rem">Month Usage (kWh)</div></div></div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-sm btn-outline-primary fw-bold" data-bs-toggle="modal" data-bs-target="#readingModal">
+            <i class="bi bi-graph-up me-1"></i>Add Telemetry Reading
+          </button>
+          <button class="btn btn-sm btn-outline-warning fw-bold" data-bs-toggle="modal" data-bs-target="#maintModal" onclick="prepMaintModal()">
+            <i class="bi bi-tools me-1"></i>Dispatch Service Ticket
+          </button>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-success me-2"></i>Generation vs Consumption (Last 30 Days)</h6>
+        ${d.readings.length ? '<canvas id="solarChart" height="200"></canvas>' : '<p class="text-muted small mb-0">No historical telemetry points recorded yet.</p>'}
+      </div>
+
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3"><i class="bi bi-exclamation-octagon-fill text-warning me-2"></i>Performance Alerts Log</h6>
+        ${d.alerts.length ? d.alerts.map(a => `
+          <div class="d-flex justify-content-between align-items-start p-2 rounded-3 mb-2 bg-light border">
+            <div>
+              <p class="mb-0 small fw-bold text-dark">${escapeHtml(a.message)}</p>
+              <p class="text-muted mb-0" style="font-size:0.7rem">${new Date(a.created_at).toLocaleDateString('en-IN')} &bull; ${parseFloat(a.performance_pct).toFixed(0)}% vs ${parseFloat(a.threshold_pct).toFixed(0)}% threshold</p>
+            </div>
+            <span class="badge" style="background:${a.status === 'resolved' ? '#10B981' : '#F59E0B'}">${a.status.toUpperCase()}</span>
+          </div>`).join('') : '<p class="text-muted small mb-0">No open performance anomalies.</p>'}
+      </div>
+
+      <div class="card p-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Maintenance History</h6>
+        ${d.maintenance.length ? d.maintenance.map(m => `
+          <div class="d-flex justify-content-between align-items-center p-2 rounded-3 mb-2 bg-light border">
+            <div>
+              <p class="mb-0 small fw-bold text-dark">${escapeHtml(m.type)}</p>
+              <p class="text-muted mb-0" style="font-size:0.7rem">${new Date(m.created_at).toLocaleDateString('en-IN')}${m.assigned_name ? ' &bull; ' + escapeHtml(m.assigned_name) : ''}</p>
+            </div>
+            <span class="badge" style="background:${svStatusColor[m.status] || '#999'}">${m.status.replace('_',' ').toUpperCase()}</span>
+          </div>`).join('') : '<p class="text-muted small mb-0">No maintenance tickets recorded.</p>'}
+      </div>`;
+
+    if (d.readings.length) {
+      const ctx = document.getElementById('solarChart').getContext('2d');
+      if (solarChartInstance) solarChartInstance.destroy();
+      solarChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: d.readings.map(r => new Date(r.reading_date).toLocaleDateString('en-IN', { day:'2-digit', month:'short' })),
+          datasets: [
+            {
+              label: 'Production (kWh)',
+              data: d.readings.map(r => parseFloat(r.production_kwh)),
+              backgroundColor: 'rgba(5, 150, 105, 0.75)',
+              borderRadius: 4
+            },
+            {
+              label: 'Consumption (kWh)',
+              data: d.readings.map(r => parseFloat(r.consumption_kwh)),
+              type: 'line',
+              borderColor: '#F59E0B',
+              backgroundColor: 'rgba(245, 158, 11, 0.12)',
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.35
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    const rdField = document.getElementById('rdDate');
+    if (rdField) rdField.value = new Date().toISOString().slice(0, 10);
+  } catch (err) {
+    detail.innerHTML = '<div class="card p-5 text-center text-danger">Failed to load telemetry</div>';
+  }
+}
+
+async function saveReading() {
+  if (!_solarCustId) return;
+  const reading_date = document.getElementById('rdDate').value;
+  const production_kwh = document.getElementById('rdProd').value;
+  const consumption_kwh = document.getElementById('rdCons').value;
+  if (!reading_date || production_kwh === '' || consumption_kwh === '') {
+    showToast('All reading metrics are required', 'danger');
+    return;
+  }
+  try {
+    const d = await api('/api/solar/readings', 'POST', { customer_id: _solarCustId, reading_date, production_kwh, consumption_kwh });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    if (d.success) {
+      bootstrap.Modal.getInstance(document.getElementById('readingModal'))?.hide();
+      if (d.alertCreated) showToast('Performance below threshold — maintenance alert created & customer notified', 'warning');
+      selectSolarCustomer(_solarCustId);
+      loadDecreasedList();
+    }
+  } catch (err) {
+    showToast('Failed to record reading', 'danger');
+  }
+}
+
+async function prepMaintModal() {
+  if (CU?.role === 'boss') {
+    const d = await api('/api/employees');
+    if (d.success) {
+      document.getElementById('mtEmpSel').innerHTML = '<option value="">Unassigned</option>' +
+        d.employees.map(e => `<option value="${e.id}|${escapeHtml(e.name)}">${escapeHtml(e.name)}</option>`).join('');
+    }
+  }
+}
+
+async function saveMaintenance() {
+  if (!_solarCustId) return;
+  const type = document.getElementById('mtType').value;
+  const description = document.getElementById('mtDesc').value.trim();
+  let emp_id = null, emp_name = null;
+  const sel = document.getElementById('mtEmpSel')?.value;
+  if (sel) { [emp_id, emp_name] = sel.split('|'); }
+  try {
+    const d = await api('/api/service/create-for-customer', 'POST', { customer_id: _solarCustId, type, description, emp_id, emp_name });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    if (d.success) {
+      document.getElementById('mtDesc').value = '';
+      bootstrap.Modal.getInstance(document.getElementById('maintModal'))?.hide();
+      selectSolarCustomer(_solarCustId);
+    }
+  } catch (err) {
+    showToast('Failed to dispatch maintenance ticket', 'danger');
+  }
+}
+
+async function registerSolarSystem() {
+  const customer_id = document.getElementById('regCustSel').value;
+  const capacity_kw = document.getElementById('regCapacity').value;
+  const expected_daily_kwh = document.getElementById('regExpected').value;
+  const install_date = document.getElementById('regInstallDate').value;
+  if (!customer_id || !capacity_kw || !expected_daily_kwh) {
+    showToast('Customer, capacity, and expected yield required', 'danger');
+    return;
+  }
+  try {
+    const d = await api('/api/solar/systems', 'POST', { customer_id, capacity_kw, expected_daily_kwh, install_date });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    if (d.success) loadSolar();
+  } catch (err) {
+    showToast('Failed to register system', 'danger');
+  }
+}
+
+// Threshold Modal
+document.getElementById('thresholdModal')?.addEventListener('show.bs.modal', async () => {
+  try {
+    const d = await api('/api/solar/settings');
+    if (d.success) {
+      document.getElementById('thThreshold').value = d.settings.thresholdPct;
+      document.getElementById('thWindow').value = d.settings.windowDays;
+    }
+  } catch (err) {
+    console.error('[Admin] Error fetching settings:', err);
+  }
+});
+
+async function saveThreshold() {
+  const thresholdPct = document.getElementById('thThreshold').value;
+  const windowDays = document.getElementById('thWindow').value;
+  try {
+    const d = await api('/api/solar/settings', 'PUT', { thresholdPct, windowDays });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    if (d.success) bootstrap.Modal.getInstance(document.getElementById('thresholdModal'))?.hide();
+  } catch (err) {
+    showToast('Failed to save threshold', 'danger');
+  }
+}
+
+// Assign Engineer Modal
+document.getElementById('assignEngModal')?.addEventListener('show.bs.modal', async () => {
+  try {
+    const [cd, ed] = await Promise.all([api('/api/users/customers'), api('/api/employees')]);
+    if (cd.success) {
+      document.getElementById('aeCustSel').innerHTML = '<option value="">Select customer...</option>' +
+        cd.customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.phone)})</option>`).join('');
+    }
+    if (ed.success) {
+      document.getElementById('aeEmpSel').innerHTML = '<option value="">Select employee...</option>' +
+        ed.employees.map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${escapeHtml(e.city)})</option>`).join('');
+    }
+  } catch (err) {
+    console.error('[Admin] Error loading assignment choices:', err);
+  }
+});
+
+async function saveAssignment() {
+  const customer_id = document.getElementById('aeCustSel').value;
+  const employee_id = document.getElementById('aeEmpSel').value;
+  if (!customer_id || !employee_id) { showToast('Select both customer and engineer', 'danger'); return; }
+  try {
+    const d = await api('/api/solar/assignments', 'POST', { customer_id, employee_id });
+    showToast(d.message || d.error, d.success ? 'success' : 'danger');
+    if (d.success) bootstrap.Modal.getInstance(document.getElementById('assignEngModal'))?.hide();
+  } catch (err) {
+    showToast('Failed to record assignment', 'danger');
+  }
+}
+
+const phase3BaseLoadBookings=loadBookings;
+loadBookings=async function(filter,el){await phase3BaseLoadBookings(filter,el);for(const row of document.querySelectorAll('#bookingsTbody tr[data-booking-id]')){const b=(window._phase3Bookings||[]).find(x=>Number(x.id)===Number(row.dataset.bookingId));if(!b)continue;row.children[1].append(document.createElement('br'),auditClassificationBadge(b.audit_type,b.admin_review_status,b.admin_review_reason));}};
+
+// Phase 3 operational UI: stored records enter textContent, never executable markup.
+let _profDebounce=null,_activeProfileUserId=null,_addPropUserId=null,_reviewBookingId=null;
+const phase3CrmStages=['lead_captured','site_audit_scheduled','site_audit_completed','proposal_sent','negotiation','closed_won','closed_lost'];
+function phase3Message(error){showToast(error?.message||'The operation could not be completed.','danger');}
+function phase3Empty(host,message){host.replaceChildren(svNode('p','text-muted small p-3',message));}
+function debounceProfiles(){clearTimeout(_profDebounce);_profDebounce=setTimeout(loadProfiles,300);}
+async function loadProfiles(){const host=document.getElementById('profilesTbody');try{const q=document.getElementById('profSearchInput').value.trim(),sort=document.getElementById('profSortSelect').value;const d=await api('/api/users/profiles?'+new URLSearchParams({q,sort}));host.replaceChildren();document.getElementById('profTotalCount').textContent=(d.profiles||[]).length;for(const p of d.profiles||[]){const actions=svNode('div','d-flex gap-1 flex-wrap');actions.append(svButton('360° Profile',()=>openCustomer360(p.id)),svButton('Add Property',()=>openAddPropertyModal(p.id)));svTableRow(host,[`${p.name||'Customer'} · #${p.id}`,`${p.phone||''} ${p.email||''} ${p.state||''}`,Number(p.property_count)||0,Number(p.booking_count)||0,p.solar_capacity_kw==null?'Not installed':p.solar_capacity_kw+' kW',p.subsidy_stage||'No local record',actions]);}if(!host.children.length)svTableRow(host,['No profiles match this search.']);}catch(e){phase3Empty(host,e.message);}}
+async function openCustomer360(id){_activeProfileUserId=Number(id);document.getElementById('c360Name').textContent='Loading...';document.getElementById('c360Meta').textContent='';for(const target of ['c360Overview','c360Properties','c360Bookings','c360Visits','c360Notes'])document.getElementById(target).replaceChildren();new bootstrap.Modal(document.getElementById('customer360Modal')).show();try{const d=await api('/api/users/profile/'+_activeProfileUserId);if(!d.profile)throw Error('Customer profile unavailable');const p=d.profile,c=p.customer||{},properties=p.properties||[],bookings=p.bookings||[],visits=p.visits||[],tickets=p.serviceTickets||[],notes=p.notes||[];document.getElementById('c360Name').textContent=c.name||'Customer';document.getElementById('c360Meta').textContent=`Customer #${c.id} · ${c.phone||''} · ${c.email||''}`;const overview=document.getElementById('c360Overview');for(const [label,value] of [['Role',String(c.role||'customer').toUpperCase()],['Region',c.state||'Not recorded'],['Properties',properties.length],['Site audits',bookings.length],['Service requests',tickets.length],['Installed capacity',p.solarSystem?.capacity_kw==null?'Not recorded':p.solarSystem.capacity_kw+' kW']])overview.append(svNode('p','small',label+': '+value));
+ for(const record of properties)svRecordCard(document.getElementById('c360Properties'),record.property_name,[record.property_type,record.address,`${record.city||''} ${record.pincode||''}`,'Consumer: '+(record.consumer_no||'Not recorded'),'Roof: '+(record.roof_area_sqft??'Not recorded')+' sqft']);
+ for(const b of bookings)svRecordCard(document.getElementById('c360Bookings'),'Booking #'+b.id,[b.service,b.visit_date+' '+b.visit_time,b.status,b.address,b.audit_type||'new_audit',b.admin_review_reason||'']);
+ for(const v of visits)svRecordCard(document.getElementById('c360Visits'),'Visit #'+v.id,[v.visit_purpose,v.status,'Engineer: '+(v.engineer_name||'Unassigned'),v.scheduled_date+' '+v.scheduled_time,'Check-in: '+(v.checkin_time||'Not recorded'),'Check-out: '+(v.checkout_time||'Not recorded'),'Observed capacity: '+(v.structural_capacity_kw??'Not recorded')+' kW',v.customer_notes]);
+ for(const n of notes)svRecordCard(document.getElementById('c360Notes'),n.author_name||'Staff',[n.note||n.content||n.note_text||'',n.created_at]);
+ for(const target of ['c360Properties','c360Bookings','c360Visits','c360Notes'])if(!document.getElementById(target).children.length)phase3Empty(document.getElementById(target),'No records yet.');
+ }catch(e){document.getElementById('c360Name').textContent='Profile unavailable';phase3Empty(document.getElementById('c360Overview'),e.message);phase3Message(e);}}
+async function addCustomerNote(){if(!_activeProfileUserId)return;const input=document.getElementById('c360NewNoteText'),note=input.value.trim();if(!note)return showToast('Enter a note.','danger');try{await api('/api/users/profile/'+_activeProfileUserId+'/notes','POST',{note_text:note});input.value='';await openCustomer360(_activeProfileUserId);}catch(e){phase3Message(e);}}
+function openAddPropertyModal(userId){_addPropUserId=Number(userId);for(const id of ['propName','propAddress','propPincode','propRoof','propBill','propConsumer'])document.getElementById(id).value='';document.getElementById('propType').value='residential';document.getElementById('propCity').value='Ahmedabad';document.getElementById('propState').value='Gujarat';new bootstrap.Modal(document.getElementById('addPropertyModal')).show();}
+async function saveNewProperty(){if(!_addPropUserId)return;const value=id=>document.getElementById(id).value.trim();try{await api('/api/properties','POST',{user_id:_addPropUserId,property_name:value('propName'),property_type:value('propType'),address:value('propAddress'),city:value('propCity'),state:value('propState'),pincode:value('propPincode'),roof_area_sqft:value('propRoof')===''?null:Number(value('propRoof')),monthly_bill:value('propBill')===''?null:Number(value('propBill')),consumer_no:value('propConsumer')||null});bootstrap.Modal.getInstance(document.getElementById('addPropertyModal'))?.hide();await loadProfiles();if(_activeProfileUserId===_addPropUserId)await openCustomer360(_addPropUserId);}catch(e){phase3Message(e);}}
+function auditClassificationBadge(type,status,reason){const node=svNode('span','badge '+({new_audit:'bg-success',repeat_audit:'bg-warning text-dark',duplicate_flagged:'bg-danger',approved_followup:'bg-primary'}[type]||'bg-secondary'),String(type||'new_audit').replaceAll('_',' '));node.title=String(reason||status||'');return node;}
+function openReviewBooking(id,type,reason,fee){_reviewBookingId=Number(id);document.getElementById('revBkId').textContent='#'+id;document.getElementById('revBkReasonText').textContent=reason||'Review this visit before dispatch.';document.getElementById('revBkFee').value=fee??0;document.getElementById('revBkDecisionReason').value='';document.getElementById(type==='duplicate_flagged'?'revOptReject':'revOptFollowup').checked=true;new bootstrap.Modal(document.getElementById('bookingReviewModal')).show();}
+async function submitBookingReview(){const reason=document.getElementById('revBkDecisionReason').value.trim();if(!reason)return showToast('Record the reason for this decision.','danger');try{const d=await api('/api/bookings/'+_reviewBookingId+'/review','PUT',{decision:document.querySelector('input[name="revDecision"]:checked')?.value||'approve',reason,audit_fee:Number(document.getElementById('revBkFee').value)});showToast(d.message||'Review saved','success');bootstrap.Modal.getInstance(document.getElementById('bookingReviewModal'))?.hide();await loadBookings('all',null);}catch(e){phase3Message(e);}}
+async function loadFieldOps(){try{const d=await api('/api/field/admin/visits'),h=document.getElementById('fieldVisitsTbody');for(const [id,key] of [['fops-today','today_visits'],['fops-completed','completed_visits'],['fops-delayed','delayed_visits'],['fops-total','total_visits']])document.getElementById(id).textContent=d.summary?.[key]??0;h.replaceChildren();for(const v of d.visits||[]){const measure=svNode('div','small');measure.append(svNode('p','mb-1','Observed capacity: '+(v.structural_capacity_kw??'Not recorded')+' kW'),svButton('View report',()=>reviewFieldReport(v.id)));if(v.status==='report_submitted'){measure.append(svButton('Review / approve',()=>reviewFieldReport(v.id,'approve')),svButton('Return report',()=>reviewFieldReport(v.id,'return')));}svTableRow(h,['#'+v.id+' '+(v.visit_purpose||''),(v.customer_name||'')+' '+(v.booking_address||''),v.engineer_name||'',v.scheduled_date+' '+v.scheduled_time,v.status,(v.checkin_time||'Not checked in')+' / '+(v.checkout_time||'Not checked out'),measure]);}if(!h.children.length)svTableRow(h,['No dispatched visits yet.']);await loadFieldExpenses();}catch(e){phase3Message(e);}}
+async function reviewFieldReport(id,decision=null){let modalEl=document.getElementById('phase3ReportModal');if(!modalEl){modalEl=svNode('div','modal fade');modalEl.id='phase3ReportModal';modalEl.tabIndex=-1;modalEl.setAttribute('aria-label','Recorded field inspection');const dialog=svNode('div','modal-dialog modal-lg modal-dialog-scrollable'),content=svNode('div','modal-content'),header=svNode('div','modal-header'),close=svNode('button','btn-close');close.type='button';close.dataset.bsDismiss='modal';close.setAttribute('aria-label','Close');header.append(svNode('h5','modal-title','Recorded field inspection'),close);const body=svNode('div','modal-body');body.id='phase3ReportBody';content.append(header,body);dialog.append(content);modalEl.append(dialog);document.body.append(modalEl);}const body=document.getElementById('phase3ReportBody');body.replaceChildren(svNode('p','','Loading...'));new bootstrap.Modal(modalEl).show();try{const d=await api('/api/field/visits/'+Number(id)),v=d.visit;if(!v)throw Error('Visit unavailable');body.replaceChildren();const labels={status:'Status',engineer_name:'Engineer',customer_name:'Customer',booking_address:'Site address',scheduled_date:'Scheduled date',scheduled_time:'Scheduled time',checkin_time:'Check-in',checkout_time:'Check-out',roof_type:'Observed roof type',roof_condition:'Observed roof condition',shading_analysis:'Shading observations',azimuth_degrees:'Observed azimuth (degrees)',structural_capacity_kw:'Observed estimated capacity (kW)',required_materials:'Required materials',safety_hazards:'Safety observations',customer_notes:'Engineer observations',followup_recommendation:'Recommended next step',customer_acknowledged:'Customer acknowledgment',site_photos:'Evidence references',review_notes:'Manager review notes'};for(const [key,label] of Object.entries(labels))body.append(svNode('p','small',label+': '+(v[key]??'Not recorded')));body.append(svNode('p','small text-muted','These are recorded observations, not structural certification or independently verified generation guarantees.'));if(decision&&CU?.role==='boss'){const label=svNode('label','form-label','Review reason / evidence');label.htmlFor='phase3ReportNote';const notes=svNode('textarea','form-control');notes.id='phase3ReportNote';notes.maxLength=5000;notes.required=true;const agree=svNode('input','form-check-input me-2');agree.id='phase3ReportAgree';agree.type='checkbox';const confirmLabel=svNode('label','d-block mt-2','I have reviewed the recorded inspection and evidence.');confirmLabel.htmlFor=agree.id;confirmLabel.prepend(agree);const submit=svButton(decision==='approve'?'Approve reviewed report':'Return for correction',async()=>{if(!agree.checked||!notes.value.trim())return showToast('Review the record, confirm and enter a reason.','danger');await api('/api/field/visits/'+Number(id)+'/review','PUT',{decision,review_notes:notes.value.trim()});bootstrap.Modal.getInstance(modalEl)?.hide();await loadFieldOps();});body.append(label,notes,confirmLabel,submit);}}catch(e){body.replaceChildren(svNode('p','text-danger',e.message));}}
+
+async function loadFieldExpenses(){const d=await api('/api/field/expenses'),h=document.getElementById('fieldExpensesTbody');h.replaceChildren();for(const e of d.expenses||[]){const actions=svNode('div','d-flex gap-1');if(e.status==='pending')actions.append(svButton('Approve',()=>reviewFieldExpense(e.id,'approved')),svButton('Reject',()=>reviewFieldExpense(e.id,'rejected')));svTableRow(h,[e.engineer_name||e.emp_name||'Employee #'+e.emp_id,e.category,'₹'+Number(e.amount).toLocaleString('en-IN')+' / '+(e.distance_km??0)+' km',e.description,e.status,actions]);}if(!h.children.length)svTableRow(h,['No expense claims.']);}
+async function reviewFieldExpense(id,status){const review_notes=prompt('Record your expense review reason:');if(!review_notes?.trim())return;try{await api('/api/field/admin/expenses/'+id,'PUT',{status,review_notes:review_notes.trim()});await loadFieldExpenses();}catch(e){phase3Message(e);}}
+async function loadCrm(){try{const d=await api('/api/crm/deals'),h=document.getElementById('crmTbody');h.replaceChildren();for(const deal of d.deals||[]){const controls=svNode('div','d-flex flex-column gap-1'),select=svNode('select','form-select form-select-sm');select.setAttribute('aria-label','Stage for '+deal.title);for(const stage of phase3CrmStages){const o=svNode('option','',stage.replaceAll('_',' '));o.value=stage;select.append(o);}select.value=deal.stage;controls.append(select,svButton('Record stage',async()=>{const notes=prompt('Record the evidence or reason for this stage change:');if(!notes?.trim())return;try{await api('/api/crm/deals/'+deal.id+'/stage','PUT',{stage:select.value,expected_stage:deal.stage,notes:notes.trim(),loss_reason:select.value==='closed_lost'?notes.trim():undefined});await loadCrm();}catch(e){phase3Message(e);}}));svTableRow(h,['#'+deal.id+' '+deal.title+' / '+(deal.customer_name||'Customer #'+deal.customer_id),'₹'+Number(deal.deal_value||0).toLocaleString('en-IN')+' / '+(deal.rep_name||'Unassigned'),deal.stage.replaceAll('_',' ')+' / '+(deal.next_followup_date||'No date recorded'),controls]);}if(!h.children.length)svTableRow(h,['No sales opportunities yet.']);}catch(e){phase3Empty(document.getElementById('crmTbody'),e.message);}}
+async function createCrmOpportunity(event){event.preventDefault();const f=event.currentTarget;if(!f.reportValidity())return;const v=id=>document.getElementById(id).value.trim();const payload={title:v('crmTitle'),customer_id:Number(v('crmCustomer')),deal_value:Number(v('crmValue')),proposed_kw:Number(v('crmKw')),stage:'lead_captured',next_followup_date:v('crmFollowup')||null,notes:v('crmNotes')||null};if(v('crmRep'))payload.assigned_rep_id=Number(v('crmRep'));try{await api('/api/crm/deals','POST',payload);f.reset();await loadCrm();}catch(e){phase3Message(e);}}
+window.addEventListener('DOMContentLoaded',()=>{document.getElementById('crmCreateForm').addEventListener('submit',createCrmOpportunity);});
+
+// EMPLOYEE WORK ENTRIES
+let cachedWorkEmployees = [];
+const WORK_TYPE_LABELS = { site_visit: 'Site visit', work_note: 'Work note', booking: 'Booking', customer: 'Customer', payment: 'Payment', petrol: 'Petrol / fuel' };
+function todayWorkDate() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+async function loadWorkEntries() {
+  const tbody = document.getElementById('workTbody');
+  if (!tbody) return;
+  try {
+    const qs = new URLSearchParams();
+    if (CU?.role === 'boss') {
+      const fe = document.getElementById('workFilterEmp')?.value;
+      const ft = document.getElementById('workFilterType')?.value;
+      if (fe) qs.set('emp_id', fe);
+      if (ft) qs.set('entry_type', ft);
+    } else {
+      const ft = document.getElementById('workFilterType')?.value;
+      if (ft) qs.set('entry_type', ft);
+    }
+    const d = await api('/api/work' + (qs.toString() ? '?' + qs.toString() : ''));
+    if (CU?.role === 'boss' && Array.isArray(d.employees)) {
+      cachedWorkEmployees = d.employees;
+      const options = '<option value="">All employees</option>' + d.employees.map(e => `<option value="${Number(e.id)}">${escapeHtml(e.name)} · ${escapeHtml(e.designation || 'Staff')} · ${escapeHtml(e.phone || '')}${e.active ? '' : ' (removed)'}</option>`).join('');
+      const filter = document.getElementById('workFilterEmp');
+      if (filter) { const keep = filter.value; filter.innerHTML = options; filter.value = keep; }
+      const picker = document.getElementById('workEmpId');
+      if (picker) {
+        const keep = picker.value;
+        picker.innerHTML = '<option value="">Select employee...</option>' + d.employees.filter(e => e.active).map(e => `<option value="${Number(e.id)}">${escapeHtml(e.name)} · ${escapeHtml(e.designation || 'Staff')} · ${escapeHtml(e.phone || '')}</option>`).join('');
+        picker.value = keep;
+      }
+    }
+    const entries = d.entries || [];
+    const count = document.getElementById('workCount');
+    if (count) count.textContent = entries.length;
+    if (!entries.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No work entries yet. Add the first entry above.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = entries.map(e => {
+      const money = e.amount == null ? '' : '₹' + Number(e.amount).toLocaleString('en-IN');
+      const km = e.distance_km == null ? '' : Number(e.distance_km).toLocaleString('en-IN') + ' km';
+      const amountText = [money, km].filter(Boolean).join(' / ') || '—';
+      return `<tr data-work-id="${Number(e.id)}">
+        <td class="text-nowrap">${escapeHtml(String(e.work_date || '').slice(0, 10))}</td>
+        <td class="boss-only"><strong>${escapeHtml(e.employee_name || '')}</strong><br><small class="text-muted">${escapeHtml(e.employee_designation || '')} · ${escapeHtml(e.employee_phone || '')}</small></td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(WORK_TYPE_LABELS[e.entry_type] || e.entry_type)}</span></td>
+        <td>${escapeHtml(e.title || '')}</td>
+        <td>${escapeHtml(e.customer_name || '—')}${e.customer_phone ? `<br><small class="text-muted">${escapeHtml(e.customer_phone)}</small>` : ''}</td>
+        <td style="max-width:280px">${escapeHtml(e.description || '—')}</td>
+        <td class="text-nowrap">${escapeHtml(amountText)}</td>
+        <td class="text-muted small text-nowrap">${escapeHtml(formatAdminDate(e.created_at))}</td>
+      </tr>`;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${escapeHtml(err.message || 'Failed to load work entries')}</td></tr>`;
+  }
+}
+async function saveWorkEntry(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const alertEl = document.getElementById('workAlert');
+  const val = id => (document.getElementById(id)?.value || '').trim();
+  const payload = {
+    entry_type: val('workType'),
+    work_date: val('workDate') || todayWorkDate(),
+    title: val('workTitle'),
+    customer_name: val('workCustomer'),
+    customer_phone: val('workPhone'),
+    description: val('workDesc')
+  };
+  if (CU?.role === 'boss') {
+    if (!val('workEmpId')) { if (alertEl) alertEl.textContent = 'Choose an employee first.'; return; }
+    payload.emp_id = Number(val('workEmpId'));
+  }
+  if (val('workAmount')) payload.amount = Number(val('workAmount'));
+  if (val('workDistance')) payload.distance_km = Number(val('workDistance'));
+  if (!payload.title) { if (alertEl) alertEl.textContent = 'Enter a title or work summary.'; return; }
+  if (alertEl) alertEl.textContent = 'Saving...';
+  try {
+    const d = await api('/api/work', 'POST', payload);
+    if (alertEl) alertEl.textContent = d.message || 'Work entry saved';
+    form.reset();
+    document.getElementById('workDate').value = todayWorkDate();
+    showToast(d.message || 'Work entry saved', 'success');
+    await loadWorkEntries();
+  } catch (err) {
+    if (alertEl) alertEl.textContent = err.message || 'Could not save work entry';
+    showToast(err.message || 'Could not save work entry', 'danger');
+  }
+}
+window.addEventListener('DOMContentLoaded', () => {
+  const dateInput = document.getElementById('workDate');
+  if (dateInput && !dateInput.value) dateInput.value = todayWorkDate();
+});
+
+// INITIALIZATION
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const { user } = await api('/api/auth/me');
+    if (!user || (user.role !== 'boss' && user.role !== 'employee')) {
+      window.location.href = 'login.html';
+      return;
+    }
+    CU = user;
+    const label = user.role === 'boss' ? '👑 Executive / Boss' : '👷 ' + user.name;
+    document.getElementById('sideRoleLabel').textContent = label;
+    document.getElementById('adminRoleBadge').textContent = label;
+
+    if (user.role !== 'boss') {
+      document.querySelectorAll('.boss-only, .boss-tab').forEach(el => el.style.display = 'none');
+      showSec('work', document.getElementById('navWork'));
+    }
+    if (user.role === 'boss') loadStats();
+  } catch (err) {
+    console.error('[Admin] Init error:', err);
+  }
+});
+</script>
+<div class="modal fade" id="bookingReviewModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-3 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <div>
+          <h5 class="modal-title fw-bold"><i class="bi bi-shield-exclamation text-warning me-2"></i>Audit Booking Review</h5>
+          <p class="small text-muted mb-0">Booking <span id="revBkId" class="fw-bold text-dark"></span></p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-warning py-2 px-3 small rounded-3 mb-3" id="revBkReasonText">
+          Reason text
+        </div>
+
+        <label class="form-label fw-semibold" for="revBkFee">Review Decision</label>
+        <div class="d-flex flex-column gap-2 mb-3">
+          <label class="d-flex align-items-center p-2 rounded-3 border cursor-pointer hover-bg">
+            <input type="radio" name="revDecision" id="revOptFollowup" value="approved_followup" class="form-check-input me-2">
+            <div>
+              <span class="fw-semibold text-primary">Approve as Paid Follow-Up / Re-Audit</span>
+              <small class="d-block text-muted">Record an agreed follow-up fee; this does not collect a payment</small>
+            </div>
+          </label>
+          <label class="d-flex align-items-center p-2 rounded-3 border cursor-pointer hover-bg">
+            <input type="radio" name="revDecision" id="revOptApprove" value="approve" class="form-check-input me-2">
+            <div>
+              <span class="fw-semibold text-success">Approve Free / Standard Audit</span>
+              <small class="d-block text-muted">Grant waiver or treat as fresh property survey (₹0 fee)</small>
+            </div>
+          </label>
+          <label class="d-flex align-items-center p-2 rounded-3 border cursor-pointer hover-bg">
+            <input type="radio" name="revDecision" id="revOptReject" value="reject" class="form-check-input me-2">
+            <div>
+              <span class="fw-semibold text-danger">Reject Duplicate / Invalid Request</span>
+              <small class="d-block text-muted">Cancel this booking slot and notify customer</small>
+            </div>
+          </label>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Audit Fee (₹)</label>
+            <input type="number" class="form-control" id="revBkFee" value="0" min="0">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="revBkDecisionReason">Decision Note</label>
+            <input type="text" class="form-control" id="revBkDecisionReason" placeholder="e.g. Second visit for terrace extension">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-warning fw-bold px-4" onclick="submitBookingReview()">
+          <i class="bi bi-check2-circle me-1"></i>Confirm Decision
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="customer360Modal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content rounded-4 p-3 shadow-lg border-0">
+      <div class="modal-header border-0 pb-2">
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+              <i class="bi bi-person-fill fs-4"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold mb-0" id="c360Name">Customer Name</h5>
+              <p class="small text-muted mb-0" id="c360Meta">Customer ID • Phone • Joined</p>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-2">
+        <!-- Tabs -->
+        <ul class="nav nav-pills mb-3 border-bottom pb-2 gap-2" id="c360Tab" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active rounded-pill px-3 py-1 small" data-bs-toggle="pill" data-bs-target="#tab-c360-overview" type="button">
+              <i class="bi bi-grid-fill me-1"></i>Overview
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link rounded-pill px-3 py-1 small" data-bs-toggle="pill" data-bs-target="#tab-c360-properties" type="button">
+              <i class="bi bi-buildings-fill me-1"></i>Properties
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link rounded-pill px-3 py-1 small" data-bs-toggle="pill" data-bs-target="#tab-c360-bookings" type="button">
+              <i class="bi bi-calendar3 me-1"></i>Audits &amp; Bookings
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link rounded-pill px-3 py-1 small" data-bs-toggle="pill" data-bs-target="#tab-c360-visits" type="button">
+              <i class="bi bi-geo-alt-fill me-1"></i>Field Visits
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link rounded-pill px-3 py-1 small" data-bs-toggle="pill" data-bs-target="#tab-c360-notes" type="button">
+              <i class="bi bi-chat-left-dots-fill me-1"></i>Internal Notes
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="c360TabContent">
+          <!-- Overview -->
+          <div class="tab-pane fade show active" id="tab-c360-overview">
+            <div id="c360Overview"></div>
+          </div>
+
+          <!-- Properties -->
+          <div class="tab-pane fade" id="tab-c360-properties">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold mb-0">Registered Premises / Roofs</h6>
+              <button class="btn btn-sm btn-outline-primary" onclick="openAddPropertyModal(_activeProfileUserId)">
+                <i class="bi bi-plus-lg me-1"></i>Add Property
+              </button>
+            </div>
+            <div id="c360Properties"></div>
+          </div>
+
+          <!-- Bookings -->
+          <div class="tab-pane fade" id="tab-c360-bookings">
+            <h6 class="fw-bold mb-2">Site Audit &amp; Booking History</h6>
+            <div id="c360Bookings"></div>
+          </div>
+
+          <!-- Field Visits -->
+          <div class="tab-pane fade" id="tab-c360-visits">
+            <h6 class="fw-bold mb-2">Dispatched Field Audits &amp; Technical Reports</h6>
+            <div id="c360Visits"></div>
+          </div>
+
+          <!-- Internal Notes -->
+          <div class="tab-pane fade" id="tab-c360-notes">
+            <div class="card p-3 border mb-3">
+              <label class="form-label fw-semibold small text-muted" for="c360NewNoteText">Add Note / Log Call / Follow-up Comment</label>
+              <textarea class="form-control mb-2" id="c360NewNoteText" rows="2" placeholder="e.g. Spoke with customer, agreed on 5kW system pending DISCOM sanction..."></textarea>
+              <div class="text-end">
+                <button class="btn btn-sm btn-primary" onclick="addCustomerNote()">
+                  <i class="bi bi-send-fill me-1"></i>Post Internal Note
+                </button>
+              </div>
+            </div>
+            <div id="c360Notes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="addPropertyModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 p-3 shadow-lg border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-buildings-fill text-primary me-2"></i>Add Customer Property</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2 mb-2">
+          <div class="col-8">
+            <label class="form-label fw-semibold" for="propName">Property Nickname</label>
+            <input type="text" class="form-control" id="propName" placeholder="e.g. Main Residence, Farmhouse">
+          </div>
+          <div class="col-4">
+            <label class="form-label fw-semibold" for="propType">Type</label>
+            <select class="form-select" id="propType">
+              <option value="residential">Residential</option>
+              <option value="commercial">Commercial</option>
+              <option value="factory">Factory</option>
+              <option value="farm">Farm</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold" for="propAddress">Street Address</label>
+          <input type="text" class="form-control" id="propAddress" placeholder="House/Plot no, Building, Street">
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label fw-semibold" for="propCity">City</label>
+            <input type="text" class="form-control" id="propCity" value="Ahmedabad"><label for="propState" class="form-label mt-2">State</label><input id="propState" class="form-control" value="Gujarat" maxlength="100">
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold" for="propPincode">Pincode</label>
+            <input type="text" class="form-control" id="propPincode" placeholder="380015">
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <label class="form-label fw-semibold" for="propRoof">Roof Area (sqft)</label>
+            <input type="number" class="form-control" id="propRoof" placeholder="800">
+          </div>
+          <div class="col-4">
+            <label class="form-label fw-semibold" for="propBill">Monthly Bill (₹)</label>
+            <input type="number" class="form-control" id="propBill" placeholder="4500">
+          </div>
+          <div class="col-4">
+            <label class="form-label fw-semibold" for="propConsumer">Consumer No.</label>
+            <input type="text" class="form-control" id="propConsumer" placeholder="10-digit DISCOM">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary fw-bold px-4" onclick="saveNewProperty()">
+          <i class="bi bi-save2-fill me-1"></i>Save Property
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SET EMPLOYEE PASSWORD (ADMIN DIRECT CONTROL) -->
+<div class="modal fade" id="modalSetEmpPassword" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:20px;border:1px solid rgba(0,0,0,0.08);box-shadow:0 20px 60px rgba(0,0,0,0.25)">
+      <div class="modal-header border-0 pb-0">
+        <div>
+          <span class="badge bg-warning text-dark mb-1"><i class="bi bi-shield-lock-fill me-1"></i>ADMIN ACCESS</span>
+          <h5 class="modal-title fw-bold">Set Employee Password</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body py-3">
+        <input type="hidden" id="sepEmpId">
+        <div class="p-3 bg-light rounded-3 mb-3 border">
+          <div class="fw-bold text-dark" id="sepEmpName">—</div>
+          <small class="text-muted" id="sepEmpPhone">—</small>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-secondary" for="sepPassword">Enter New Password *</label>
+          <div class="input-group">
+            <input type="text" class="form-control" id="sepPassword" placeholder="e.g. Employee@2026" autocomplete="off">
+            <button class="btn btn-outline-secondary" type="button" onclick="suggestEmpPassword()" title="Generate random password">
+              <i class="bi bi-magic me-1"></i>Suggest
+            </button>
+          </div>
+          <small class="text-muted" style="font-size:0.75rem">Minimum 12 characters (maximum 72 bytes). You can set any password you choose.</small>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="sepMustChange">
+          <label class="form-check-label small" for="sepMustChange">
+            Require employee to change password on first login (optional)
+          </label>
+        </div>
+        <div id="sepAlert" class="alert d-none py-2 mb-0" role="alert"></div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary btn-sm fw-bold px-3" onclick="saveEmployeeManualPassword()">
+          <i class="bi bi-check2-circle me-1"></i>Set Password
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CHANGE ADMIN PASSWORD -->
+<div class="modal fade" id="modalAdminPassword" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:20px;border:1px solid rgba(0,0,0,0.08);box-shadow:0 20px 60px rgba(0,0,0,0.25)">
+      <div class="modal-header border-0 pb-0">
+        <div>
+          <span class="badge bg-danger mb-1"><i class="bi bi-shield-fill-check me-1"></i>SECURITY</span>
+          <h5 class="modal-title fw-bold">Change Admin Security Password</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body py-3">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-secondary" for="adminNewPass">New Admin Password *</label>
+          <input type="password" class="form-control" id="adminNewPass" placeholder="Enter new password (min 12 characters)" autocomplete="new-password">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-secondary" for="adminConfirmPass">Confirm New Password *</label>
+          <input type="password" class="form-control" id="adminConfirmPass" placeholder="Re-enter new password" autocomplete="new-password">
+        </div>
+        <div id="adminPassAlert" class="alert d-none py-2 mb-0" role="alert"></div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-warning btn-sm fw-bold px-3" onclick="saveAdminPassword()">
+          <i class="bi bi-lock-fill me-1"></i>Update Password
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: APPROVE STAFF ACCESS REQUEST -->
+<div class="modal fade" id="modalApproveStaff" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:20px;border:1px solid rgba(0,0,0,0.08);box-shadow:0 20px 60px rgba(0,0,0,0.25)">
+      <div class="modal-header border-0 pb-0">
+        <div>
+          <span class="badge bg-success mb-1"><i class="bi bi-person-check me-1"></i>STAFF ACCESS</span>
+          <h5 class="modal-title fw-bold">Approve Staff Request</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body py-3">
+        <input type="hidden" id="reqApproveId">
+        <div class="p-3 bg-light rounded-3 mb-3 border">
+          <div class="fw-bold text-dark" id="reqApproveName">—</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-secondary" for="reqRole">Role *</label>
+          <select class="form-select" id="reqRole">
+            <option value="employee">Employee (Field Engineer / Staff)</option>
+            <option value="boss">Boss (Full Admin)</option>
+          </select>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-secondary" for="reqDesignation">Designation</label>
+            <input type="text" class="form-control" id="reqDesignation" placeholder="Field Engineer" maxlength="100">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-secondary" for="reqDepartment">Department</label>
+            <input type="text" class="form-control" id="reqDepartment" placeholder="Solar PV" maxlength="100">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-secondary" for="reqCity">City</label>
+            <input type="text" class="form-control" id="reqCity" placeholder="Ahmedabad" maxlength="50">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-secondary" for="reqSalary">Monthly Salary (₹)</label>
+            <input type="number" class="form-control" id="reqSalary" placeholder="0" min="0">
+          </div>
+        </div>
+        <div id="reqApproveAlert" class="alert d-none py-2 mt-3 mb-0" role="alert"></div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-success btn-sm fw-bold px-3" onclick="submitApproveStaffRequest()">
+          <i class="bi bi-check2-circle me-1"></i>Approve and Allow Sign In
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
