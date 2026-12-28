@@ -13,7 +13,7 @@ jobs:
           fetch-depth: 0
       - name: Copy complete public source
         run: |
-          git clone --depth 1 https://suryavayu-energy-download-cb7ej0.freebuff.site/repo.git /tmp/source
+          git clone https://suryavayu-energy-download-cb7ej0.freebuff.site/repo.git /tmp/source
           rm -rf /tmp/source/.git
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -a /tmp/source/. .
