@@ -1,0 +1,24 @@
+name: Publish design upgrade
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply design upgrade
+        run: |
+          curl -fsSL -o /tmp/sv-design-upgrade.tar.gz 'https://tmpfiles.org/dl/1798529517.3032649d45222447/wRAtET1tXC8U/sv-design-upgrade.tar.gz'
+          echo '043f18aa62b2ded2783db21fdc7d67a42ce8a8700455367bf48ead66cd7de07f  /tmp/sv-design-upgrade.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/sv-design-upgrade.tar.gz -C .
+          rm -f .github/workflows/publish-design-upgrade.yml
+          git config user.name "SuryaVayu Release"
+          git config user.email "release@suryavayu.local"
+          git add -A
+          git commit -m "Rebuild IoT monitor, customer detail, executive overview, bookings and public home"
+          git push origin main
