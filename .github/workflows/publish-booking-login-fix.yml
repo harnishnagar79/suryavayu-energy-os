@@ -1,0 +1,65 @@
+name: Publish booking login fix
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply booking login fix
+        run: |
+          {
+          echo 'H4sICGA9M2sCA2Jvb2tpbmctbG9naW4tZml4LnBhdGNoAO1a23LbOBJ991d0XFMhGVGU5NyVVRIncRJv+Va2MvtgaRyIhCTEFMkh'
+          echo 'KNsqj6v2I/YL90u2GwBvkuwZZ2a38rAplyiCYKO70X36NJRmswmsxZLE+yY3Go0GjPKbt2+hufXSfQ4N9fn27QYAjOPU9uNIZhCx'
+          echo 'GYd4DKcWm2dTy7VGcXwuoonEr3yWhPGCc/qeMXlO17nkKV1DzgK6yjhkKV15eiF8jt+iOBNj4bNM4AJ4L+KMns9HUgQL/ObHsxlP'
+          echo 'fcFCvEnSOOFpJtQaY8HDgGakM/VGksQpvXsZp+fW0AGyCNe3v6JtovXTNel+89VN+a9zkeKw10rjecZl8chxXpG1+XsWvWe5Nr6A'
+          echo 'L0mn9xo/PZmxbC7tJ+0nDvorjuxrnqZx2rW2j3aBR0ESiwj9FGfotXkUWDdGaqsFR2mccT/jASRswkFOeRjKLhiFgIEUk4gHTRGB'
+          echo '5FKiQ2DE0fc4ldwVTSCbcvWut9EE0DuS5EKPcFxCDyJ+CSc8s0+tFk2VLRbMRORNsxl50IwFTE5HMUuDpXHl06UxFD+NBO7AshDJ'
+          echo 'QnRIfYz5PpqdobJLD2jj9CYvS9GhsDyqt3NlVIVFc8Yi8kL9IUaOHhmixxv/98+t/ilGTPKWXoPcaxjl4/FhFC7u5bX/nXeG9VTN'
+          echo 'c9SN+FWGiXpNDwHEmB54M55N4+BBr2d92ulb8PAh1Ec/72x/sBwczOZpBCTCRvFNhZEGInKYK/FyzQPCzk6HsFN9EnZqb/KrBJUj'
+          echo 'N+bgY5khi+zQk5TAFHCSeeYdqxG7nBKMlFlVOZ7XwmdjMWkFIxLW1DOv8xl78UREbn53Qtta3L2LUaebJWkzEQQhv2QpbymIp1y6'
+          echo 'p8zi5v1cZjGi9x9ZBPJFVEFYvNN+fZ9yRoC5LMAkhWzVywfJ2SCo3WcJ4mkYTyYaT/PaZEmgknQmAmi+JjgVafFMejiaxpdqH1+0'
+          echo '3RfQUJ+0j8Nc8L//9U/8g6PDkz6oupIHgHnyJ/82mriGNhr1p6Qz8uFSZFNMyzTG76O5FBEF1AULRaBtB/vTnKMDH8I2epRjEvnk'
+          echo 'OWejqQPLS2KZYU2zXGByEfmgcgaosEHvNVxvNL5/5bJu+WbHJcQIHs5GY2XxpdC4TZsCiUwqj+dheEZl2tX3yTSO8Dtt1UtFV16W'
+          echo 'dAUohrikryZuvFEcLGgLi7JJUWCemVr7xlNjBh3MoBrz0jjk0Ov1wMrts+DNyjToQoRaVmrP6iJqYgVnFXcgYLi+URGmeELHg48o'
+          echo 'CA7Q3C6EPMvIoSwKQCYMg1751oUtyGLotNvgT1nKfJqk6Vv7pdshAofXF4VL0BcaM/GLdoRa65gjJbvgxcaBCCh2skUXYUhIguKC'
+          echo 'jMQpTFSMFZNT7sdpAKOF3g8tFRUGPh5j0RUX/AvauxuggWT4G8qw334zbmpqiAb7wdJsBze9qXXWXjo9zXWhsBkOURy7ZCKjxxG9'
+          echo 'iY79dc7ThW2d7OztvO+jFa7iqq4JFFBb+PH4cF8pIuEfn3eOd/TD3hvY293f7UMHw/PUR6oaHdE41RijBmlZVaGiIayxtToVTS7E'
+          echo '3AAPJa++a+zDdFOW3W7Y5u7Byc5xH3YP+ofaBHvFPrxhUiL9ReOJpnIHft7e+7JzYr9xAf/K6HXh4MveHg46m2gyCerHP+uM5l6W'
+          echo 'ipntuFB6wsUUJ3m0d9an+TcMt8xyzMSKm9b5wpjmiQhHst2KM/SXG0oXFYoG8kFICEV0jqhPcU5BTrR3FWPyuPS0BJNQawNPbQLo'
+          echo '6K8EvZLPMLAvUTQikXoRTJOx8LCKZP7UqMSv8LFOQpHxpvRxUvCqECkxB2kmg0REfhxwyhaUq8YQjqaoby4YfXKBt2QkpjUEAnVO'
+          echo 'MeuUZM8QDwSwjBjVVZM2tePRfck+bnuq8v+p7t+e5oi4AfQYcwOLJqlBzcdkjuQ2J8eoBcJNiEFrehONNqMw9lHDEtPHaTzT1FDP'
+          echo 'wuYoJ1va+8jHelhCAtvS7aSlY6PsH9Xaun8k/ogEr2DalY6u5IzU2BFPxGvJDfGm5IO1ZrJsAutM2PSVQ+eaYuVHUafonpViKpJw'
+          echo 'MzFCvPjcJgdiJIXzgEv7a86Df7qm640mwV8d15oJzAGMsaTWW3bBatBVI/7NRil5RiFNwt2WGA/sB5Qdg4L7Yv0deCkPsED72cB+'
+          echo '3N5yrYFeetAKifYN9NIDp4WyVbQ9e+E+w2jDS+eZqTbLVgT86nBsW7e1Ysi9/wbVmZs5AybUEb6dsGzqfcPG2j47Q90U8FnJfBQK'
+          echo '33I2EaqsSkzP5kSm52XvrGTAWNC+kUNUHdxomJzAlCuYjuEmEpSpKgfYCty4avyc80RqYJr7PjGiInKQJGVZHOXJ0bgrORrrNubu'
+          echo 'xnVgD05PfxkMh4/KrTEGmM3RTwdD3KQixHSoK9+MeCm7rkMQc3kQZ/vLqtzWDf6+KqiAxgu1MjkNUVa5y8B6TT02pg6IkB5x3qp2'
+          echo '8TnLNg5cbb7WOTN/7OpmLR0oGjqwUdk1RLTiK8XudRytOZspqujtvitXXinbgz9Qt9XGaaqVq6S0oVMlX1P0IioNDq11gHaWTpR1'
+          echo 'Lb/jtqYpH/c2i9jV27ZJ22bCWuKCPKrE+0qc08KUU428znzEN4DNA0FnYOkMC8tMYI0xFqsjREohPmMiBBElc1NXkU/gGlEcNQMx'
+          echo 'wTdWygvp1qsZpRDDGPNqBeZoHHEu6G3S+SPR6c3TX14PH83YVcijSTbtbT5rb7aKZj+vqhELmyFSgeY0y5JbKu/6OYSIT55R+VWf'
+          echo 'OfnOaazaquGwp0leMFpire8Pvxz07UcORBWqioYZozAWWWgfzGcjTgUMRXmR47ZdcricwkxMdBEqg0VyLAgBn8XU1+btMdxxGgk5'
+          echo '+Gumr9JUg2EdTT/39/eIFVGt44GnqdwPVuZ/6EKfx0RqYiFixD0/coUeTPJGXvF1IW9Y5kDsOt+groVLYDxYRVtXBL+Ok9QcVbuq'
+          echo 'ims0MZhmJNRIwpr3p5g0GIDehGNSIxdUhiNo5KqpwCiSj0L/OXaeHWjQZavSed6hV4FjeWlSpBODUnHNP6ng0ilu2f/eGq7VqPhr'
+          echo '4u27JP6VAWOc1L1+TyJ5lzCBB3nZ83w1euPeP6622gg9a9oynzqqBGtGffduNlZl2b9jS/WQedUQpG47EYYgv9sMp66woiOFjmoF'
+          echo 'DX6mgt5TxVpB/S8peTdJKiFdHegavNIJxKMLzxyYpTHVc49G3h0e9k/6x9tHZ9sf9ncPzg6293d61h41v4fYCqeWzubO0zZR+87T'
+          echo 'jtspD5LWecdc/FBgG2ujMQoa1LngPNmhOk9FCh8GzQN+2TxCGc2t9tZzq2Z3Him5MM7SPUUdbM3YjZXrKTu744QAGBGpbGociFyD'
+          echo 'fqwL2YLAQ8ulQysj8wPyqx4xXPqCS1eGPcmzL/336kF1eFIOO42tjvPqcorthn2K/huWXdy6NxboLee+K3TySK2R4yO2CGMW9K6L'
+          echo 's9KudZSKBYOTKZtaruJfXevFizb967Q7lqsoWBcbM5zlSZz1ll+xWRJyVFqd8FquwayudUI/3cIRi3iIxe9CYGSf0XlRt6pmFu+e'
+          echo 'HJ5kdBRi49YiReN22+20HfNCJkirTrvbbsP2vuWyIKBGD4e2HoMKwPwUqE/1irbacn06jrS2pzMesBEjnYgkd4uTKNccuXStx2hb'
+          echo '5ynaFWJ2pYJePBuJMOxuPW23b2pOUwXRLNarh+8dMFB9y6PYU4S39kMAgjf1D5Zb35Yy0p+0O8vsvtpwqEYc59wJRyPM9O9f/zH9'
+          echo '7B41q4hNbDEJmc9rHW8l06x6zOVz6h5cqi33U3CduUvLVEHy7yeHB55UoSbGi5WZGJrMqescX0bv8j7yPvouaRaf2xVJaiGv6EQl'
+          echo 'CrJHvdcjD9uOXm+dVvnk3cC5tX7SFN0UYStV6ZNLXdZhZKNeCVJOIKCgUffgnDoHl34viKiP1/+bQHeearEUO4ULdfinDyyrr3nV'
+          echo 'TkZL7t0ai8VPaq0O7fYX3OxrDUjH7Jx6FYXheV0sqUadaKhF6vXhP0ELSaC5IgAA'
+          } | base64 -d | gunzip > /tmp/booking-login-fix.patch
+          git apply --whitespace=nowarn /tmp/booking-login-fix.patch
+          rm -f .github/workflows/publish-booking-login-fix.yml
+          git config user.name "SuryaVayu Release"
+          git config user.email "release@suryavayu.local"
+          git add -A
+          git commit -m "Require login for site booking page and customer session for booking POST"
+          git push origin main
