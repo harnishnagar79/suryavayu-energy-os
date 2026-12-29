@@ -80,7 +80,7 @@ router.post('/password-login',limit,accountLimit,async(req,res)=>{
   const phone=phoneNumber(req.body.phone),password=req.body.password;
   if(!phone || typeof password!=='string' || Buffer.byteLength(password)>72)return res.status(400).json({error:'Enter your registered mobile number and password'});
   try {
-    const [[user]]=await db.query("SELECT u.*,e.active,e.must_change_password FROM users u LEFT JOIN employees e ON e.user_id=u.id WHERE u.phone=? AND u.role IN ('boss','employee') LIMIT 1",[phone]);
+    const [[user]]=await db.query("SELECT u.*,e.active,e.must_change_password,e.work_role,e.designation FROM users u LEFT JOIN employees e ON e.user_id=u.id WHERE u.phone=? AND u.role IN ('boss','employee') LIMIT 1",[phone]);
     // Always perform a bcrypt operation to reduce account-existence timing differences.
     const hash=user?.password||DUMMY_HASH;
     const match=await bcrypt.compare(password,hash);
@@ -95,7 +95,7 @@ router.post('/password-login',limit,accountLimit,async(req,res)=>{
       return res.status(401).json({error:'Invalid credentials or unavailable account'});
     }
     if(!user.password || !match || (user.role==='employee'&&!user.active))return res.status(401).json({error:'Invalid credentials or unavailable account'});
-    await login(req,user);res.json({success:true,user:req.session.user,redirect:'pages/admin.html',mustChangePassword:!!user.must_change_password,csrfToken:req.session.csrfToken});
+    await login(req,user);const platform=require('../services/platform');const staffRole=user.role==='boss'?'boss':platform.normalizeRole(user.work_role,user.designation);res.json({success:true,user:req.session.user,redirect:user.role==='boss'?'pages/admin.html':'pages/'+platform.pageForRole(staffRole),workRole:staffRole,mustChangePassword:!!user.must_change_password,csrfToken:req.session.csrfToken});
   }catch(error){safeError('password_login',error);res.status(500).json({error:'Authentication unavailable'});}
 });
 router.get('/me',(req,res)=>res.json({user:req.session?.user||null}));

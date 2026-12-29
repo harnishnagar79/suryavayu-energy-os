@@ -3,165 +3,152 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Government Clean Energy Subsidies — SuryaVayu</title>
-<meta name="description" content="Planning guidance and local application tracking for PM Surya Ghar Muft Bijli Yojana and GEDA schemes."/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<title>PM Surya Ghar Subsidy — SuryaVayu</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="../css/style.css" rel="stylesheet"/>
+<style>
+.sub-hero{background:linear-gradient(135deg,#06170f,#0c3d2b);color:#fff;border-radius:22px;padding:34px;position:relative;overflow:hidden}
+.sub-hero:after{content:'';position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.25),transparent 70%)}
+.sub-hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.9rem,4.5vw,3rem);letter-spacing:-.04em}
+.sub-rate{background:#fff;border:1px solid var(--sv3-line);border-radius:16px;padding:18px;height:100%;text-align:center}
+.sub-rate .amt{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:#0b7a52;line-height:1.1}
+.sub-rate .kw{font-size:.78rem;font-weight:800;color:#44594d;margin-bottom:4px}
+.sub-step{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--sv3-line);border-radius:14px;padding:14px;height:100%}
+.sub-step b{width:28px;height:28px;border-radius:8px;background:#eaf6ef;color:#0b7a52;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:.8rem}
+.sub-step .day{font-size:.65rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0b7a52}
+.sub-doc{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;color:#486054;padding:7px 0;border-bottom:1px dashed #edf3ef}
+.sub-doc i{color:#0b7a52}
+.sub-note{background:#fff7e7;border:1px solid #f8dba5;color:#8a5a08;border-radius:11px;padding:10px 12px;font-size:.78rem;font-weight:700}
+@media(max-width:800px){.sub-hero{padding:24px 18px}}
+</style>
 </head>
-<body style="background:var(--sv-bg);min-height:100vh">
-
-<div id="navbarMount" data-theme="light"></div>
-
-<div class="container py-5" style="padding-top:110px!important;max-width:780px">
-  <div class="text-center mb-4">
-    <span class="section-badge badge-amber"><i class="bi bi-bank2 me-1"></i>RESIDENTIAL SUBSIDY INFORMATION</span>
-    <h2 class="fw-bold mb-2">Check Potential Residential CFA</h2>
-    <p class="text-muted small mb-0">Eligible households may receive government assistance after the official application, installation and approval process. This app records manual assistance only.</p>
-  </div>
-
-  <!-- HERO SUBSIDY SHOWCASE -->
-  <div class="card mb-4 p-4 p-md-5 text-white" style="background:linear-gradient(135deg,#072419 0%,#0D3B2A 50%,#B45309 100%);border:none;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
-    <div class="row align-items-center g-4">
-      <div class="col-md-8">
-        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold mb-2">FLAGSHIP CENTRAL SCHEME</span>
-        <h3 class="fw-bold mb-1" style="font-family:'Syne',sans-serif">PM Surya Ghar Yojana</h3>
-        <p class="text-white-75 small mb-3">Conditional central assistance for eligible residential installations, subject to current scheme, DISCOM and approval requirements.</p>
-        <div class="d-flex align-items-baseline gap-2">
-          <span class="fw-bold" style="font-size:2.8rem;font-family:'Syne',sans-serif;color:var(--sv-gold-light);line-height:1">₹78,000</span>
-          <span class="text-white-50 small">General-category household cap</span>
-        </div>
-      </div>
-      <div class="col-md-4 text-center text-md-end">
-        <div class="p-3 rounded-4 d-inline-flex align-items-center justify-content-center" style="background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);width:100px;height:100px">
-          <i class="bi bi-shield-fill-check display-4 text-warning"></i>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCHEME 1: PM SURYA GHAR -->
-  <div class="card mb-3 p-4" style="border-radius:20px">
-    <div class="d-flex justify-content-between align-items-start mb-3">
-      <div>
-        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 mb-2">CENTRAL INCENTIVE</span>
-        <h5 class="fw-bold mb-1">PM Surya Ghar: Muft Bijli Yojana</h5>
-        <div class="fw-bold fs-4 text-success" style="font-family:'Syne',sans-serif">₹30,000 to ₹78,000</div>
-      </div>
-      <button class="btn btn-outline-warning btn-sm fw-bold px-3" onclick="showToast('Redirecting to National PM Surya Ghar Portal...','info');window.open('https://pmsuryaghar.gov.in/','_blank')">
-        <span>Apply on Portal</span> <i class="bi bi-box-arrow-up-right"></i>
-      </button>
-    </div>
-    <p class="text-muted small mb-3">
-      ₹30,000 per kW for first 2 kW systems, plus ₹18,000 for the 3rd kW (capped at ₹78,000 for 3 kW and above). Fractional eligible capacity is prorated: 1.5 kW → ₹45,000 and 2.5 kW → ₹69,000 in general states. Special-category rates differ. Eligibility, DCR modules and official commissioning requirements apply; commercial/industrial consumers do not receive household CFA.
-    </p>
-    <div class="d-flex gap-2 flex-wrap">
-      <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1 text-success"></i>Check state-specific conditions</span>
-      <span class="badge bg-light text-dark border"><i class="bi bi-house me-1 text-primary"></i>Residential Rooftop</span>
-      <span class="badge bg-light text-dark border"><i class="bi bi-lightning-charge me-1 text-warning"></i>Based on eligible DC capacity</span>
-    </div>
-  </div>
-
-  <div class="card p-4 mb-3"><a class="btn btn-primary" href="subsidy-manage.html">Manage my application / Review applications</a><p class="small text-muted mt-2 mb-0">Local assistance records are separate from official portal submission and approval. Rates checked against the MNRE July 2025 guideline on 23 October 2026; later amendment text remains unverified. Confirm current rules before submitting.</p><a class="small" href="https://cdnbbsr.s3waas.gov.in/s3716e1b8c6cd17b771da77391355749f3/uploads/2025/07/202507081690964295.pdf" target="_blank" rel="noopener">MNRE guideline and proportional examples</a></div>
-  <!-- SCHEME 2: GEDA STATE SUBSIDY -->
-  <div class="card mb-3 p-4" style="border-radius:20px">
-    <div class="d-flex justify-content-between align-items-start mb-3">
-      <div>
-        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 mb-2">GUJARAT ENERGY DEVELOPMENT AGENCY</span>
-        <h5 class="fw-bold mb-1">Check current Gujarat assistance</h5>
-        <div class="fw-bold fs-4 text-success" style="font-family:'Syne',sans-serif">Current eligibility must be confirmed</div>
-      </div>
-      <button class="btn btn-outline-success btn-sm fw-bold px-3" onclick="showToast('Connecting with GEDA State Portal...','info');window.open('https://geda.gujarat.gov.in/','_blank')">
-        <span>GEDA Scheme</span> <i class="bi bi-box-arrow-up-right"></i>
-      </button>
-    </div>
-    <p class="text-muted small mb-3">
-      The historical GEDA 2018–19 scheme included a state subsidy capped at ₹20,000. That document expired on 31 March 2019 and does not prove a current automatic add-on. Check the current government order before including state assistance in a quotation.
-    </p>
-    <div class="d-flex gap-2 flex-wrap">
-      <span class="badge bg-light text-dark border"><i class="bi bi-pin-map me-1 text-success"></i>Gujarat State Specific</span>
-      <span class="badge bg-light text-dark border"><i class="bi bi-buildings me-1 text-primary"></i>No automatic entitlement</span>
-    </div>
-  </div>
-
-  <!-- SCHEME 3: NET METERING -->
-  <div class="card mb-4 p-4" style="border-radius:20px">
-    <div class="d-flex justify-content-between align-items-start mb-3">
-      <div>
-        <span class="badge bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-50 px-2 py-1 mb-2">GRID EXPORT TARIFFS</span>
-        <h5 class="fw-bold mb-1">DISCOM Net Metering Credits (PGVCL/DGVCL/UGVCL/MGVCL)</h5>
-        <div class="fw-bold fs-4 text-primary" style="font-family:'Syne',sans-serif">Confirm your applicable tariff</div>
-      </div>
-      <a href="dashboard.html" class="btn btn-outline-primary btn-sm fw-bold px-3">
-        <span>Monitor Solar Yield</span> <i class="bi bi-speedometer2"></i>
-      </a>
-    </div>
-    <p class="text-muted small mb-3">
-      Export settlement depends on the approved metering arrangement, applicable DISCOM/GERC order and commissioning date. Do not assume exports receive the retail tariff. Obtain current written terms from your DISCOM.
-    </p>
-    <div class="d-flex gap-2 flex-wrap">
-      <span class="badge bg-light text-dark border"><i class="bi bi-cpu me-1 text-info"></i>Smart Bi-Directional Meter</span>
-      <span class="badge bg-light text-dark border"><i class="bi bi-calendar-event me-1 text-success"></i>Monthly / Quarterly Billing Settlement</span>
-    </div>
-  </div>
-
-  <!-- STEP-BY-STEP PROCESS FLOW -->
-  <div class="card p-4 mb-4" style="border-radius:20px">
-    <span class="section-badge"><i class="bi bi-diagram-3-fill me-1"></i>MANUAL ASSISTANCE WORKFLOW</span>
-    <h5 class="fw-bold mb-3">External Steps Required for Subsidy</h5>
-    
-    <div class="row g-3">
-      <div class="col-md-3 text-center">
-        <div class="p-3 rounded-3 bg-light mb-2">
-          <i class="bi bi-clipboard2-check fs-2 text-warning"></i>
-        </div>
-        <strong class="d-block small">1. Application</strong>
-        <span class="text-muted" style="font-size:0.75rem">Applicant or authorized installer submits through the official portal</span>
-      </div>
-      <div class="col-md-3 text-center">
-        <div class="p-3 rounded-3 bg-light mb-2">
-          <i class="bi bi-wrench-adjustable fs-2 text-success"></i>
-        </div>
-        <strong class="d-block small">2. Installation</strong>
-        <span class="text-muted" style="font-size:0.75rem">Qualified installer selects compliant equipment and records installation</span>
-      </div>
-      <div class="col-md-3 text-center">
-        <div class="p-3 rounded-3 bg-light mb-2">
-          <i class="bi bi-speedometer fs-2 text-info"></i>
-        </div>
-        <strong class="d-block small">3. Net Meter</strong>
-        <span class="text-muted" style="font-size:0.75rem">DISCOM inspection and commissioning must be confirmed externally</span>
-      </div>
-      <div class="col-md-3 text-center">
-        <div class="p-3 rounded-3 bg-light mb-2">
-          <i class="bi bi-cash-stack fs-2 text-primary"></i>
-        </div>
-        <strong class="d-block small">4. Direct Credit</strong>
-        <span class="text-muted" style="font-size:0.75rem">Government determines eligibility and any payment; local status is not proof</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- CALL TO ACTION -->
-  <div class="card p-4 p-md-5 text-center" style="border-radius:24px;background:linear-gradient(135deg,#ECFDF5 0%,#D1FAE5 100%);border:1.5px solid rgba(5,150,105,0.3)">
-    <h4 class="fw-bold text-success mb-2">Keep Your Assistance Records Together</h4>
-    <p class="text-muted small mb-4" style="max-width:540px;margin:0 auto">Record your application and supporting documents for your installer to review. Official submission, feasibility approval and subsidy payment are completed separately through the authorized portal and DISCOM.</p>
-    <div>
-      <a href="booking.html" class="btn btn-primary px-5 py-3 fw-bold shadow-sm">
-        <i class="bi bi-calendar-check me-2"></i>Request Site Visit & Manual Assistance
-      </a>
-    </div>
-  </div>
+<body>
+<div id="navbarMount"></div>
+<main class="sv-page">
+<div class="container pb-5">
+<section class="sub-hero">
+<span class="sv-pill">PM Surya Ghar: Muft Bijli Yojana</span>
+<h1 class="mt-3">PM Surya Ghar subsidy, made simple</h1>
+<p class="mb-0" style="color:#cfe0d6;max-width:640px">We check your papers, apply on the national portal, coordinate the DISCOM inspection and help you track the subsidy credit.</p>
+<div class="d-flex flex-wrap gap-2 mt-3"><a class="sv-btn sv-btn-gold" href="#applySubsidy"><i class="bi bi-pencil-square"></i>Apply for subsidy</a><a class="sv-btn sv-btn-glass" href="#track"><i class="bi bi-search"></i>Track my subsidy</a></div>
+</section>
+<section class="mt-4">
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3"><div><div class="sv-label">Current subsidy rates</div><h2 class="sv-num fs-3 mb-0">Direct benefit to your bank</h2></div><div class="small text-muted">Scheme: <strong id="subScheme">PM Surya Ghar</strong> · Effective: <strong id="subEffective">—</strong> · Last updated: <strong id="subUpdated">—</strong></div></div>
+<div class="row g-3">
+<div class="col-md-4"><div class="sub-rate"><div class="kw">1 kW system</div><div class="amt" id="rate1">₹30,000</div><div class="small text-muted mt-1">Central subsidy</div></div></div>
+<div class="col-md-4"><div class="sub-rate"><div class="kw">2 kW system</div><div class="amt" id="rate2">₹60,000</div><div class="small text-muted mt-1">Central subsidy</div></div></div>
+<div class="col-md-4"><div class="sub-rate"><div class="kw">3 kW and above</div><div class="amt" id="rate3">₹78,000</div><div class="small text-muted mt-1">Capped at this amount</div></div></div>
 </div>
-
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
+</section>
+<section class="row g-4 mt-2">
+<div class="col-lg-7" id="applySubsidy">
+<div class="sv-card">
+<span class="sv-tag mb-2">APPLY FOR SUBSIDY</span><h2 class="sv-num fs-3">Start your subsidy file</h2>
+<p class="small text-muted">Your email is verified with a 6-digit code valid for 90 seconds. We save your application only after the code is verified.</p>
+<form id="subForm" onsubmit="event.preventDefault();subApply();">
+<div class="row g-3">
+<div class="col-md-6"><label for="subName" class="sv-label">Full name</label><input id="subName" class="form-control" required placeholder="Name on electricity bill"/></div>
+<div class="col-md-6"><label for="subMobile" class="sv-label">Mobile</label><input id="subMobile" class="form-control" type="tel" maxlength="10" required placeholder="10-digit mobile"/></div>
+<div class="col-md-6"><label for="subEmail" class="sv-label">Email</label><input id="subEmail" class="form-control" type="email" required placeholder="you@example.com"/></div>
+<div class="col-md-6"><label for="subConsumer" class="sv-label">Consumer number</label><input id="subConsumer" class="form-control" required placeholder="As printed on your bill"/></div>
+<div class="col-md-6"><label for="subDiscom" class="sv-label">DISCOM</label><select id="subDiscom" class="form-select"><option selected>Torrent Power</option><option>UGVCL</option><option>DGVCL</option><option>MGVCL</option><option>PGVCL</option><option>Other</option></select></div>
+<div class="col-md-6"><label for="subCity" class="sv-label">City</label><input id="subCity" class="form-control" value="Ahmedabad" required/></div>
+<div class="col-md-6"><label for="subSize" class="sv-label">System size</label><select id="subSize" class="form-select"><option value="1">1 kW</option><option value="2">2 kW</option><option value="3" selected>3 kW</option><option value="4">4 kW</option><option value="5">5 kW</option><option value="7">7 kW</option><option value="10">10 kW</option></select></div>
+<div class="col-md-6"><label for="subBill" class="sv-label">Monthly bill (₹)</label><input id="subBill" class="form-control" type="number" min="0" step="50" value="2753"/></div>
+<div class="col-md-6"><label for="subRoof" class="sv-label">Roof type</label><select id="subRoof" class="form-select"><option>Concrete</option><option>Metal sheet</option><option>Tiled</option><option>Other</option></select></div>
+<div class="col-md-6"><label for="subOtp" class="sv-label">Email verification code</label><div class="d-flex gap-2"><input id="subOtp" class="form-control" inputmode="numeric" maxlength="6" placeholder="6-digit code"/><button type="button" class="btn btn-outline-success fw-bold text-nowrap" id="subSendOtp" onclick="subSendOtp()">Send OTP</button></div><div class="small text-muted mt-1" id="subOtpInfo">Code expires in 90 seconds. Resend is available after sending.</div></div>
 </div>
-
+<div id="subMsg" class="small fw-bold my-3"></div>
+<button type="submit" class="sv-btn sv-btn-green w-100" id="subSubmit"><i class="bi bi-shield-check"></i>Verify email & submit subsidy application</button>
+</form>
+</div>
+</div>
+<div class="col-lg-5">
+<div class="sv-card mb-3" id="track">
+<span class="sv-tag mb-2">TRACK MY SUBSIDY</span><h3 class="sv-num fs-5">Your application stage</h3>
+<div id="trackBody" class="small text-muted">Sign in with your customer account to see your latest subsidy application and stage.</div>
+<a href="login.html" class="sv-btn sv-btn-ghost btn-sm mt-2" id="trackLogin">Sign in to track</a>
+</div>
+<div class="sv-card">
+<h3 class="sv-num fs-5">Documents you need</h3>
+<div class="mt-2"><div class="sub-doc"><i class="bi bi-check-circle-fill"></i><span>Latest electricity bill (consumer number visible)</span></div><div class="sub-doc"><i class="bi bi-check-circle-fill"></i><span>Aadhaar card of the applicant</span></div><div class="sub-doc"><i class="bi bi-check-circle-fill"></i><span>Bank passbook or cancelled cheque</span></div><div class="sub-doc"><i class="bi bi-check-circle-fill"></i><span>Property tax receipt or ownership proof</span></div><div class="sub-doc" style="border-bottom:0"><i class="bi bi-check-circle-fill"></i><span>Roof and site photos (we help during the visit)</span></div></div>
+</div>
+</div>
+</section>
+<section class="mt-4">
+<div class="sv-label">5-step timeline</div><h2 class="sv-num fs-3 mb-3">From application to subsidy in bank</h2>
+<div class="row g-3">
+<div class="col-6 col-lg-2"><div class="sub-step"><b>1</b><div><div class="day">Day 1</div><div class="fw-bold small">Apply on portal</div></div></div></div>
+<div class="col-6 col-lg-2"><div class="sub-step"><b>2</b><div><div class="day">2–5 days</div><div class="fw-bold small">Feasibility OK</div></div></div></div>
+<div class="col-6 col-lg-2"><div class="sub-step"><b>3</b><div><div class="day">1 week</div><div class="fw-bold small">Install system</div></div></div></div>
+<div class="col-6 col-lg-2"><div class="sub-step"><b>4</b><div><div class="day">2–4 weeks</div><div class="fw-bold small">Net meter</div></div></div></div>
+<div class="col-12 col-lg-4"><div class="sub-step"><b>5</b><div><div class="day">30–45 days</div><div class="fw-bold small">Subsidy in bank</div></div></div></div>
+</div>
+</section>
+<section class="row g-4 mt-4">
+<div class="col-lg-7">
+<div class="sv-label">Short FAQ</div><h2 class="sv-num fs-3 mb-3">Common subsidy questions</h2>
+<div class="accordion" id="subFaq">
+<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">Who can get the rooftop solar subsidy?</button></h2><div id="faq1" class="accordion-collapse collapse" data-bs-parent="#subFaq"><div class="accordion-body small">Residential households with their own roof and a valid electricity connection can apply under PM Surya Ghar. Commercial connections are not eligible for the household subsidy.</div></div></div>
+<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">How is the subsidy amount decided?</button></h2><div id="faq2" class="accordion-collapse collapse" data-bs-parent="#subFaq"><div class="accordion-body small">The rate depends on the installed system size. The current rates are shown above and are updated by our office when the scheme changes.</div></div></div>
+<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">When does the subsidy reach my bank?</button></h2><div id="faq3" class="accordion-collapse collapse" data-bs-parent="#subFaq"><div class="accordion-body small">After installation, net meter and DISCOM verification, the subsidy is usually credited in 30 to 45 days.</div></div></div>
+</div>
+</div>
+<div class="col-lg-5">
+<div class="sv-card" style="background:#f6fbf8;border-color:#cfe6d7"><h3 class="sv-num fs-5">Need help with papers?</h3><p class="small text-muted mb-3">Our Subsidy Officer checks your file and tells you the next step. Apply above and sign in to see the stage.</p><a class="sv-btn sv-btn-green w-100 mb-2" href="booking.html">Book a site visit</a><a class="sv-btn sv-btn-ghost w-100" href="support.html">Ask support</a></div>
+</div>
+</section>
+</div>
+</main>
+<div id="footerMount"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/main.js"></script>
+<script>
+let subOtpTimer=null,subOtpLeft=0;
+const SUB_STAGES={eligibility_checked:'Papers to check',documents_uploaded:'Papers to check',document_review:'Papers to check',portal_application:'Applied on portal',technical_feasibility:'Feasibility',installation_commissioning:'Installed',meter_installation:'Net meter',disbursed:'Subsidy received',rejected:'Not eligible'};
+function subFmt(n){return '₹'+Math.round(Number(n)||0).toLocaleString('en-IN');}
+function subMsg(text,ok){const m=document.getElementById('subMsg');m.className='small fw-bold my-3 '+(ok?'text-success':'text-danger');m.textContent=text;}
+async function loadSubsidyRates(){
+  try{const d=await api('/api/platform/subsidy-rates');if(!d.rates)return;const r=d.rates;
+    document.getElementById('rate1').textContent=subFmt(r.rate1kw);document.getElementById('rate2').textContent=subFmt(r.rate2kw);document.getElementById('rate3').textContent=subFmt(r.rate3kw);
+    document.getElementById('subScheme').textContent=r.schemeName||'PM Surya Ghar';document.getElementById('subEffective').textContent=r.effectiveDate||'—';document.getElementById('subUpdated').textContent=r.lastUpdated||'—';
+  }catch(_){}
+}
+async function subSendOtp(){
+  const email=document.getElementById('subEmail').value.trim(),btn=document.getElementById('subSendOtp'),info=document.getElementById('subOtpInfo');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){subMsg('Enter a valid email address before sending OTP.',false);return;}
+  btn.disabled=true;
+  try{
+    const d=await api('/api/platform/subsidy/send-otp','POST',{email});
+    subMsg(d.message||'Verification code sent to your email.',true);info.textContent='Code sent. Valid for 90 seconds.';
+    subOtpLeft=Number(d.expiresInSeconds)||90;
+    clearInterval(subOtpTimer);
+    subOtpTimer=setInterval(()=>{subOtpLeft--;if(subOtpLeft<=0){clearInterval(subOtpTimer);btn.disabled=false;btn.textContent='Resend OTP';info.textContent='Code expired. Resend a new code.';}else{btn.disabled=true;btn.textContent='Resend in '+subOtpLeft+'s';}},1000);
+  }catch(e){subMsg(e.message||'Unable to send OTP.',false);btn.disabled=false;}
+}
+async function subApply(){
+  const body={name:document.getElementById('subName').value.trim(),phone:document.getElementById('subMobile').value.trim(),email:document.getElementById('subEmail').value.trim(),consumer_no:document.getElementById('subConsumer').value.trim(),discom:document.getElementById('subDiscom').value,city:document.getElementById('subCity').value.trim(),system_size_kw:Number(document.getElementById('subSize').value),monthly_bill:Number(document.getElementById('subBill').value)||0,roof_type:document.getElementById('subRoof').value,otp:document.getElementById('subOtp').value.trim()};
+  if(!/^\d{6}$/.test(body.otp)){subMsg('Enter the 6-digit code sent to your email.',false);return;}
+  const btn=document.getElementById('subSubmit');btn.disabled=true;
+  try{
+    const d=await api('/api/platform/subsidy/apply','POST',body);
+    subMsg((d.message||'Subsidy application saved.')+' Application no: '+(d.applicationNo||'')+' · Estimated subsidy '+subFmt(d.estimatedSubsidy),true);
+    document.getElementById('subForm').reset();clearInterval(subOtpTimer);const b=document.getElementById('subSendOtp');b.disabled=false;b.textContent='Send OTP';
+  }catch(e){subMsg(e.message||'Unable to save application.',false);}
+  finally{btn.disabled=false;}
+}
+async function loadMySubsidy(){
+  const box=document.getElementById('trackBody'),login=document.getElementById('trackLogin');
+  if(!CU||CU.role!=='customer'){box.textContent='Sign in with your customer account to see your latest subsidy application and stage.';if(login)login.style.display='inline-flex';return;}
+  try{const d=await api('/api/platform/subsidy/my');if(login)login.style.display='none';
+    if(!d.application){box.innerHTML='<div class="fw-bold text-dark">No subsidy application yet</div><div class="mt-1">Submit the form on this page to start your file.</div>';return;}
+    const a=d.application,label=d.stageLabel||SUB_STAGES[a.stage]||a.stage;
+    box.innerHTML='<div class="mb-1"><span class="badge rounded-pill text-bg-success">'+escapeHtml(label)+'</span> '+(a.is_demo?'<span class="demo-tag">Demo</span>':'')+'</div><div class="fw-bold text-dark">Application '+escapeHtml(a.application_no||('#'+a.id))+'</div><div class="mt-1">System: '+escapeHtml(String(a.proposed_kw||''))+' kW · Estimated subsidy '+subFmt(a.estimated_subsidy)+'</div><div class="mt-1"><strong>Next step:</strong> '+escapeHtml(a.next_step||'Our officer will review your papers.')+'</div>';
+  }catch(e){box.textContent=e.message||'Sign in to track your subsidy.';if(login)login.style.display='inline-flex';}
+}
+document.addEventListener('DOMContentLoaded',()=>{loadSubsidyRates();loadCurrentUser().then(loadMySubsidy);});
+</script>
 </body>
 </html>

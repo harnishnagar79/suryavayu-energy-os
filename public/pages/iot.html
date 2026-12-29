@@ -70,7 +70,14 @@
   @media (max-width:767.98px){.iot-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.iot-hero h1{font-size:1.4rem}.iot-panel{padding:20px 16px}.iot-hero{padding:20px 16px}.iot-table thead{display:none}.iot-table tbody td{display:block;border-bottom:0;padding:5px 14px}.iot-table tbody tr{display:block;border-bottom:1px solid #eef3f0;padding:10px 0}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-</head>
+<style>
+.iot-metric-num,#mVoltage,#mCurrent,#mPower,#mEnergy,#mState,#mLastSeen{white-space:nowrap!important;font-size:1.02rem!important;overflow:hidden;text-overflow:ellipsis}
+.iot-monitor canvas{max-height:170px!important;height:170px!important;width:100%!important}
+.iot-shell,.iot-monitor,.iot-table,.iot-table-wrap{max-width:100%;overflow-x:hidden}
+.iot-table td,.iot-table th{white-space:nowrap}
+.iot-table td:nth-child(2),.iot-table td:nth-child(3){white-space:normal;min-width:140px}
+@media(max-width:575px){.iot-shell{padding-left:10px!important;padding-right:10px!important}.iot-monitor canvas{max-height:140px!important;height:140px!important}.iot-metric-num,#mVoltage,#mCurrent,#mPower,#mEnergy,#mState,#mLastSeen{font-size:.88rem!important}}
+</style></head>
 <body>
 
 <nav class="navbar sv-navbar light fixed-top px-3 px-md-4" style="height:64px">
@@ -498,11 +505,11 @@ function renderLive(data) {
     chartTag.classList.add('d-none');
   } else if (reading && reading.reading_timestamp) {
     banner.className = 'alert alert-secondary small py-2';
-    banner.textContent = 'Disconnected — no recent reading (timeout ' + (device.offline_timeout_seconds || data.offline_timeout_seconds || 60) + ' seconds). Showing the last saved reading from ' + formatWhen(reading.reading_timestamp) + '. This is not live data.';
+    banner.textContent = 'Disconnected, no recent reading (timeout ' + (device.offline_timeout_seconds || data.offline_timeout_seconds || 60) + ' seconds). Showing the last saved reading from ' + formatWhen(reading.reading_timestamp) + '. This is not live data.';
     chartTag.classList.add('d-none');
   } else {
     banner.className = 'alert alert-secondary small py-2';
-    banner.textContent = 'Disconnected — no real reading has arrived from this device yet.';
+    banner.textContent = 'Disconnected, no reading yet — no real reading has arrived from this device.';
     chartTag.classList.add('d-none');
   }
 

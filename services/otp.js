@@ -5,10 +5,10 @@ const {configuration}=require('../config/environment');
 const {sendSms,sendEmail,isEmailConfigured}=require('./notifications');
 const {constantEqual}=require('../middleware/security');
 const EMAIL_PURPOSE='login_email';
-const EMAIL_PURPOSES={login:EMAIL_PURPOSE,signup:'signup_email',reset:'reset_email'};
+const EMAIL_PURPOSES={login:EMAIL_PURPOSE,signup:'signup_email',reset:'reset_email',subsidy:'subsidy_email'};
 const OTP_TTL_MS=5*60*1000;
 const SIGNUP_OTP_TTL_MS=90*1000;
-function otpTtlMs(purpose){return purpose===EMAIL_PURPOSES.signup?SIGNUP_OTP_TTL_MS:OTP_TTL_MS;}
+function otpTtlMs(purpose){return purpose===EMAIL_PURPOSES.subsidy?SIGNUP_OTP_TTL_MS:(purpose===EMAIL_PURPOSES.signup?SIGNUP_OTP_TTL_MS:OTP_TTL_MS);}
 const UPSERT_CHALLENGE=sqlDialect(
   'INSERT INTO otp_challenges(phone,purpose,code_hash,expires_at,attempts) VALUES(?,?,?,?,0) ON DUPLICATE KEY UPDATE code_hash=VALUES(code_hash),expires_at=VALUES(expires_at),attempts=0',
   'INSERT INTO otp_challenges(phone,purpose,code_hash,expires_at,attempts) VALUES(?,?,?,?,0) ON CONFLICT(phone,purpose) DO UPDATE SET code_hash=EXCLUDED.code_hash,expires_at=EXCLUDED.expires_at,attempts=0'
@@ -42,7 +42,8 @@ async function issueEmail(input,purpose=EMAIL_PURPOSE,kind='login') {
   if(!email){const e=new Error('Enter a valid email address');e.status=400;throw e;}
   const otpPurpose=typeof purpose==='string'&&purpose?purpose:EMAIL_PURPOSE;
   const isSignup=kind==='signup' || otpPurpose===EMAIL_PURPOSES.signup;
-  const validFor=isSignup?'1 minute 30 seconds':'5 minutes';
+  const isSubsidy=kind==='subsidy' || otpPurpose===EMAIL_PURPOSES.subsidy;
+  const validFor=isSignup||isSubsidy?'1 minute 30 seconds':'5 minutes';
   // Email OTP works whenever the selected provider (Resend or Brevo) is configured, even without NOTIFICATION_MODE=live.
   if(!isEmailConfigured()) {
     if(devOtpAllowed()){
@@ -53,8 +54,8 @@ async function issueEmail(input,purpose=EMAIL_PURPOSE,kind='login') {
   }
   const code=String(crypto.randomInt(100000,1000000));
   await saveCode(email,otpPurpose,code);
-  const instructions=kind==='signup'?`Use this code to verify your email and create your SuryaVayu customer account.`:kind==='reset'?`Use this code to reset the password for your SuryaVayu customer account.`:`Use this code to sign in to your SuryaVayu customer account.`;
-  const heading=kind==='signup'?'Verify your SuryaVayu email':kind==='reset'?'Reset your SuryaVayu password':'SuryaVayu verification code';
+  const instructions=isSubsidy?`Use this code to verify your email and submit your SuryaVayu subsidy application.`:kind==='signup'?`Use this code to verify your email and create your SuryaVayu customer account.`:kind==='reset'?`Use this code to reset the password for your SuryaVayu customer account.`:`Use this code to sign in to your SuryaVayu customer account.`;
+  const heading=isSubsidy?'Verify your SuryaVayu subsidy application':kind==='signup'?'Verify your SuryaVayu email':kind==='reset'?'Reset your SuryaVayu password':'SuryaVayu verification code';
   const result=await sendEmail({
     to:email,
     subject:kind==='reset'?'Your SuryaVayu password reset code':'Your SuryaVayu verification code',

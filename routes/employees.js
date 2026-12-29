@@ -29,6 +29,9 @@ router.put('/requests/:id/approve',async(req,res)=>{
   const body=req.body||{};
   const role=body.role===undefined||body.role===''?'employee':body.role;
   if(!['employee','boss'].includes(role))return res.status(400).json({error:'Choose employee or boss role'});
+  const platform=require('../services/platform');
+  const requestedWorkRole=body.work_role===undefined||body.work_role===''?null:body.work_role;
+  if(requestedWorkRole&&!platform.ROLES.some(r=>r.key===requestedWorkRole))return res.status(400).json({error:'Choose a valid employee work role'});
   const text=(value,max)=>{if(value===undefined||value===null||value==='')return null;if(typeof value!=='string'||value.length>max)return false;return value.trim()||null;};
   const designationInput=text(body.designation,100),department=text(body.department,100),cityInput=text(body.city,50),notes=text(body.review_notes,500);
   if(designationInput===false||department===false||cityInput===false||notes===false)return res.status(400).json({error:'Review details are too long or invalid'});
@@ -46,7 +49,8 @@ router.put('/requests/:id/approve',async(req,res)=>{
       const city=cityInput||request.city||'Ahmedabad';
       const [createdUser]=await c.query('INSERT INTO users(name,phone,email,role,password,auth_version) VALUES(?,?,?,?,?,1)',[request.name,request.phone,request.email||null,role,request.password_hash]);
       if(role==='employee'){
-        await c.query('INSERT INTO employees(user_id,name,phone,email,department,designation,city,salary,active,must_change_password) VALUES(?,?,?,?,?,?,?,?,1,0)',[createdUser.insertId,request.name,request.phone,request.email||null,department||null,designation,city,salary]);
+        const workRole=requestedWorkRole||platform.roleFromDesignation(designation);
+        await c.query('INSERT INTO employees(user_id,name,phone,email,department,designation,city,salary,active,must_change_password,work_role) VALUES(?,?,?,?,?,?,?,?,1,0,?)',[createdUser.insertId,request.name,request.phone,request.email||null,department||null,designation,city,salary,workRole]);
       }
       await c.query("UPDATE staff_access_requests SET status='approved',decided_role=?,designation=?,department=?,assigned_city=?,reviewed_by=?,reviewed_at=NOW(),review_notes=? WHERE id=?",[role,designation,department,city,req.session.user.id,notes,request.id]);
       return {status:200,userId:createdUser.insertId,role,designation};
@@ -80,7 +84,8 @@ router.post('/',async(req,res)=>{
  if(!name?.trim()||!phone|| (email&&!EMAIL_RE.test(email)))return res.status(400).json({error:'Valid name, mobile number and email are required'});
  if(password&&!validPassword(password))return res.status(400).json({error:PASSWORD_MESSAGE});
  try{const initialPassword=password||crypto.randomBytes(18).toString('base64url'),hash=await bcrypt.hash(initialPassword,12);
- const id=await db.transaction(async c=>{const [user]=await c.query("INSERT INTO users(name,phone,role,password) VALUES(?,?,'employee',?)",[name.trim(),phone,hash]);const [employee]=await c.query('INSERT INTO employees(user_id,name,phone,email,department,designation,city,salary,active,must_change_password) VALUES(?,?,?,?,?,?,?,?,1,1)',[user.insertId,name.trim(),phone,email||null,department||null,designation||'Field Engineer',city||'Ahmedabad',salary||0]);return employee.insertId;});
+ const platform=require('../services/platform');const workRole=req.body.work_role&&platform.ROLES.some(r=>r.key===req.body.work_role)?req.body.work_role:(designation?platform.roleFromDesignation(designation):'legacy');
+ const id=await db.transaction(async c=>{const [user]=await c.query("INSERT INTO users(name,phone,role,password) VALUES(?,?,'employee',?)",[name.trim(),phone,hash]);const [employee]=await c.query('INSERT INTO employees(user_id,name,phone,email,department,designation,city,salary,active,must_change_password,work_role) VALUES(?,?,?,?,?,?,?,?,1,1,?)',[user.insertId,name.trim(),phone,email||null,department||null,designation||'Field Engineer',city||'Ahmedabad',salary||0,workRole]);return employee.insertId;});
  res.json({success:true,empId:id,message:'Employee added. Share the temporary password securely.',initialPassword});
  }catch(error){safeError('employee_create',error);res.status(error.code==='ER_DUP_ENTRY'?409:500).json({error:error.code==='ER_DUP_ENTRY'?'An account with this mobile number already exists':'Failed to add employee'});}
 });

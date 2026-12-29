@@ -105,73 +105,78 @@ const NAV_LINKS = [
   { key: 'support',    label: 'Support',    file: 'pages/support.html' }
 ];
 
+const SV_LOGO_SVG = (size = 34) => `<span class="sv-logo-badge" style="width:${size}px;height:${size}px"><svg viewBox="0 0 24 24" width="${Math.round(size*0.62)}" height="${Math.round(size*0.62)}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#fff" stroke="none"/><path d="M12 2.2v2.3M12 19.5v2.3M2.2 12h2.3M19.5 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/></svg></span>`;
+function languageOptions() {
+  const langs = (window.PLATFORM_LANGS && window.PLATFORM_LANGS.length) ? window.PLATFORM_LANGS : [{ code: 'en', name: 'English' }, { code: 'hi', name: 'Hindi' }, { code: 'gu', name: 'Gujarati' }];
+  return langs.filter(l => l.enabled !== false).map(l => `<option value="${escapeHtml(l.code)}">${escapeHtml(l.name)}</option>`).join('');
+}
+async function loadPlatformLanguages() {
+  try {
+    const data = await api('/api/platform/languages');
+    if (data && Array.isArray(data.languages) && data.languages.length) {
+      window.PLATFORM_LANGS = data.languages;
+      window.PLATFORM_TRANSLATIONS = data.translations || {};
+      for (const l of data.languages) {
+        if (!LANG[l.code]) LANG[l.code] = {};
+        if (l.words) Object.assign(LANG[l.code], l.words);
+      }
+      if (!data.languages.some(l => l.code === curLang)) curLang = 'en';
+      const sel = document.getElementById('langSel');
+      if (sel) { sel.innerHTML = languageOptions(); sel.value = curLang; }
+      for (const sel2 of document.querySelectorAll('.sv-lang-select')) { sel2.innerHTML = languageOptions(); sel2.value = curLang; }
+    }
+  } catch (_) { /* offline fallback: built-in English/Hindi/Gujarati */ }
+  applyFooterLanguages();
+}
+function applyFooterLanguages() {
+  const langs = (window.PLATFORM_LANGS && window.PLATFORM_LANGS.length) ? window.PLATFORM_LANGS.filter(l => l.enabled !== false) : [{ code: 'en', name: 'English' }, { code: 'hi', name: 'Hindi' }, { code: 'gu', name: 'Gujarati' }];
+  document.querySelectorAll('.sv-lang').forEach(el => {
+    el.innerHTML = '<span>Language:</span>' + langs.map(l => `<button type="button" class="sv-lang-btn${l.code === curLang ? ' active' : ''}" data-lang-code="${escapeHtml(l.code)}" onclick="changeLang('${escapeHtml(l.code)}')">${escapeHtml(l.name)}</button>`).join('');
+  });
+}
+function renderPublicFooter() {
+  const mount = document.getElementById('footerMount');
+  if (!mount) return;
+  const base = isSubpage() ? '../' : '';
+  mount.innerHTML = `<footer class="sv3-footer"><div class="container"><div class="d-flex flex-wrap justify-content-between gap-3 pb-3" style="border-bottom:1px solid rgba(255,255,255,.12)"><div><a href="${base}index.html" class="sv3-brand text-white">${SV_LOGO_SVG(30)}<span>SURYAVAYU</span></a><p class="small mb-0 mt-2" style="max-width:560px;color:#9fb7aa">Rooftop solar for Gujarat homes. Illustrative stock imagery does not show completed SuryaVayu work or verified hardware. Service area and warranty terms require confirmation.</p></div><div class="d-flex flex-wrap gap-3 small"><a href="${base}index.html">Home</a><a href="${base}pages/calculator.html">Calculator</a><a href="${base}pages/subsidy.html">Subsidy</a><a href="${base}pages/booking.html">Book Visit</a><a href="${base}pages/emi.html">EMI/Pay</a><a href="${base}pages/service.html">Service</a><a href="${base}pages/support.html">Support</a></div></div><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 small" style="color:#8fa69a"><span>&copy; 2026 SuryaVayu &middot; All Rights Reserved.</span><span>Ahmedabad &middot; Gujarat &middot; India</span><div class="sv-lang" aria-label="Language"></div></div></div></footer>`;
+  applyFooterLanguages();
+}
 function renderNavbar() {
   const mount = document.getElementById('navbarMount');
-  if (!mount) return; // page hasn't adopted the shared navbar — leave it alone
-
+  if (!mount) return;
   const subpage = isSubpage();
   const base = subpage ? '../' : '';
-  const light = mount.dataset.theme ? mount.dataset.theme === 'light' : subpage;
   const currentFile = (location.pathname.split('/').pop() || 'index.html');
-
   const linksHtml = NAV_LINKS.map(l => {
-    const href = base + l.file;
     const fileOnly = l.file.split('/').pop();
     const active = fileOnly === currentFile ? ' active' : '';
-    return `<li class="nav-item"><a class="nav-link${active}" href="${href}" data-lang="${l.key}">${LANG[curLang][l.key]}</a></li>`;
+    return `<a class="sv3-link${active}" href="${base}${l.file}" data-lang="${l.key}">${LANG[curLang][l.key] || l.label}</a>`;
   }).join('');
-
   mount.innerHTML = `
-    <nav class="navbar navbar-expand-lg sv-navbar${light ? ' light' : ''} fixed-top">
-      <div class="container">
-        <a class="navbar-brand ${light ? 'text-dark' : 'text-white'} d-flex align-items-center gap-2" href="${base}index.html">
-          <span class="sv-navbar-logo-badge">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
-              <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
-              <path d="M12 12c1.5-2.5 4.5-2.5 4.5 0s-3 2.5-4.5 0z" fill="rgba(255,255,255,0.7)"></path>
-            </svg>
-          </span>
-          <span style="font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-0.02em">SURYAVAYU</span>
-        </a>
-        <button class="navbar-toggler border-0 shadow-none p-1" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon" ${light ? '' : 'style="filter:invert(1)"'}></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navMenu">
-          <ul class="navbar-nav mx-auto gap-1">
-            ${linksHtml}
-            <li class="nav-item d-none" id="adminBtn"><a class="nav-link px-3 rounded-2 fw-bold" href="${base}pages/admin.html" style="background:rgba(108,75,223,.18);color:#B49BFF"><i class="bi bi-shield-lock-fill me-1"></i>Admin</a></li>
-            <li class="nav-item d-none" id="dashBtn"><a class="nav-link px-3 rounded-2 fw-bold" href="${base}pages/dashboard.html" style="background:rgba(16,185,129,.16);color:#10B981"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
-          </ul>
-          <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-            <select class="form-select form-select-sm" id="langSel" onchange="changeLang(this.value)" style="width:94px;background-color:${light ? '#F0F5F2' : 'rgba(255,255,255,.08)'};border-color:${light ? '#D0DFD6' : 'rgba(255,255,255,.2)'};color:${light ? '#1C3327' : 'white'};font-size:.82rem;font-weight:600">
-              <option value="en">🇮🇳 EN</option>
-              <option value="hi">हिंदी</option>
-              <option value="gu">ગુજ</option>
-            </select>
-            <a class="btn ${light ? 'btn-outline-secondary' : 'btn-outline-light'} btn-sm px-3" id="loginBtn" href="${base}pages/login.html" data-lang="login">Login</a>
-            <button class="btn btn-outline-danger btn-sm px-3 d-none" id="logoutBtn" onclick="logout()" data-lang="logout">Logout</button>
-            <a class="btn btn-warning btn-sm px-3 fw-bold shadow-sm" href="${base}pages/booking.html"><i class="bi bi-sun-fill me-1"></i>Free Quote</a>
-          </div>
+    <div class="sv3-top"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-3"><a href="tel:+919484855042"><i class="bi bi-telephone-fill"></i>+91 94848 55042</a><a href="mailto:office@suryavayu.com"><i class="bi bi-envelope-fill"></i>office@suryavayu.com</a></div>
+      <div class="d-flex flex-wrap align-items-center gap-3"><span><i class="bi bi-geo-alt-fill"></i>Ahmedabad, Gujarat</span><span><i class="bi bi-clock-fill"></i>Mon to Sat 9 AM to 7 PM</span></div>
+    </div></div>
+    <header class="sv3-header"><nav class="container sv3-nav" aria-label="Main navigation">
+      <a class="sv3-brand" href="${base}index.html" aria-label="SuryaVayu home">${SV_LOGO_SVG(38)}<span>SURYAVAYU</span></a>
+      <button class="sv3-toggle d-lg-none" type="button" aria-label="Open menu" onclick="document.getElementById('sv3Menu').classList.toggle('open')"><i class="bi bi-list"></i></button>
+      <div class="sv3-menu" id="sv3Menu">
+        <div class="sv3-links">${linksHtml}
+          <a class="sv3-link d-none" id="adminBtn" href="${base}pages/admin.html">Admin</a>
+          <a class="sv3-link d-none" id="dashBtn" href="${base}pages/dashboard.html">Dashboard</a>
+        </div>
+        <div class="sv3-actions">
+          <select class="form-select form-select-sm sv-lang-select" id="langSel" aria-label="Language" onchange="changeLang(this.value)">${languageOptions()}</select>
+          <a class="sv3-signin" id="loginBtn" href="${base}pages/login.html" data-lang="login">Sign in</a>
+          <button class="sv3-signin d-none" id="logoutBtn" onclick="logout()" data-lang="logout">Logout</button>
+          <a class="sv3-cta" href="${base}pages/booking.html"><i class="bi bi-calendar2-check"></i>Book site visit</a>
         </div>
       </div>
-    </nav>`;
-
-  const navEl = mount.querySelector('.sv-navbar');
-  if (navEl && !window._svScrollAttached) {
-    window._svScrollAttached = true;
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 30) {
-        document.querySelectorAll('.sv-navbar').forEach(n => n.classList.add('scrolled'));
-      } else {
-        document.querySelectorAll('.sv-navbar').forEach(n => n.classList.remove('scrolled'));
-      }
-    }, { passive: true });
-  }
-
+    </nav></header>`;
   const langSel = document.getElementById('langSel');
   if (langSel) langSel.value = curLang;
-  setLang(curLang); // apply current language to the freshly-rendered links
+  setLang(curLang);
+  applyFooterLanguages();
   if (CU) updateNavForUser();
 }
 
@@ -487,6 +492,8 @@ async function submitLead(event) {
 window.addEventListener('DOMContentLoaded', () => {
   document.documentElement.classList.add('js-ready');
   renderNavbar();
+  renderPublicFooter();
+  loadPlatformLanguages().then(() => { renderNavbar(); renderPublicFooter(); });
   loadCurrentUser().then(()=>{
     if(document.getElementById('iotPower')||document.getElementById('flowSolarVal'))initRealtimeIotStream();
   });

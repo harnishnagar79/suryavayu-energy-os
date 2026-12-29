@@ -352,6 +352,32 @@ router.get('/overview', requireBoss, async (req, res) => {
       message: a.message
     }));
 
+    // ── Executive panel v3: period lists, pending money, staff updates and 30-day generation ──
+    const pendingRows = await rows("SELECT amount,created_at FROM payments WHERE status='pending'");
+    const pendingInPeriod = pendingRows.filter(p => inPeriod(p.created_at));
+    const pendingPayments = pendingInPeriod.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const projectRows = await rows('SELECT id,project_code,status,created_at FROM projects');
+    const activeProjects = projectRows.filter(p => !['commissioned', 'cancelled'].includes(p.status) && dateOf(p.created_at) <= to).length;
+    const newBookings = bookings.filter(b => inPeriod(b.created_at)).slice(0, 6).map(b => ({ id: b.id, user_name: b.user_name, customer_name: b.user_name, status: b.status, service: b.service || 'Solar site visit', address: b.address, visit_date: b.visit_date, created_at: b.created_at }));
+    const serviceProblems = await rows("SELECT id,ticket_number,user_name,type,description,priority,status,created_at FROM service_requests WHERE status IN ('pending','assigned','accepted','in_progress','on_hold') ORDER BY created_at DESC");
+    const supportProblems = await rows("SELECT id,ticket_ref,name,subject,priority,status,created_at FROM support_tickets WHERE status IN ('open','in_progress') ORDER BY created_at DESC");
+    const openProblems = [
+      ...serviceProblems.filter(p => inPeriod(p.created_at)).map(p => ({ kind: 'Service ticket', ref: p.ticket_number || ('#' + p.id), customer_name: p.user_name, text: p.description || p.type, priority: String(p.priority || '').toLowerCase(), urgent: ['emergency', 'urgent', 'high'].includes(String(p.priority || '').toLowerCase()), status: p.status, created_at: p.created_at })),
+      ...supportProblems.filter(p => inPeriod(p.created_at)).map(p => ({ kind: 'Support', ref: p.ticket_ref || ('#' + p.id), customer_name: p.name, text: p.subject, priority: String(p.priority || '').toLowerCase(), urgent: ['urgent', 'high'].includes(String(p.priority || '').toLowerCase()), status: p.status, created_at: p.created_at }))
+    ].sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0)).slice(0, 8);
+    const staffRows = await rows("SELECT e.id,e.name,e.designation,e.work_role FROM employees e WHERE e.active=1 ORDER BY e.name");
+    const entryRows = await rows('SELECT emp_id,entry_type,title,work_date,amount,distance_km FROM employee_work_entries WHERE work_date=?', [today]);
+    const staffUpdates = staffRows.map(e => {
+      const entries = entryRows.filter(w => Number(w.emp_id) === Number(e.id));
+      return { emp_id: e.id, name: e.name, designation: e.designation, work_role: e.work_role, sent: entries.length > 0, entries: entries.length, summary: entries.slice(0, 3).map(w => w.title).join(' · ') || 'Not sent yet' };
+    });
+    const last30From = new Date(Date.parse(to + 'T00:00:00Z') - 29 * 86400000).toISOString().slice(0, 10);
+    const last30Rows = await rows('SELECT production_kwh,reading_date FROM solar_readings WHERE reading_date BETWEEN ? AND ? AND production_kwh IS NOT NULL', [last30From, to]);
+    const last30Map = {};
+    for (const r of last30Rows) { const d = dateOf(r.reading_date); if (d) last30Map[d] = (last30Map[d] || 0) + (Number(r.production_kwh) || 0); }
+    const generation30 = [];
+    for (let d = last30From, guard = 0; d <= to && guard < 40; guard++) { generation30.push({ date: d, units: Number((last30Map[d] || 0).toFixed(2)) }); d = new Date(Date.parse(d + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10); }
+
     res.json({
       success: true,
       period: { from, to, days },
@@ -359,7 +385,7 @@ router.get('/overview', requireBoss, async (req, res) => {
       stats: {
         totalBookings, pendingBookings, approvedBookings: bCount('approved'), completedBookings: bCount('completed'),
         rejectedBookings: bCount('rejected'), employeesActive, customersActive, openSupport, openMaintenance,
-        freeAuditLeads: leads.length, pendingOldestDays
+        freeAuditLeads: leads.length, pendingOldestDays, activeProjects, pendingPayments: Number(pendingPayments.toFixed(2)), pendingPaymentsCount: pendingInPeriod.length
       },
       profit: {
         moneyIn: Number(moneyIn.toFixed(2)), moneyOut: Number(moneyOut.toFixed(2)), fieldExpenses: Number(fieldExpenses.toFixed(2)),
@@ -368,14 +394,17 @@ router.get('/overview', requireBoss, async (req, res) => {
       },
       generation: {
         totalUnits: Number(totalUnits.toFixed(2)), totalUsage: Number(totalUsage.toFixed(2)), totalSavings, billRate,
-        systemsOnline, systemsTotal: devicesTotal, needAttention, daily: systemDaily
+        systemsOnline, systemsTotal: devicesTotal, systemsOffline: Math.max(0, devicesTotal - systemsOnline), needAttention, daily: systemDaily, last30: generation30
       },
       bookingsByStatus: {
         pending: pendingBookings, approved: bCount('approved'), completed: bCount('completed'),
         rejected: bCount('rejected'), total: totalBookings
       },
       fieldWork,
-      attention
+      attention,
+      newBookings,
+      openProblems,
+      staffUpdates
     });
   } catch (err) {
     require('../services/logger').safeError('overview_load', err);

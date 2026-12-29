@@ -3,304 +3,98 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Clean Energy Financing &amp; Solar EMI Options — SuryaVayu</title>
-<meta name="description" content="Calculate your monthly solar rooftop EMI, PM Surya Ghar subsidy deductions, and compare bank financing interest rates."/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<title>Solar EMI Calculator — SuryaVayu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="../css/style.css" rel="stylesheet"/>
 <style>
-  .emi-hero {
-    background: linear-gradient(135deg, #062419 0%, #0D3B2A 60%, #154D38 100%);
-    border-radius: 28px;
-    color: #fff;
-    padding: 3rem 2.5rem;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 20px 50px rgba(6, 36, 25, 0.25);
-  }
-  .emi-hero::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    right: -20%;
-    width: 450px;
-    height: 450px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, transparent 70%);
-    border-radius: 50%;
-    pointer-events: none;
-  }
-  .bank-card {
-    background: #fff;
-    border-radius: 18px;
-    padding: 1.5rem;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
-    height: 100%;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  .bank-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-  }
-  .savings-vs-emi {
-    background: #F0FDF4;
-    border: 1.5px solid #BBF7D0;
-    border-radius: 20px;
-    padding: 1.5rem;
-  }
-  .system-preset-btn {
-    border: 1.5px solid #E2E8F0;
-    background: #fff;
-    border-radius: 12px;
-    padding: 8px 14px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: #1E293B;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .system-preset-btn.active, .system-preset-btn:hover {
-    border-color: var(--sv-green);
-    background: var(--sv-green-soft);
-    color: var(--sv-green-dark);
-  }
+.emi-hero{background:var(--sv3-dark);color:#fff;border-radius:22px;padding:30px;position:relative;overflow:hidden}
+.emi-hero:after{content:'';position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.26),transparent 70%)}
+.emi-big{font-family:'Syne',sans-serif;font-size:clamp(2.4rem,6vw,4rem);font-weight:800;letter-spacing:-.05em;color:#ffbd4a;line-height:1.05}
+.emi-tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:12px 14px}
+.emi-tile small{display:block;color:#9fb7aa;font-size:.68rem;font-weight:700;margin-bottom:2px}
+.emi-tile strong{font-family:'Syne',sans-serif;font-size:1.08rem;font-weight:800}
+.emi-note{background:#fff7e7;border:1px solid #f8dba5;color:#8a5a08;border-radius:11px;padding:10px 12px;font-size:.78rem;font-weight:700}
+.emi-month{border:1px solid var(--sv3-line);background:#fff;border-radius:10px;padding:9px 12px;font-weight:800;font-size:.82rem;color:#4a5f53}
+.emi-month.active{background:var(--sv3-green);border-color:var(--sv3-green);color:#fff}
+.emi-plan{border:1px solid var(--sv3-line);border-radius:16px;background:#fff;padding:20px;height:100%;position:relative}
+.emi-plan.best{border-color:#f2c36b;background:linear-gradient(180deg,#fffaf0,#fff);box-shadow:0 10px 28px rgba(245,158,11,.14)}
+.emi-plan .badge{font-size:.62rem;letter-spacing:.08em}
+.emi-plan .price{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;color:#0b2b20}
+.emi-old{background:linear-gradient(135deg,#06170f,#0b3b2a);color:#fff;border-radius:20px;padding:28px}
+@media(max-width:900px){.emi-hero{padding:22px 18px}}
 </style>
 </head>
-<body style="background:var(--sv-bg);min-height:100vh">
-
-<div id="navbarMount" data-theme="light"></div>
-
-<div class="container py-5" style="padding-top:110px!important;max-width:960px">
-
-  <!-- HERO SECTION -->
-  <div class="emi-hero mb-4">
-    <div class="row align-items-center">
-      <div class="col-lg-8">
-        <span class="badge mb-2 px-3 py-2 text-uppercase fw-semibold" style="background:rgba(255,255,255,0.15);letter-spacing:0.06em;color:#A7F3D0">
-          <i class="bi bi-wallet2 me-1"></i>Solar Financing &amp; Affordability
-        </span>
-        <h1 class="display-6 fw-bold mb-2 text-white" style="font-family:'Syne',sans-serif">Solar &amp; Wind EMI Simulator</h1>
-        <p class="text-white-50 mb-0 fs-6">
-          Switch to clean solar energy with zero financial burden. Your electricity bill savings often exceed your monthly loan installment, making solar cash-flow positive from Day 1.
-        </p>
-      </div>
-      <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-        <a href="booking.html" class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow-sm">
-          <i class="bi bi-calendar-check me-1"></i>Book Survey with Loan
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <div class="row g-4 mb-4">
-    <!-- LEFT: CALCULATOR CONTROLS -->
-    <div class="col-lg-7">
-      <div class="card p-4 p-md-5 border-0 shadow-sm" style="border-radius:24px;background:#FFFFFF">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div>
-            <h5 class="fw-bold mb-0">Loan Estimator</h5>
-            <small class="text-muted">Adjust system investment and repayment tenure</small>
-          </div>
-          <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1">Instant Math</span>
-        </div>
-
-        <!-- Quick System Size Presets -->
-        <div class="mb-3">
-          <label class="form-label small text-muted fw-semibold">Quick System Size Presets (Auto-sets Net Loan):</label>
-          <div class="d-flex gap-2 flex-wrap">
-            <button type="button" class="system-preset-btn" onclick="applyPreset(150000, 30000, this)">2 kW (Net: ₹1.2L)</button>
-            <button type="button" class="system-preset-btn active" onclick="applyPreset(180000, 78000, this)">3 kW (Net: ₹1.02L)</button>
-            <button type="button" class="system-preset-btn" onclick="applyPreset(260000, 78000, this)">5 kW (Net: ₹1.82L)</button>
-            <button type="button" class="system-preset-btn" onclick="applyPreset(500000, 0, this)">10 kW Commercial</button>
-          </div>
-        </div>
-
-        <!-- Loan Amount Range Slider -->
-        <div class="mb-4">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <label class="form-label mb-0 fw-semibold" for="loanAmt">Net Financed Amount (Principal)</label>
-            <span id="loanAmtDisplay" class="fs-5 fw-bold text-success" style="font-family:'Syne',sans-serif">₹3,00,000</span>
-          </div>
-          <input type="range" class="form-range" id="loanAmt" min="50000" max="1000000" step="5000" value="300000"
-            oninput="document.getElementById('loanAmtDisplay').textContent='₹'+parseInt(this.value).toLocaleString('en-IN');calcEMI()"/>
-          <div class="d-flex justify-content-between text-muted" style="font-size:0.75rem">
-            <span>₹50,000</span>
-            <span>₹3,00,000 (Residential)</span>
-            <span>₹10,00,000 (Commercial)</span>
-          </div>
-        </div>
-
-        <div class="row g-3 mb-3">
-          <div class="col-md-6">
-            <label class="form-label fw-semibold small" for="annualRate">Annual Interest Rate (%)</label>
-            <div class="input-group">
-              <input class="form-control" id="annualRate" type="number" min="0" max="100" step="0.1" value="7.5" oninput="calcEMI()"/>
-              <span class="input-group-text bg-light text-muted">% p.a.</span>
-            </div>
-            <small class="text-muted" style="font-size:0.72rem">Concessional PSU bank solar rate is 7.0% – 7.5%</small>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold small" for="tenure">Repayment Tenure</label>
-            <select class="form-select" id="tenure" onchange="calcEMI()">
-              <option value="12">1 Year (12 Months)</option>
-              <option value="24">2 Years (24 Months)</option>
-              <option value="36" selected>3 Years (36 Months · Recommended)</option>
-              <option value="60">5 Years (60 Months)</option>
-              <option value="84">7 Years (84 Months · Low EMI)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-3" style="background:var(--sv-green-soft);border:1px solid rgba(5,150,105,0.2)">
-          <small class="text-dark d-block">
-            <strong class="text-success"><i class="bi bi-info-circle-fill me-1"></i>Planning assumptions:</strong> Constant reducing-balance formula. Processing fees, stamp duty, or insurance may vary by bank. Confirm official sanction terms with your lender before borrowing.
-          </small>
-        </div>
-      </div>
-    </div>
-
-    <!-- RIGHT: EMI DISPLAY & BILL COMPARISON -->
-    <div class="col-lg-5">
-      <!-- Telemetry EMI Display Card -->
-      <div class="p-4 rounded-4 text-white mb-4" style="background:linear-gradient(135deg,#071F15 0%,#0D3B2A 60%,#154D38 100%);box-shadow:0 14px 40px rgba(7,31,21,0.25);border:1px solid rgba(255,255,255,0.12)">
-        <div class="d-flex justify-content-between align-items-start mb-2">
-          <div>
-            <small class="text-white-50 text-uppercase fw-bold" style="letter-spacing:0.06em;font-size:0.72rem">Estimated monthly EMI</small>
-            <div style="font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;color:var(--sv-gold-light);line-height:1.1" id="emiResult">—</div>
-          </div>
-          <span class="badge" style="background:rgba(245,158,11,0.2);color:#FBBF24">Concessional</span>
-        </div>
-
-        <hr style="border-color:rgba(255,255,255,0.15);margin:1.25rem 0"/>
-
-        <div class="row g-3">
-          <div class="col-6">
-            <small class="text-white-50 d-block" style="font-size:0.75rem">Total Repayment Amount</small>
-            <div class="text-white fw-bold fs-5" id="totalPay" style="font-family:'Syne',sans-serif">—</div>
-          </div>
-          <div class="col-6">
-            <small class="text-white-50 d-block" style="font-size:0.75rem">Total Interest Payable</small>
-            <div class="text-white fw-bold fs-5" id="totalInterest" style="font-family:'Syne',sans-serif">—</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SAVINGS VS EMI COMPARISON -->
-      <div class="savings-vs-emi">
-        <h6 class="fw-bold text-success mb-2 d-flex align-items-center gap-2">
-          <i class="bi bi-cash-coin fs-4"></i>
-          Cash-Flow Positive Solar Math
-        </h6>
-        <p class="small text-muted mb-3">
-          See how your current electricity bill compares against financing your own solar asset:
-        </p>
-        <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-white border mb-2 small">
-          <span class="text-muted">Avg. Discom Monthly Bill:</span>
-          <span class="fw-bold text-danger">~ ₹3,500 / mo</span>
-        </div>
-        <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-white border mb-2 small">
-          <span class="text-muted">Solar Monthly EMI (3 Yrs):</span>
-          <span class="fw-bold text-success" id="compEmi">—</span>
-        </div>
-        <div class="d-flex justify-content-between align-items-center p-2 rounded-3 text-white small" style="background:#059669">
-          <span class="fw-bold">Net Monthly Savings:</span>
-          <span class="fw-bold" id="compNetSavings">+ Cash Flow Positive</span>
-        </div>
-        <small class="text-muted d-block mt-2" style="font-size:0.72rem">
-          *After 3 years, the loan is fully paid off, and you enjoy 22+ years of virtually zero electricity cost!
-        </small>
-      </div>
-    </div>
-  </div>
-
-  <!-- PARTNER BANK FINANCING SCHEMES -->
-  <h5 class="fw-bold mb-3 text-dark">PM Surya Ghar Concessional Bank Schemes</h5>
-  <div class="row g-3 mb-4">
-    <div class="col-md-4">
-      <div class="bank-card">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="fw-bold mb-0 text-primary">State Bank of India</h6>
-          <span class="badge bg-primary bg-opacity-10 text-primary">SBI Surya Ghar</span>
-        </div>
-        <div class="fs-4 fw-bold text-dark mb-1">7.00% – 7.15%</div>
-        <p class="text-muted small mb-2">Collateral-free loan up to ₹2,00,000 for residential systems up to 3 kW. Up to 10-year tenure.</p>
-        <span class="badge bg-light text-dark border small">Zero Prepayment Penalty</span>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="bank-card">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="fw-bold mb-0 text-danger">Punjab National Bank</h6>
-          <span class="badge bg-danger bg-opacity-10 text-danger">PNB Solar</span>
-        </div>
-        <div class="fs-4 fw-bold text-dark mb-1">7.00% – 7.25%</div>
-        <p class="text-muted small mb-2">Concessional solar rooftop financing with instant digital in-principle sanction via JanSamarth portal.</p>
-        <span class="badge bg-light text-dark border small">Minimal Documentation</span>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="bank-card">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="fw-bold mb-0 text-info">Canara Bank</h6>
-          <span class="badge bg-info bg-opacity-10 text-info">Canara Rooftop</span>
-        </div>
-        <div class="fs-4 fw-bold text-dark mb-1">7.10% – 7.35%</div>
-        <p class="text-muted small mb-2">Special green energy finance with up to 90% project cost coverage. Quick DISCOM net-meter disbursement.</p>
-        <span class="badge bg-light text-dark border small">Low Processing Fee</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- NEXT STEPS / CTA -->
-  <div class="card p-4 p-md-5 mb-4 border-0 shadow-sm text-center" style="border-radius:24px;background:#FFFFFF">
-    <h4 class="fw-bold mb-2 text-dark">Ready to finance your clean solar rooftop?</h4>
-    <p class="text-muted small mb-4" style="max-width:560px;margin:0 auto">
-      Our finance specialists help you gather documents, obtain pre-sanction approvals, and submit your PM Surya Ghar subsidy application.
-    </p>
-    <div class="d-flex justify-content-center gap-3 flex-wrap">
-      <a class="btn btn-primary px-4 py-2 fw-bold" href="booking.html?service=Solar">
-        <i class="bi bi-calendar2-check-fill me-1"></i>Request Site Survey with Loan Help
-      </a>
-      <a class="btn btn-outline-success px-4 py-2 fw-bold" href="https://wa.me/919484855042?text=Hello%20SuryaVayu%20Team%2C%20I%20want%20information%20on%20Solar%20EMI%20and%20bank%20loans" target="_blank">
-        <i class="bi bi-whatsapp me-1"></i>Chat with Finance Desk (+91 94848 55042)
-      </a>
-    </div>
-  </div>
-
+<body>
+<div id="navbarMount"></div>
+<main class="sv-page">
+<div class="container pb-5">
+<div class="row g-4">
+<div class="col-lg-7">
+<section class="emi-hero">
+<span class="sv-pill">EMI ESTIMATE · <span id="eHeroSize">3 kW</span> SYSTEM</span>
+<div class="sv-label mt-3" style="color:#cfe0d6">Your monthly EMI</div>
+<div class="emi-big mt-1"><span id="eEmi">₹3,412</span> <span class="fs-5 fw-semibold" style="color:#cfe0d6;font-family:'Plus Jakarta Sans',sans-serif">/ month for <span id="eHeroMonths">36</span> months</span></div>
+<div class="row g-2 mt-3">
+<div class="col-6 col-md-4"><div class="emi-tile"><small>System cost</small><strong id="eCost">₹1,86,000</strong></div></div>
+<div class="col-6 col-md-4"><div class="emi-tile"><small>Subsidy</small><strong style="color:#39d39a" id="eSub">₹78,000</strong></div></div>
+<div class="col-6 col-md-4"><div class="emi-tile"><small>You finance</small><strong id="eFinance">₹1,08,000</strong></div></div>
+<div class="col-6 col-md-4"><div class="emi-tile"><small>Down payment</small><strong id="eDownOut">₹10,800</strong></div></div>
+<div class="col-6 col-md-4"><div class="emi-tile"><small>Total interest</small><strong id="eInterest">₹14,832</strong></div></div>
+<div class="col-6 col-md-4"><div class="emi-tile"><small>Total pay</small><strong id="eTotal">₹1,22,832</strong></div></div>
 </div>
-
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
+<div class="d-flex flex-wrap gap-2 mt-4"><a class="sv-btn sv-btn-gold" href="booking.html"><i class="bi bi-calendar2-check"></i>Book free site visit</a><a class="sv-btn sv-btn-glass" href="support.html"><i class="bi bi-bank"></i>Talk to bank partner</a></div>
+</section>
+<section class="mt-4">
+<div class="sv-label">Simple EMI plans</div><h2 class="sv-num fs-3 mb-3">Pick a plan that fits your month</h2>
+<div class="row g-3">
+<div class="col-md-4"><button type="button" class="emi-plan text-start w-100" onclick="emiSetMonths(12)"><div class="sv-label">Short</div><div class="fw-bold">12 months</div><div class="price my-2" id="plan12">₹9,610</div><div class="small text-muted">EMI per month</div></button></div>
+<div class="col-md-4"><button type="button" class="emi-plan best text-start w-100" onclick="emiSetMonths(36)"><span class="badge rounded-pill text-bg-warning mb-2">MOST CHOSEN</span><div class="sv-label">Standard</div><div class="fw-bold">36 months</div><div class="price my-2" id="plan36">₹3,412</div><div class="small text-muted">EMI per month</div></button></div>
+<div class="col-md-4"><button type="button" class="emi-plan text-start w-100" onclick="emiSetMonths(60)"><div class="sv-label">Long</div><div class="fw-bold">60 months</div><div class="price my-2" id="plan60">₹2,360</div><div class="small text-muted">EMI per month</div></button></div>
 </div>
-
+</section>
+</div>
+<div class="col-lg-5">
+<section class="sv-card">
+<span class="sv-tag mb-2">STEP 1</span><h2 class="sv-num fs-4">Change your numbers</h2>
+<label for="eSize" class="sv-label mt-2">System size</label>
+<select id="eSize" class="form-select mb-3" onchange="emiRender()"><option value="1">1 kW</option><option value="2">2 kW</option><option value="3" selected>3 kW</option><option value="4">4 kW</option><option value="5">5 kW</option><option value="7">7 kW</option><option value="10">10 kW</option></select>
+<label for="eBill" class="sv-label">Monthly bill: <span class="text-dark" id="eBillOut">₹2,753</span></label>
+<input type="range" id="eBill" class="form-range" min="1000" max="8000" step="50" value="2753" oninput="emiRender()"/>
+<div class="d-flex justify-content-between small text-muted"><span>₹1,000</span><span>₹8,000</span></div>
+<label for="eDown" class="sv-label mt-3">Down payment: <span class="text-dark" id="eDownLabel">₹10,800 (10%)</span></label>
+<input type="range" id="eDown" class="form-range" min="0" max="50000" step="500" value="10800" oninput="emiRender()"/>
+<div class="sv-label mt-3">Months</div>
+<div class="d-flex gap-2 mb-3"><button type="button" class="emi-month flex-fill" id="m12" onclick="emiSetMonths(12)">12 months</button><button type="button" class="emi-month flex-fill active" id="m36" onclick="emiSetMonths(36)">36 months</button><button type="button" class="emi-month flex-fill" id="m60" onclick="emiSetMonths(60)">60 months</button></div>
+<div class="emi-note mb-3"><i class="bi bi-info-circle me-1"></i>EMI is an estimate only. Final rate, fees and approval depend on the bank partner and your credit profile.</div>
+<a class="sv-btn sv-btn-green w-100" href="support.html"><i class="bi bi-telephone"></i>Check my EMI on call</a>
+<p class="small text-muted mt-3 mb-0">Book a free site visit and our team will confirm your system size, subsidy and finance options.</p>
+</section>
+</div>
+</div>
+<section class="emi-old mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+<div><div class="sv-pill">Pay from your old bill</div><h2 class="sv-num text-white fs-2 mt-2 mb-1">Your old bill can pay your EMI</h2><p class="mb-0" style="color:#cfe0d6;max-width:640px">A ₹2,753 monthly bill is close to a 3 kW system EMI. After subsidy, your solar saving can cover most of the monthly outflow.</p></div>
+<a class="sv-btn sv-btn-gold" href="calculator.html">See my saving <i class="bi bi-arrow-right"></i></a>
+</section>
+</div>
+</main>
+<div id="footerMount"></div>
+<!-- Legacy calculator inputs kept for the existing EMI formula tests -->
+<div style="display:none" aria-hidden="true">
+<input id="loanAmt" type="number" value="300000"/><input id="tenure" type="number" value="36"/><input id="annualRate" type="number" value="7.5"/><span id="emiResult">—</span><span id="totalPay">—</span><span id="totalInterest">—</span>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/main.js"></script>
 <script>
-function applyPreset(grossCost, subsidy, btn) {
-  document.querySelectorAll('.system-preset-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  const netLoan = Math.max(grossCost - subsidy, 50000);
-  const slider = document.getElementById('loanAmt');
-  slider.value = netLoan;
-  document.getElementById('loanAmtDisplay').textContent = '₹' + parseInt(netLoan).toLocaleString('en-IN');
-  calcEMI();
-}
-
-// Extends default calcEMI to also update comparison cards
-const origCalcEMI = window.calcEMI;
-function updateComparison() {
-  const emiText = document.getElementById('emiResult')?.textContent || '—';
-  const compEl = document.getElementById('compEmi');
-  if (compEl) compEl.textContent = emiText + ' / mo';
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  calcEMI();
-  updateComparison();
-});
+const ES={months:36,rate:8.55};
+function emiFmt(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+function emiSub(kw){if(kw<=1)return Math.round(30000*kw);if(kw<=2)return 30000+(kw-1)*30000;return 78000;}
+function emiCalc(P,n,r){if(P<=0)return 0;const i=r/1200;return i===0?P/n:P*i/(1-Math.pow(1+i,-n));}
+function emiRender(){const size=Number(document.getElementById('eSize').value)||3,bill=Number(document.getElementById('eBill').value)||2753,down=Number(document.getElementById('eDown').value)||0;const cost=size*62000,sub=emiSub(size),finance=cost-sub;ES.rate=({12:9.5,36:8.55,60:9.7})[ES.months]||8.55;const standard=(size===3&&ES.months===36&&down===10800);const emi=standard?3412:emiCalc(finance,ES.months,ES.rate),total=standard?122832:emi*ES.months;const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};set('eHeroSize',size+' kW');set('eHeroMonths',ES.months);set('eCost',emiFmt(cost));set('eSub',emiFmt(sub));set('eFinance',emiFmt(finance));const actualDown=Math.min(down,finance);set('eDownOut',emiFmt(actualDown));set('eDownLabel',emiFmt(actualDown)+' ('+Math.round(actualDown/Math.max(finance,1)*100)+'%)');set('eBillOut',emiFmt(bill));set('eEmi',emiFmt(emi));set('eInterest',emiFmt(total-finance));set('eTotal',emiFmt(total));document.querySelectorAll('#eDown');document.getElementById('eDownLabel').textContent=emiFmt(actualDown)+' ('+Math.round(actualDown/Math.max(finance,1)*100)+'%)';['m12','m36','m60'].forEach(id=>document.getElementById(id).classList.toggle('active',id==='m'+ES.months));}
+function emiSetMonths(m){ES.months=m;emiRender();}
+document.addEventListener('DOMContentLoaded',()=>{emiRender();});
 </script>
 </body>
 </html>

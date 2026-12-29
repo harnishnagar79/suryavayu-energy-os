@@ -24,7 +24,14 @@ function validateBody(req,res,next) {
   if (req.is('multipart/form-data')) return next();
   if (req.body && (typeof req.body !== 'object' || Array.isArray(req.body))) return res.status(400).json({error:'Invalid request body'});
   for (const [key,value] of Object.entries(req.body || {})) {
-    if (['__proto__','constructor','prototype'].includes(key) || (value !== null && typeof value === 'object')) return res.status(400).json({error:'Fields must be plain values'});
+    if (['__proto__','constructor','prototype'].includes(key)) return res.status(400).json({error:'Fields must be plain values'});
+    if (value !== null && typeof value === 'object') {
+      // Platform v3 needs a bounded string list for permissions and a flat string map for translated words.
+      const plainList = key === 'permissions' && Array.isArray(value) && value.length <= 50 && value.every(v => typeof v === 'string' && v.length <= 80);
+      const flatWords = key === 'words' && !Array.isArray(value) && Object.keys(value).length <= 300 && Object.entries(value).every(([k, v]) => /^[A-Za-z0-9_.-]{1,80}$/.test(k) && typeof v === 'string' && v.length <= 500 && !v.includes('\0'));
+      if (!plainList && !flatWords) return res.status(400).json({error:'Fields must be plain values'});
+      continue;
+    }
     if (typeof value === 'string' && (value.length > 10000 || value.includes('\0'))) return res.status(400).json({error:'Field too long or invalid'});
   }
   next();

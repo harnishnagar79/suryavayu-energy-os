@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Interactive Solar & Wind Plan Explorer — SuryaVayu</title>
@@ -141,12 +142,236 @@
   .calc-panel { margin-top: 24px; }
 }
 </style>
+
+<style>
+.calc-hero{background:var(--sv3-dark);color:#fff;border-radius:22px;padding:30px 32px;margin-bottom:22px;position:relative;overflow:hidden}
+.calc-hero:after{content:'';position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.28),transparent 68%)}
+.calc-hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:-.04em;margin:12px 0 8px}
+.calc-steps{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+.calc-steps span{font-size:.78rem;font-weight:700;color:#cfe0d6;display:inline-flex;align-items:center;gap:6px}
+.calc-steps b{width:20px;height:20px;border-radius:50%;background:var(--sv3-gold);color:#1b2a22;display:inline-flex;align-items:center;justify-content:center;font-size:.68rem}
+.calc-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:20px;align-items:start}
+.calc-toggle{display:flex;background:#f1f6f3;border-radius:10px;padding:4px;width:100%}
+.calc-toggle button{flex:1;border:0;background:transparent;padding:8px 10px;border-radius:8px;font-weight:800;font-size:.8rem;color:#52655a}
+.calc-toggle button.active{background:#fff;color:#0b2b20;box-shadow:0 2px 8px rgba(6,23,15,.08)}
+.calc-range{width:100%;accent-color:#0b7a52}
+.calc-preset{border:1px solid var(--sv3-line);background:#fff;border-radius:8px;padding:5px 10px;font-size:.74rem;font-weight:700;color:#486054}
+.calc-preset.active{background:#eaf6ef;border-color:#9ad3b5;color:#0b5a3e}
+.calc-row{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;padding:6px 0;color:#43584c;border-bottom:1px dashed #e8f0eb}
+.calc-row.total{font-weight:800;color:#0b2b20;border-bottom:0;font-size:.95rem;padding-top:9px}
+.calc-right{background:var(--sv3-dark);color:#fff;border-radius:20px;padding:26px;position:relative;overflow:hidden}
+.calc-right:before{content:'';position:absolute;right:-50px;top:-50px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.24),transparent 70%)}
+.calc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.calc-tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px}
+.calc-tile small{display:block;color:#9fb7aa;font-size:.68rem;font-weight:700;margin-bottom:3px}
+.calc-tile strong{font-family:'Syne',sans-serif;font-size:1.18rem;font-weight:800}
+.calc-tile.gold strong{color:#ffbd4a}
+.calc-price{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;margin:14px 0}
+.calc-price .sv-price-row{display:flex;justify-content:space-between;font-size:.82rem;color:#cfe0d6;padding:3px 0}
+.calc-price .sv-price-row.net{font-size:1rem;font-weight:800;color:#fff;border-top:1px solid rgba(255,255,255,.14);margin-top:6px;padding-top:8px}
+.trust-card{background:#fff;border:1px solid var(--sv3-line);border-radius:16px;padding:18px;height:100%}
+.trust-card i{width:36px;height:36px;border-radius:10px;background:#eaf6ef;color:#0b7a52;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:8px}
+.trust-card h3{font-size:.9rem;font-weight:800;margin:0 0 4px}
+.trust-card p{font-size:.76rem;color:var(--sv3-mut);margin:0;line-height:1.5}
+@media(max-width:900px){.calc-grid{grid-template-columns:1fr}.calc-hero{padding:24px 20px}.calc-right{padding:22px 18px}}
+</style>
 </head>
-<body style="background:#F8FAF8">
+<body>
+<div id="navbarMount"></div>
+<main class="sv-page">
+<div class="container pb-5">
+<section class="calc-hero">
+<span class="sv-pill"><i class="bi bi-lightning-charge-fill"></i>Torrent Power Ahmedabad tariff, from 1 April 2026</span>
+<h1>Your bill, same hisaab as Torrent Power</h1>
+<p class="mb-0" style="color:#c9dcd1;max-width:640px">Move the units or bill amount. See your saving, system size and PM Surya Ghar subsidy in one place.</p>
+<div class="calc-steps"><span><b>1</b>Your units</span><span><b>2</b>Your saving</span><span><b>3</b>Book a visit</span></div>
+</section>
+<div class="calc-grid">
+<section class="sv-card">
+<div class="d-flex align-items-center justify-content-between gap-2 mb-3"><div><span class="sv-tag me-2">STEP 1</span><span class="sv-label">Your electricity bill</span></div><i class="bi bi-receipt fs-4" style="color:#0b7a52"></i></div>
+<div class="calc-toggle mb-3"><button type="button" id="cModeUnits" class="active" onclick="calcMode('units')">Units (kWh)</button><button type="button" id="cModeBill" onclick="calcMode('bill')">Bill amount (₹)</button></div>
+<div id="cUnitsWrap">
+<div class="d-flex justify-content-between align-items-end"><label for="cUnits" class="sv-label">Monthly units (kWh)</label><span class="sv-num fs-4" id="cUnitsOut">300 kWh</span></div>
+<input type="range" id="cUnits" class="calc-range mt-2" min="50" max="1000" step="10" value="300" oninput="calcSetUnits(this.value)"/>
+<div class="d-flex justify-content-between sv-label mt-1"><span>50</span><span>1000</span></div>
+</div>
+<div id="cBillWrap" style="display:none">
+<div class="d-flex justify-content-between align-items-end"><label for="cBillInput" class="sv-label">Monthly bill amount (₹)</label><span class="sv-num fs-4" id="cBillOut">₹2,753</span></div>
+<input type="range" id="cBillInput" class="calc-range mt-2" min="300" max="12000" step="50" value="2753" oninput="calcSetBill(this.value)"/>
+</div>
+<div class="d-flex flex-wrap gap-2 my-3"><button type="button" class="calc-preset" data-preset="150" onclick="calcPreset(150)">150 kWh</button><button type="button" class="calc-preset active" data-preset="300" onclick="calcPreset(300)">300 kWh</button><button type="button" class="calc-preset" data-preset="500" onclick="calcPreset(500)">500 kWh</button><button type="button" class="calc-preset" data-preset="800" onclick="calcPreset(800)">800 kWh</button></div>
+<p class="small mb-3" style="color:var(--sv3-mut)"><i class="bi bi-info-circle me-1"></i>On your bill it is printed as “Units consumed”.</p>
+<div class="row g-2 mb-3"><div class="col-6"><div class="sv-label">Connection</div><div class="small fw-bold">Home, single phase</div></div><div class="col-6"><div class="sv-label">City</div><div class="small fw-bold">Ahmedabad</div></div></div>
+<button type="button" class="btn btn-sm btn-outline-secondary w-100 mb-2 fw-bold" onclick="document.getElementById('cFullBill').classList.remove('d-none')"><i class="bi bi-list-ul me-1"></i>See full bill hisaab</button>
+<div id="cFullBill" class="p-3 rounded-3 mb-2 d-none" style="background:#f7faf8;border:1px solid var(--sv3-line)">
+<div class="calc-row"><span>50 x 3.20</span><strong>₹160</strong></div><div class="calc-row"><span>150 x 3.95</span><strong>₹593</strong></div><div class="calc-row"><span>100 x 5.00</span><strong>₹500</strong></div><div class="calc-row"><span>FPPAS 300 x 3.72</span><strong>₹1,116</strong></div><div class="calc-row"><span>Fixed charge</span><strong>₹25</strong></div><div class="calc-row"><span>Electricity duty 15%</span><strong>₹359</strong></div><div class="calc-row total"><span>Total</span><span>₹2,753</span></div>
+</div>
+<p class="mb-0" style="font-size:.7rem;color:#7b8d83">As per GERC tariff order 2585/2025. Indicative only. Your actual bill may differ with FPPAS and other charges.</p>
+</section>
+<section class="calc-right">
+<div class="sv-label" style="color:#ffbd4a">Your Torrent Power bill now</div>
+<div class="d-flex align-items-end gap-2 mt-1"><span class="sv-num text-white" style="font-size:2.6rem" id="cBillNow">₹2,753</span><span class="mb-2" style="color:#9fb7aa">/ month</span></div>
+<div class="small" style="color:#cfe0d6"><span id="cBillUnits">300 units</span> · avg <span id="cAvg">₹9.18</span>/unit</div>
+<div class="p-3 rounded-3 mt-3" style="background:rgba(11,122,82,.28);border:1px solid rgba(57,211,154,.25)"><div class="sv-label" style="color:#9be7c5">With <span id="cSysSizeTop">3 kW</span> solar</div><div class="d-flex align-items-end gap-2"><span class="sv-num text-white" style="font-size:1.8rem" id="cSolarBill">₹250</span><span class="mb-1 small" style="color:#cfe0d6">/ month</span></div><div class="small fw-bold" style="color:#39d39a">You save <span id="cSaveMonth">₹2,500</span> every month</div></div>
+<div class="calc-tiles"><div class="calc-tile"><small>Yearly saving</small><strong id="cYearSave">₹30,000</strong></div><div class="calc-tile"><small>Payback</small><strong id="cPayback">3.6 years</strong></div><div class="calc-tile"><small>System size</small><strong id="cSysSize">3 kW</strong></div><div class="calc-tile gold"><small>PM Surya Ghar subsidy</small><strong id="cSubsidy">₹78,000</strong></div></div>
+<div class="calc-price"><div class="sv-price-row"><span><span id="cCostLabel">3 kW</span> system cost</span><strong id="cCost">₹1,86,000</strong></div><div class="sv-price-row"><span>Subsidy help</span><strong style="color:#39d39a" id="cSubLine">−₹78,000</strong></div><div class="sv-price-row net"><span>Your price after subsidy</span><span id="cNet">₹1,08,000</span></div></div>
+<div class="d-grid gap-2 d-sm-flex flex-wrap"><a class="sv-btn sv-btn-gold flex-fill" href="booking.html"><i class="bi bi-calendar2-check"></i>Book free site visit</a><a class="sv-btn sv-btn-glass flex-fill" id="cWhatsApp" href="https://wa.me/919484855042" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Send plan on WhatsApp</a></div>
+</section>
+</div>
+<section class="mt-4"><div class="sv-label">Bill before and after solar</div><h2 class="sv-num fs-4 mb-3">Same bill, much smaller number</h2><div class="row g-3"><div class="col-md-6"><div class="trust-card"><div class="sv-label">Bill now</div><div class="sv-num fs-2" id="cBeforeBig">₹2,753</div><p>Without solar, every month</p></div></div><div class="col-md-6"><div class="trust-card" style="border-color:#bfe3ce;background:#f6fbf8"><div class="sv-label">Bill with solar</div><div class="sv-num fs-2" style="color:#0b7a52" id="cAfterBig">₹250</div><p>Estimated after net metering credit</p></div></div></div></section>
+<section class="row g-3 mt-3"><div class="col-6 col-lg-3"><div class="trust-card"><i class="bi bi-calculator"></i><h3>Same rates as your bill</h3><p>Torrent Power slab and FPPAS used, not a flat guess.</p></div></div><div class="col-6 col-lg-3"><div class="trust-card"><i class="bi bi-patch-check"></i><h3>Subsidy help included</h3><p>PM Surya Ghar paperwork and portal support from our team.</p></div></div><div class="col-6 col-lg-3"><div class="trust-card"><i class="bi bi-lightning-charge"></i><h3>Net metering support</h3><p>We guide the DISCOM net meter application and inspection.</p></div></div><div class="col-6 col-lg-3"><div class="trust-card"><i class="bi bi-house-check"></i><h3>Free site visit</h3><p>Roof, shade and meter checked before final quotation.</p></div></div></section>
+</div>
+</main>
+<div id="footerMount"></div>
+<div id="legacyCalculator" style="display:none" aria-hidden="true">
+<script>
+(() => {
+  let tier = { eff: 0.80, price: 62000 };
+  const $ = id => document.getElementById(id);
+  const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const fmt = n => Math.round(n).toLocaleString('en-IN');
 
-<div id="navbarMount" data-theme="light"></div>
+  let currentActualKw = 3.3;
+  let currentCost = 204600;
+  let currentSub = 78000;
+  let currentNet = 126600;
+  let currentSavings = 2980;
+  let currentGen = 420;
+  let currentPanels = 6;
+  let currentPayback = 3.8;
 
-<main class="calc-page pb-5">
+  window.setBillPreset = function(val) {
+    if ($('calcBill')) {
+      $('calcBill').value = val;
+      manualUnits=false; calculate();
+    }
+  };
+
+  let manualUnits = false;
+  function calculate() {
+    const numeric=['calcImportRate','calcExportRate','calcCo2Factor'];
+    if(numeric.some(id=>!$(id).checkValidity())) { $('calcModelNote').textContent='Enter valid non-negative assumptions within the shown limits.'; return; }
+    const bill = +$('calcBill').value;
+    const roof = +$('calcRoof').value;
+    const hasBattery = $('calcBattery').checked;
+    const selectedState = $('calcState').selectedOptions[0];
+    const tariff = Number($('calcImportRate').value);
+    const exportRate = +selectedState.dataset.export;
+
+    const estimatedUnits = tariff>0?Math.round(bill / tariff):Number($('calcUnits').value);
+    if (!manualUnits) $('calcUnits').value = estimatedUnits;
+    const units = Number($('calcUnits').value);
+    $('calcUnitsOut').textContent = units + ' kWh';
+    const model = SuryaVayuEnergy.solarEstimate({monthlyUnits:units,roofSqft:roof,importRate:Number($('calcImportRate').value),exportRate:Number($('calcExportRate').value),category:$('calcProperty').value,state:selectedState.textContent.split(' (')[0],performanceRatio:tier.eff,pricePerKw:tier.price,batteryCost:hasBattery?95000:0,co2KgPerKwh:$('calcCo2Factor').value===''?null:Number($('calcCo2Factor').value)});
+    const {panels,capacityKw:actual,grossCost,subsidy:sub,netCost:netContribution}=model;
+    const generation=Math.round(model.generation),annual=Math.round(model.annualGeneration),selfUsed=Math.round(model.selfUsed),savings=Math.round(model.savings);
+    const payback=model.paybackYears===null?'Unavailable':model.paybackYears.toFixed(1);
+    const co2=model.co2Tonnes===null?null:model.co2Tonnes.toFixed(2);
+    $('calcModelNote').textContent = model.roofLimited ? 'Roof area limits this estimate. A site survey must confirm usable area and structural feasibility.' : 'Planning estimate only. A site survey and current DISCOM tariff are required before quotation.';
+
+    // Save for Modal
+    currentActualKw = actual;
+    currentCost = grossCost;
+    currentSub = sub;
+    currentNet = netContribution;
+    currentSavings = savings;
+    currentGen = generation;
+    currentPanels = panels;
+    currentPayback = payback;
+
+    $('calcBillOut').textContent = money(bill);
+    $('calcRoofOut').textContent = roof + ' sq ft';
+    $('calcSystem').textContent = Number(actual.toFixed(3)) + ' kW';
+    $('calcPanels').textContent = panels + ' × 550 W modules · ' + roof + ' sq ft roof';
+    $('calcGeneration').textContent = fmt(generation) + ' kWh';
+    $('calcAnnual').textContent = fmt(annual) + ' kWh';
+    $('calcSavings').textContent = money(savings);
+    $('calcPayback').textContent = payback + ' yrs';
+    $('calcCo2').textContent = co2===null?'Factor required':co2 + ' t/yr';
+    $('calcCost').textContent = money(grossCost);
+    $('calcSubsidy').textContent = money(sub);
+    $('calcNetCost').textContent = money(netContribution);
+    $('calcBatteryLabel').textContent = hasBattery ? '5 kWh LiFePO4 (+₹95k)' : 'Grid-Tie Only';
+    $('calcBand').textContent = sub ? money(sub) + ' conditional estimate' : 'No household CFA estimated';
+
+    const down = 25000;
+    const principal = Math.max(0, netContribution - down);
+    const r = 0.085 / 12;
+    const n = 60;
+    const emi = principal ? Math.round((principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)) : 0;
+    $('calcPrincipal').textContent = money(principal);
+    $('calcRepayment').textContent = money(emi * n);
+    $('chartProduction').textContent = fmt(generation) + ' kWh';
+    $('chartSelf').textContent = fmt(selfUsed) + ' kWh';
+
+    renderBars(generation, selfUsed);
+  }
+
+  function renderBars(production, self) {
+    const max = Math.max(production, 1);
+    const bars = ['Plan', 'Plan', 'Plan', 'Plan', 'Plan', 'Plan', 'Plan'];
+    $('calcBars').innerHTML = bars.map((day, i) => {
+      const p = Math.max(20, Math.round(((production) / max) * 100));
+      const u = Math.max(14, Math.round(((self) / max) * 100));
+      return '<div class="bar-col"><span class="prod" style="height:' + p + '%"></span><span class="use" style="height:' + u + '%"></span><small>' + day + '</small></div>';
+    }).join('');
+  }
+
+  window.openPlanModal = function() {
+    $('qpProperty').textContent = $('calcProperty')?.value || 'Residential';
+    $('qpLocation').textContent = $('calcLocation')?.value || 'Ahmedabad, Gujarat';
+    $('qpBill').textContent = money(+$('calcBill').value);
+    $('qpSystem').textContent = currentActualKw + ' kW Solar PV Array';
+    $('qpPanels').textContent = currentPanels + ' × 550W Tier-1 Panels';
+    $('qpMonthlyGen').textContent = fmt(currentGen) + ' kWh / month';
+    $('qpBattery').textContent = $('calcBattery').checked ? '5 kWh LiFePO4 Storage Included' : 'Grid-Tie (No Battery)';
+    $('qpGrossCost').textContent = money(currentCost);
+    $('qpSubsidy').textContent = '− ' + money(currentSub);
+    $('qpNetCost').textContent = money(currentNet);
+    $('qpSavings').textContent = money(currentSavings) + ' / mo';
+    $('qpPayback').textContent = currentPayback + ' Yrs';
+
+    const proceedUrl = `booking.html?service=Solar+Panels&bill=${$('calcBill').value}&property=${encodeURIComponent($('calcProperty').value)}&req=${currentActualKw}+kW+Array`;
+    $('qpProceedBtn').href = proceedUrl;
+
+    const modal = new bootstrap.Modal(document.getElementById('planModal'));
+    modal.show();
+  };
+
+  ['calcBill', 'calcRoof', 'calcUnits', 'calcState', 'calcBattery', 'calcProperty', 'calcImportRate', 'calcExportRate', 'calcCo2Factor'].forEach(id => {
+    const update = () => { if(id==='calcUnits')manualUnits=true; if(id==='calcBill'||id==='calcState')manualUnits=false; calculate(); };
+    $(id)?.addEventListener('input', update);
+    $(id)?.addEventListener('change', update);
+  });
+
+  document.querySelectorAll('.tier').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.tier').forEach(x => x.classList.remove('active'));
+      button.classList.add('active');
+      tier = { eff: +button.dataset.eff, price: +button.dataset.price };
+      calculate();
+    });
+  });
+
+  $('printEstimate')?.addEventListener('click', () => window.print());
+
+  // Prefill from the home page "Check your bill, see your plan" card.
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('bill')) {
+      const bill = Number(params.get('bill'));
+      if (Number.isFinite(bill) && $('calcBill')) $('calcBill').value = Math.min(35000, Math.max(1000, Math.round(bill / 500) * 500));
+    }
+    if (params.has('property') && $('calcProperty')) {
+      const wanted = String(params.get('property') || '').toLowerCase();
+      const match = [...$('calcProperty').options].find(o => o.value.toLowerCase() === wanted || o.textContent.toLowerCase().includes(wanted));
+      if (match) $('calcProperty').value = match.value;
+    }
+  } catch (_) {}
+
+  calculate();
+})();
+</script><main class="calc-page pb-5">
   <section class="calc-hero">
     <div class="container">
       <div class="row align-items-center g-4">
@@ -541,156 +766,24 @@
   <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
 </div>
 
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/energy-calculations.js"></script>
 <script src="../js/main.js"></script>
 <script>
-(() => {
-  let tier = { eff: 0.80, price: 62000 };
-  const $ = id => document.getElementById(id);
-  const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
-  const fmt = n => Math.round(n).toLocaleString('en-IN');
-
-  let currentActualKw = 3.3;
-  let currentCost = 204600;
-  let currentSub = 78000;
-  let currentNet = 126600;
-  let currentSavings = 2980;
-  let currentGen = 420;
-  let currentPanels = 6;
-  let currentPayback = 3.8;
-
-  window.setBillPreset = function(val) {
-    if ($('calcBill')) {
-      $('calcBill').value = val;
-      manualUnits=false; calculate();
-    }
-  };
-
-  let manualUnits = false;
-  function calculate() {
-    const numeric=['calcImportRate','calcExportRate','calcCo2Factor'];
-    if(numeric.some(id=>!$(id).checkValidity())) { $('calcModelNote').textContent='Enter valid non-negative assumptions within the shown limits.'; return; }
-    const bill = +$('calcBill').value;
-    const roof = +$('calcRoof').value;
-    const hasBattery = $('calcBattery').checked;
-    const selectedState = $('calcState').selectedOptions[0];
-    const tariff = Number($('calcImportRate').value);
-    const exportRate = +selectedState.dataset.export;
-
-    const estimatedUnits = tariff>0?Math.round(bill / tariff):Number($('calcUnits').value);
-    if (!manualUnits) $('calcUnits').value = estimatedUnits;
-    const units = Number($('calcUnits').value);
-    $('calcUnitsOut').textContent = units + ' kWh';
-    const model = SuryaVayuEnergy.solarEstimate({monthlyUnits:units,roofSqft:roof,importRate:Number($('calcImportRate').value),exportRate:Number($('calcExportRate').value),category:$('calcProperty').value,state:selectedState.textContent.split(' (')[0],performanceRatio:tier.eff,pricePerKw:tier.price,batteryCost:hasBattery?95000:0,co2KgPerKwh:$('calcCo2Factor').value===''?null:Number($('calcCo2Factor').value)});
-    const {panels,capacityKw:actual,grossCost,subsidy:sub,netCost:netContribution}=model;
-    const generation=Math.round(model.generation),annual=Math.round(model.annualGeneration),selfUsed=Math.round(model.selfUsed),savings=Math.round(model.savings);
-    const payback=model.paybackYears===null?'Unavailable':model.paybackYears.toFixed(1);
-    const co2=model.co2Tonnes===null?null:model.co2Tonnes.toFixed(2);
-    $('calcModelNote').textContent = model.roofLimited ? 'Roof area limits this estimate. A site survey must confirm usable area and structural feasibility.' : 'Planning estimate only. A site survey and current DISCOM tariff are required before quotation.';
-
-    // Save for Modal
-    currentActualKw = actual;
-    currentCost = grossCost;
-    currentSub = sub;
-    currentNet = netContribution;
-    currentSavings = savings;
-    currentGen = generation;
-    currentPanels = panels;
-    currentPayback = payback;
-
-    $('calcBillOut').textContent = money(bill);
-    $('calcRoofOut').textContent = roof + ' sq ft';
-    $('calcSystem').textContent = Number(actual.toFixed(3)) + ' kW';
-    $('calcPanels').textContent = panels + ' × 550 W modules · ' + roof + ' sq ft roof';
-    $('calcGeneration').textContent = fmt(generation) + ' kWh';
-    $('calcAnnual').textContent = fmt(annual) + ' kWh';
-    $('calcSavings').textContent = money(savings);
-    $('calcPayback').textContent = payback + ' yrs';
-    $('calcCo2').textContent = co2===null?'Factor required':co2 + ' t/yr';
-    $('calcCost').textContent = money(grossCost);
-    $('calcSubsidy').textContent = money(sub);
-    $('calcNetCost').textContent = money(netContribution);
-    $('calcBatteryLabel').textContent = hasBattery ? '5 kWh LiFePO4 (+₹95k)' : 'Grid-Tie Only';
-    $('calcBand').textContent = sub ? money(sub) + ' conditional estimate' : 'No household CFA estimated';
-
-    const down = 25000;
-    const principal = Math.max(0, netContribution - down);
-    const r = 0.085 / 12;
-    const n = 60;
-    const emi = principal ? Math.round((principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)) : 0;
-    $('calcPrincipal').textContent = money(principal);
-    $('calcRepayment').textContent = money(emi * n);
-    $('chartProduction').textContent = fmt(generation) + ' kWh';
-    $('chartSelf').textContent = fmt(selfUsed) + ' kWh';
-
-    renderBars(generation, selfUsed);
-  }
-
-  function renderBars(production, self) {
-    const max = Math.max(production, 1);
-    const bars = ['Plan', 'Plan', 'Plan', 'Plan', 'Plan', 'Plan', 'Plan'];
-    $('calcBars').innerHTML = bars.map((day, i) => {
-      const p = Math.max(20, Math.round(((production) / max) * 100));
-      const u = Math.max(14, Math.round(((self) / max) * 100));
-      return '<div class="bar-col"><span class="prod" style="height:' + p + '%"></span><span class="use" style="height:' + u + '%"></span><small>' + day + '</small></div>';
-    }).join('');
-  }
-
-  window.openPlanModal = function() {
-    $('qpProperty').textContent = $('calcProperty')?.value || 'Residential';
-    $('qpLocation').textContent = $('calcLocation')?.value || 'Ahmedabad, Gujarat';
-    $('qpBill').textContent = money(+$('calcBill').value);
-    $('qpSystem').textContent = currentActualKw + ' kW Solar PV Array';
-    $('qpPanels').textContent = currentPanels + ' × 550W Tier-1 Panels';
-    $('qpMonthlyGen').textContent = fmt(currentGen) + ' kWh / month';
-    $('qpBattery').textContent = $('calcBattery').checked ? '5 kWh LiFePO4 Storage Included' : 'Grid-Tie (No Battery)';
-    $('qpGrossCost').textContent = money(currentCost);
-    $('qpSubsidy').textContent = '− ' + money(currentSub);
-    $('qpNetCost').textContent = money(currentNet);
-    $('qpSavings').textContent = money(currentSavings) + ' / mo';
-    $('qpPayback').textContent = currentPayback + ' Yrs';
-
-    const proceedUrl = `booking.html?service=Solar+Panels&bill=${$('calcBill').value}&property=${encodeURIComponent($('calcProperty').value)}&req=${currentActualKw}+kW+Array`;
-    $('qpProceedBtn').href = proceedUrl;
-
-    const modal = new bootstrap.Modal(document.getElementById('planModal'));
-    modal.show();
-  };
-
-  ['calcBill', 'calcRoof', 'calcUnits', 'calcState', 'calcBattery', 'calcProperty', 'calcImportRate', 'calcExportRate', 'calcCo2Factor'].forEach(id => {
-    const update = () => { if(id==='calcUnits')manualUnits=true; if(id==='calcBill'||id==='calcState')manualUnits=false; calculate(); };
-    $(id)?.addEventListener('input', update);
-    $(id)?.addEventListener('change', update);
-  });
-
-  document.querySelectorAll('.tier').forEach(button => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('.tier').forEach(x => x.classList.remove('active'));
-      button.classList.add('active');
-      tier = { eff: +button.dataset.eff, price: +button.dataset.price };
-      calculate();
-    });
-  });
-
-  $('printEstimate')?.addEventListener('click', () => window.print());
-
-  // Prefill from the home page "Check your bill, see your plan" card.
-  try {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('bill')) {
-      const bill = Number(params.get('bill'));
-      if (Number.isFinite(bill) && $('calcBill')) $('calcBill').value = Math.min(35000, Math.max(1000, Math.round(bill / 500) * 500));
-    }
-    if (params.has('property') && $('calcProperty')) {
-      const wanted = String(params.get('property') || '').toLowerCase();
-      const match = [...$('calcProperty').options].find(o => o.value.toLowerCase() === wanted || o.textContent.toLowerCase().includes(wanted));
-      if (match) $('calcProperty').value = match.value;
-    }
-  } catch (_) {}
-
-  calculate();
-})();
+const CP={mode:'units',units:300,bill:2753};
+function calcBillFromUnits(u){u=Math.max(0,Math.round(u));const a=Math.min(u,50),b=Math.min(Math.max(u-50,0),150),c=Math.min(Math.max(u-200,0),100),d=Math.max(u-300,0);const energy=a*3.20+b*3.95+c*5.00+d*5.50,fppas=u*3.72,fixed=25,duty=(energy+fppas+fixed)*0.15;return Math.round(energy+fppas+fixed+duty);}
+function calcUnitsFromBill(bill){let lo=0,hi=3000;for(let i=0;i<24;i++){const mid=Math.floor((lo+hi)/2);if(calcBillFromUnits(mid)<bill)lo=mid+1;else hi=mid;}return lo;}
+function calcSubsidy(kw){if(kw<=1)return Math.round(30000*kw);if(kw<=2)return 30000+(kw-1)*30000;return 78000;}
+function calcRender(){const units=CP.mode==='units'?Math.round(CP.units):calcUnitsFromBill(CP.bill),bill=calcBillFromUnits(units),kw=Math.max(1,Math.ceil(units/100)),cost=kw*62000,sub=calcSubsidy(kw),net=cost-sub;const yearSave=kw*1200,monthSave=Math.round(yearSave/12),after=Math.max(0,bill-monthSave);const payback=yearSave>0?(net/yearSave).toFixed(1):'—',fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN'),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+set('cUnitsOut',units+' kWh');set('cBillOut',fmt(bill));set('cBillNow',fmt(bill));set('cBillUnits',units+' units');set('cAvg','₹'+(bill/Math.max(units,1)).toFixed(2));set('cSolarBill',fmt(after));set('cSaveMonth',fmt(monthSave));set('cYearSave',fmt(yearSave));set('cPayback',payback+' years');set('cSysSize',kw+' kW');set('cSysSizeTop',kw+' kW');set('cSubsidy',fmt(sub));set('cCostLabel',kw+' kW');set('cCost',fmt(cost));set('cSubLine','−'+fmt(sub));set('cNet',fmt(net));set('cBeforeBig',fmt(bill));set('cAfterBig',fmt(after));
+const u=document.getElementById('cUnits');if(u)u.value=units;const wa=document.getElementById('cWhatsApp');if(wa)wa.href='https://wa.me/919484855042?text='+encodeURIComponent('Hi SuryaVayu, my bill is '+fmt(bill)+' for '+units+' units. Please send my '+kw+' kW solar plan.');document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('active',CP.mode==='units'&&Number(b.dataset.preset)===units));
+const a=Math.min(units,50),b=Math.min(Math.max(units-50,0),150),c=Math.min(Math.max(units-200,0),100),d=Math.max(units-300,0),fppas=units*3.72,duty=(a*3.20+b*3.95+c*5.00+d*5.50+fppas+25)*0.15,rows=document.querySelectorAll('#cFullBill .calc-row');if(rows.length===7){rows[0].children[1].textContent=fmt(a*3.20);rows[1].children[1].textContent=fmt(b*3.95);rows[2].children[1].textContent=fmt(c*5.00);rows[3].children[1].textContent=fmt(fppas);rows[5].children[1].textContent=fmt(duty);rows[6].children[1].textContent=fmt(bill);}}
+function calcMode(mode){if(mode==='bill'&&CP.mode==='units')CP.bill=calcBillFromUnits(CP.units);if(mode==='units'&&CP.mode==='bill')CP.units=calcUnitsFromBill(CP.bill);CP.mode=mode;document.getElementById('cModeUnits').classList.toggle('active',mode==='units');document.getElementById('cModeBill').classList.toggle('active',mode==='bill');document.getElementById('cUnitsWrap').style.display=mode==='units'?'block':'none';document.getElementById('cBillWrap').style.display=mode==='bill'?'block':'none';if(mode==='bill'){const bi=document.getElementById('cBillInput');if(bi)bi.value=CP.bill;}calcRender();}
+function calcSetUnits(v){CP.mode='units';CP.units=Number(v)||300;calcRender();}
+function calcSetBill(v){CP.mode='bill';CP.bill=Number(v)||2753;calcRender();}
+function calcPreset(v){CP.mode='units';CP.units=v;calcMode('units');}
+document.addEventListener('DOMContentLoaded',()=>{calcRender();});
 </script>
 </body>
 </html>

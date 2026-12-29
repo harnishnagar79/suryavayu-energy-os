@@ -363,6 +363,14 @@
         <a class="nav-link py-1 px-2 small" href="accounting.html" target="_blank"><i class="bi bi-cash me-1 text-emerald" style="color:#10B981"></i>Accountant &amp; Finance</a>
       </div>
     </nav>
+    <div class="px-3 pb-2" id="adminLinksV3" style="border-top:1px solid rgba(255,255,255,.08);padding-top:10px">
+      <div class="text-white-50 small fw-bold text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:1px">Admin</div>
+      <a class="nav-link py-1 px-2 small" href="access-roles.html"><i class="bi bi-shield-lock me-1 text-warning"></i>Roles &amp; Access</a>
+      <a class="nav-link py-1 px-2 small" href="subsidy-admin.html"><i class="bi bi-patch-check me-1 text-success"></i>Subsidy Applications</a>
+      <a class="nav-link py-1 px-2 small" href="languages.html"><i class="bi bi-translate me-1 text-info"></i>Languages</a>
+      <div class="text-white-50 small fw-bold text-uppercase mt-2 mb-1" style="font-size:0.65rem;letter-spacing:1px">Employee Workspaces</div>
+      <a class="nav-link py-1 px-2 small" href="subsidy-manage.html"><i class="bi bi-file-earmark-check me-1 text-success"></i>Subsidy Officer</a>
+    </div>
 
     <div class="mt-auto px-3 pb-3" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1rem">
       <button class="nav-link text-start w-100 text-danger rounded-3 p-2" onclick="logout()" style="background:rgba(239,68,68,0.1)">
@@ -492,7 +500,19 @@
           </div>
         </div>
       </div>
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-lg-3"><button type="button" class="sv3-stat w-100 text-start border-0" onclick="ovOpenBookings('all')"><div class="lbl">Total Bookings</div><div class="val" id="exTotalBookings">—</div><div class="small text-muted" id="exTotalBookingsSub">In selected period</div></button></div>
+      <div class="col-6 col-lg-3"><button type="button" class="sv3-stat w-100 text-start border-0" onclick="showSec('fieldops',null)"><div class="lbl">Active Projects</div><div class="val" id="exActiveProjects">—</div><div class="small text-muted">Not yet commissioned</div></button></div>
+      <div class="col-6 col-lg-3"><button type="button" class="sv3-stat w-100 text-start border-0" onclick="showSec('salary',null)"><div class="lbl">Money Received</div><div class="val" id="exMoneyReceived">—</div><div class="small text-muted">Payments in period</div></button></div>
+      <div class="col-6 col-lg-3"><button type="button" class="sv3-stat w-100 text-start border-0" onclick="showSec('salary',null)"><div class="lbl">Pending Payments</div><div class="val" id="exPendingPayments">—</div><div class="small text-muted" id="exPendingPaymentsSub">Customers pending</div></button></div>
     </div>
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6"><div class="ex-card h-100"><div class="ex-card-head"><h6 class="mb-0">New bookings in this period</h6><div class="meta"><a href="#" onclick="showSec('bookings',null);return false" class="text-decoration-none fw-bold" style="color:#0b6b4a">All bookings &rarr;</a></div></div><div id="exNewBookings" class="ex-list"><div class="ex-empty">Loading...</div></div></div></div>
+      <div class="col-lg-6"><div class="ex-card h-100"><div class="ex-card-head"><h6 class="mb-0">Open customer problems</h6><div class="meta">Support + service tickets</div></div><div id="exOpenProblems" class="ex-list"><div class="ex-empty">Loading...</div></div></div></div>
+      <div class="col-lg-6"><div class="ex-card h-100"><div class="ex-card-head"><h6 class="mb-0">Staff updates today</h6><div class="meta"><a href="#" onclick="showSec('fieldops',null);return false" class="text-decoration-none fw-bold" style="color:#0b6b4a">Field ops &rarr;</a></div></div><div id="exStaffUpdates" class="ex-list"><div class="ex-empty">Loading...</div></div></div></div>
+      <div class="col-lg-6"><div class="ex-card h-100"><div class="ex-card-head"><h6 class="mb-0">30-day generation</h6><div class="meta">Daily units · demo rows tagged</div></div><div class="ex-chart-sm" style="height:190px"><canvas id="exGen30Chart"></canvas></div></div></div>
+    </div>
+  </div>
 
     <!-- 2. BOOKINGS SECTION -->
     <div id="sec-bookings" class="admin-section">
@@ -1655,6 +1675,22 @@ async function loadOverview() {
         return `<div class="ex-list-item"><div><strong>${escapeHtml(a.customer_name || 'Customer')}${cap ? ' · ' + cap : ''}</strong><small>${a.performance_pct != null ? escapeHtml(Number(a.performance_pct).toFixed(0)) + '% of expected · ' : ''}${a.created_at ? escapeHtml(exDate(a.created_at)) : ''}</small></div><span class="ex-pill ${cls}">${label}</span></div>`;
       }).join('');
     }
+
+    // Executive panel v3 live blocks
+    exText('exTotalBookings', total);
+    exText('exTotalBookingsSub', days + ' day period');
+    exText('exActiveProjects', st.activeProjects ?? 0);
+    exText('exMoneyReceived', exRs(pr.moneyIn));
+    exText('exPendingPayments', exRs(st.pendingPayments || 0));
+    exText('exPendingPaymentsSub', (st.pendingPaymentsCount || 0) + ' pending payment' + ((st.pendingPaymentsCount || 0) === 1 ? '' : 's'));
+    const nbEl = document.getElementById('exNewBookings');
+    if (nbEl) { const list = Array.isArray(d.newBookings) ? d.newBookings : []; nbEl.innerHTML = list.length ? list.map(b => `<div class="ex-list-item"><div><strong>${escapeHtml(b.customer_name || b.user_name || 'Customer')}</strong><small>${escapeHtml(b.service || 'Site visit')} · ${b.created_at ? escapeHtml(exDate(b.created_at)) : ''}</small></div><span class="ex-pill ${String(b.status) === 'completed' ? 'green' : String(b.status) === 'pending' ? 'red' : 'amber'}">${escapeHtml(String(b.status || 'pending').toUpperCase())}</span></div>`).join('') : '<div class="ex-empty">No new bookings in this period.</div>'; }
+    const opEl = document.getElementById('exOpenProblems');
+    if (opEl) { const list = Array.isArray(d.openProblems) ? d.openProblems : []; opEl.innerHTML = list.length ? list.map(p => `<div class="ex-list-item"><div><strong>${escapeHtml(p.customer_name || 'Customer')} ${p.urgent ? '<span class="badge rounded-pill text-bg-danger ms-1">URGENT</span>' : ''}</strong><small>${escapeHtml(p.kind)} · ${escapeHtml(p.ref)} · ${escapeHtml(String(p.text || '').slice(0, 80))}</small></div><span class="ex-pill ${p.urgent ? 'red' : 'amber'}">${escapeHtml(String(p.status || 'open').toUpperCase())}</span></div>`).join('') : '<div class="ex-empty">No open customer problems.</div>'; }
+    const suEl = document.getElementById('exStaffUpdates');
+    if (suEl) { const list = Array.isArray(d.staffUpdates) ? d.staffUpdates : []; suEl.innerHTML = list.length ? list.map(u => `<div class="ex-list-item"><div><strong>${escapeHtml(u.name || 'Staff')}</strong><small>${escapeHtml(u.summary || (u.sent ? 'Update sent' : 'Not sent yet'))}</small></div><span class="ex-pill ${u.sent ? 'green' : 'red'}">${u.sent ? 'SENT' : 'PENDING'}</span></div>`).join('') : '<div class="ex-empty">No active staff.</div>'; }
+    const g30 = Array.isArray(gen.last30) ? gen.last30 : [];
+    if (document.getElementById('exGen30Chart')) exChart('gen30', 'exGen30Chart', { type: 'bar', data: { labels: g30.map(x => exDate(x.date)), datasets: [{ label: 'kWh', data: g30.map(x => Number(x.units) || 0), backgroundColor: '#0b7a52', borderRadius: 4, maxBarThickness: 14 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#eef4f0' } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 7 } } } } });
   } catch (err) {
     console.error('[Admin] Error loading overview:', err);
   }
