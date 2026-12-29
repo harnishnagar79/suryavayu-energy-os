@@ -259,13 +259,23 @@ test('Dashboard stays open for boss and staff and hides customer-only sections',
 
 test('Server page guard protects all listed pages and blocks customers from staff pages',()=>{
   const app=read('app.js');
-  for(const page of ['admin','dashboard','field','technician','sales','accounting','operations','service','support','subsidy-manage','iot']){
+  for(const page of ['admin','dashboard','field','technician','sales','accounting','operations','service','support','subsidy-manage','iot','booking']){
     assert.ok(app.includes(`'/pages/${page}.html'`),'missing protected page: '+page);
   }
   assert.match(app,/if\(!user\) return res\.redirect\(302,'\/pages\/login\.html'\)/);
   assert.match(app,/user\.role!=='boss' && user\.role!=='employee'/);
   assert.match(app,/res\.redirect\(302,'\/pages\/dashboard\.html'\)/);
   assert.ok(app.indexOf('protectedPages = new Set') < app.indexOf("express.static(path.join(__dirname,'public')"), 'page guard must run before static files');
+});
+
+test('Site booking requires login and a customer session, and keeps the success dashboard button',()=>{
+  const app=read('app.js');
+  assert.match(app,/const protectedPages = new Set\(\[[^\]]*'\/pages\/booking\.html'[^\]]*\]\)/,'booking page must be protected');
+  assert.doesNotMatch(app,/const staffOnlyPages = new Set\(\[[^\]]*'\/pages\/booking\.html'/,'staff must keep access to the booking page after sign-in');
+  const bookings=read('routes/bookings.js');
+  assert.match(bookings,/router\.post\('\/', requireCustomer,/,'booking POST must require a signed-in customer');
+  assert.doesNotMatch(bookings,/INSERT INTO users\(name, phone, role, password, state\)/,'guest booking must not create customer accounts');
+  assert.match(read('public/pages/booking.html'),/href="dashboard\.html"/,'success screen keeps the dashboard button');
 });
 
 test('Free audit form limits phone, name and email input and strips non-digits',()=>{

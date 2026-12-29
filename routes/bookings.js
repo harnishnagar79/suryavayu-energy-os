@@ -11,7 +11,7 @@
 const express = require('express');
 const router  = express.Router();
 const db      = require('../config/db');
-const { requireLogin, requireStaff, requireBoss } = require('../middleware/auth');
+const { requireLogin, requireStaff, requireBoss, requireCustomer } = require('../middleware/auth');
 const { notifyBookingCreated } = require('../services/notifications');
 
 // Map a logged-in employee's user_id -> their employees.id row
@@ -80,8 +80,8 @@ const VALID_TIMES = [
 ];
 
 // ── POST /api/bookings ───────────────────────
-// Create a new booking with strong business validations (Guest & Authenticated)
-router.post('/', async (req, res) => {
+// Create a new booking with strong business validations (signed-in customers only)
+router.post('/', requireCustomer, async (req, res) => {
   const {
     full_name,
     phone,
@@ -99,7 +99,7 @@ router.post('/', async (req, res) => {
     notes
   } = req.body;
 
-  const user = req.session?.user && req.session.user.role === 'customer' ? req.session.user : null;
+  const user = req.session.user;
   const errors = {};
 
   // 1. Full Name: letters and spaces only, 2 to 100 characters
@@ -209,17 +209,8 @@ router.post('/', async (req, res) => {
       });
     }
 
-    // Resolve customer identity: existing session or guest customer record by phone
-    let effectiveUserId = user?.id || null;
-    if (!effectiveUserId) {
-      const [[existingCust]] = await connection.query('SELECT id, name, phone, role FROM users WHERE phone=? LIMIT 1', [cleanPhone]);
-      if (existingCust) {
-        effectiveUserId = existingCust.id;
-      } else {
-        const [newCust] = await connection.query("INSERT INTO users(name, phone, role, password, state) VALUES(?, ?, 'customer', NULL, ?)", [nameToValidate.trim(), cleanPhone, (state || 'Gujarat').trim()]);
-        effectiveUserId = newCust.insertId;
-      }
-    }
+    // Booking is linked only to the signed-in customer session.
+    const effectiveUserId = user.id;
 
     // Resolve only an owned, active property. Matching is exact and site-scoped;
     // sharing a pincode or owning another property never links a different site.

@@ -46,7 +46,7 @@ test('Final live HTTP flow: starter accounts, customer signup/OTP/login/reset, s
     const [[count]]=await db.query('SELECT COUNT(*) n FROM users');assert.equal(Number(count.n),0,'Fresh migration must not seed demo rows');
 
     // Protected page shells redirect guests to login before static HTML is served.
-    for(const page of ['admin','dashboard','field','technician','sales','accounting','operations','service','support','subsidy-manage','iot']){
+    for(const page of ['admin','dashboard','field','technician','sales','accounting','operations','service','support','subsidy-manage','iot','booking']){
       const r=await nativeFetch(base+'/pages/'+page+'.html',{redirect:'manual'});
       assert.equal(r.status,302,'guest must redirect: '+page);
       assert.equal(r.headers.get('location'),'/pages/login.html');
@@ -79,11 +79,12 @@ test('Final live HTTP flow: starter accounts, customer signup/OTP/login/reset, s
       assert.equal(r.status,302,'customer must be blocked from '+page);
       assert.equal(r.headers.get('location'),'/pages/dashboard.html');
     }
-    for(const page of ['dashboard','service','support','subsidy-manage','iot']){
+    for(const page of ['dashboard','service','support','subsidy-manage','iot','booking']){
       const r=await nativeFetch(base+'/pages/'+page+'.html',{headers:{Cookie:seededCustomer.cookie},redirect:'manual'});
       assert.equal(r.status,200,'signed-in customer can open '+page);
     }
     assert.equal((await nativeFetch(base+'/pages/admin.html',{headers:{Cookie:siteEngineer.cookie},redirect:'manual'})).status,200,'staff can open admin shell');
+    assert.equal((await nativeFetch(base+'/pages/booking.html',{headers:{Cookie:siteEngineer.cookie},redirect:'manual'})).status,200,'staff can open booking page after sign-in');
 
     // Boss account from env.
     process.env.BOOTSTRAP_ADMIN_NAME='Live Owner';
@@ -148,6 +149,18 @@ test('Final live HTTP flow: starter accounts, customer signup/OTP/login/reset, s
     assert.equal((await forgot.request('/api/auth/customer-reset-password','POST',{email:signupEmail,otp:resetCode,newPassword:'Friend-New-Pass-2027'})).status,200);
     assert.equal((await (await client()).login('9876500001','Friend-Pass-2026')).status,401);
     assert.equal((await (await client()).login(signupEmail,'Friend-New-Pass-2027')).status,200);
+    await clearLimits();
+
+    // Site booking requires a signed-in customer session at both page and API layers.
+    let bookingDate=new Date();bookingDate.setUTCDate(bookingDate.getUTCDate()+21);while([0,6].includes(bookingDate.getUTCDay()))bookingDate.setUTCDate(bookingDate.getUTCDate()+1);
+    const bookingPayload={full_name:'Priya Shah',phone:'8800000101',email:'priya.shah@example.invalid',service:'Solar Panels',visit_date:bookingDate.toISOString().slice(0,10),visit_time:'10:00 AM',address:'123 Live Booking Test Site',city:'Ahmedabad',state:'Gujarat',pincode:'380015',electricity_bill:2500};
+    const guestBooking=await client();
+    assert.equal((await guestBooking.request('/api/bookings','POST',bookingPayload)).status,401,'guest booking POST must return 401');
+    assert.equal((await boss.request('/api/bookings','POST',bookingPayload)).status,403,'non-customer cannot place a customer site booking');
+    const customerBooking=await seededCustomer.request('/api/bookings','POST',bookingPayload);
+    assert.equal(customerBooking.status,200,JSON.stringify(customerBooking.data));
+    const ownBookings=await seededCustomer.request('/api/bookings');
+    assert.ok(ownBookings.data.bookings.some(b=>b.id===customerBooking.data.bookingId),'signed-in customer can book and see the booking');
     await clearLimits();
 
     // Boss renames a staff member, changes the password and removes another staff member.

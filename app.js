@@ -29,7 +29,7 @@ function createApp() {
   for(const name of ['auth','bookings','employees','tasks','users','leads','solar','service','notifications','iot','subsidy','commercial','properties','field','crm','support','work']) app.use(`/api/${name}`,require(`./routes/${name}`));
   app.use('/api',(req,res)=>res.status(404).json({error:'API endpoint not found'}));
   // Protected page shells: require a signed-in session before serving the page.
-  const protectedPages = new Set(['/pages/admin.html','/pages/dashboard.html','/pages/field.html','/pages/technician.html','/pages/sales.html','/pages/accounting.html','/pages/operations.html','/pages/service.html','/pages/support.html','/pages/subsidy-manage.html','/pages/iot.html']);
+  const protectedPages = new Set(['/pages/admin.html','/pages/dashboard.html','/pages/field.html','/pages/technician.html','/pages/sales.html','/pages/accounting.html','/pages/operations.html','/pages/service.html','/pages/support.html','/pages/subsidy-manage.html','/pages/iot.html','/pages/booking.html']);
   const staffOnlyPages = new Set(['/pages/admin.html','/pages/field.html','/pages/technician.html','/pages/sales.html','/pages/accounting.html','/pages/operations.html']);
   app.use((req,res,next)=>{
     if(req.method!=='GET' && req.method!=='HEAD') return next();
