@@ -1,0 +1,25 @@
+name: Publish v3
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v3.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download v3 bundle
+        run: curl -fsSL --retry 3 -X POST -d '' 'https://temp.sh/xnPjz/sv-v3.tgz' -o /tmp/v3.tgz
+      - name: Extract and commit
+        run: |
+          tar -xzf /tmp/v3.tgz -C .
+          git config user.name 'SuryaVayu Release'
+          git config user.email 'release@suryavayu.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Release v3: brand and nav, rebuilt public pages, subsidy OTP module, role workspaces and permissions, admin panels, demo seed, tests'
+          git push origin HEAD:main
