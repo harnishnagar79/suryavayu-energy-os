@@ -31,10 +31,40 @@ async function getSettings(connection=db) {
   const [rows] = await connection.query('SELECT setting_key, setting_value FROM settings');
   const map = {};
   rows.forEach(r => { map[r.setting_key] = r.setting_value; });
+  const parsedRate = parseFloat(map.solar_bill_rate_per_unit || '8');
   return {
     thresholdPct: parseFloat(map.performance_alert_threshold_pct || '80'),
-    windowDays:   parseInt(map.performance_alert_window_days || '5', 10)
+    windowDays:   parseInt(map.performance_alert_window_days || '5', 10),
+    billRate: Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : 8
   };
+}
+
+function validDateOnly(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+function dateOnly(value) {
+  if (value == null) return '';
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+  const s = String(value);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+}
+function daysBetween(from, to) {
+  const a = Date.parse(from + 'T00:00:00Z'), b = Date.parse(to + 'T00:00:00Z');
+  return Math.max(1, Math.round((b - a) / 86400000) + 1);
+}
+async function saveSetting(key, value) {
+  const pg = process.env.DB_DRIVER === 'postgres';
+  await db.query(
+    sqlDialect(`INSERT INTO settings (setting_key, setting_value) VALUES (?, ?)
+     ON DUPLICATE KEY UPDATE setting_value = ?`,`INSERT INTO settings (setting_key, setting_value) VALUES (?, ?)
+     ON CONFLICT(setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value`),
+    pg ? [key, String(value)] : [key, String(value), String(value)]
+  );
 }
 
 // Compare recent average production to expected baseline. If it falls below
@@ -161,27 +191,30 @@ function computeTrendAndHealth(readings, expectedDailyKwh, performancePct, hasOp
 router.get('/settings', requireBoss, async (req, res) => {
   try {
     const s = await getSettings();
-    res.json({ success: true, settings: { thresholdPct: s.thresholdPct, windowDays: s.windowDays } });
+    res.json({ success: true, settings: { thresholdPct: s.thresholdPct, windowDays: s.windowDays, billRate: s.billRate } });
   } catch (err) {
     res.status(500).json({ error: 'Failed to load settings' });
   }
 });
 
 router.put('/settings', requireBoss, async (req, res) => {
-  const { thresholdPct, windowDays } = req.body;
+  const { thresholdPct, windowDays, billRate } = req.body || {};
+  if (thresholdPct !== undefined) {
+    const n = Number(thresholdPct);
+    if (!Number.isFinite(n) || n <= 0 || n > 100) return res.status(400).json({ error: 'Threshold must be between 1 and 100 percent' });
+  }
+  if (windowDays !== undefined) {
+    const n = Number(windowDays);
+    if (!Number.isInteger(n) || n < 1 || n > 60) return res.status(400).json({ error: 'Window must be a whole number of days between 1 and 60' });
+  }
+  if (billRate !== undefined) {
+    const n = Number(billRate);
+    if (!Number.isFinite(n) || n <= 0 || n > 100) return res.status(400).json({ error: 'Bill rate must be between 0 and 100 rupees per unit' });
+  }
   try {
-    if (thresholdPct !== undefined) {
-      await db.query(
-        sqlDialect(`INSERT INTO settings (setting_key, setting_value) VALUES ('performance_alert_threshold_pct', ?)
-         ON DUPLICATE KEY UPDATE setting_value = ?`,`INSERT INTO settings (setting_key, setting_value) VALUES ('performance_alert_threshold_pct', ?)
-         ON CONFLICT(setting_key) DO UPDATE SET setting_value = ?`), [String(thresholdPct), String(thresholdPct)]);
-    }
-    if (windowDays !== undefined) {
-      await db.query(
-        sqlDialect(`INSERT INTO settings (setting_key, setting_value) VALUES ('performance_alert_window_days', ?)
-         ON DUPLICATE KEY UPDATE setting_value = ?`,`INSERT INTO settings (setting_key, setting_value) VALUES ('performance_alert_window_days', ?)
-         ON CONFLICT(setting_key) DO UPDATE SET setting_value = ?`), [String(windowDays), String(windowDays)]);
-    }
+    if (thresholdPct !== undefined) await saveSetting('performance_alert_threshold_pct', thresholdPct);
+    if (windowDays !== undefined) await saveSetting('performance_alert_window_days', windowDays);
+    if (billRate !== undefined) await saveSetting('solar_bill_rate_per_unit', billRate);
     res.json({ success: true, message: 'Settings updated' });
   } catch (err) {
     res.status(500).json({ error: 'Failed to update settings' });
@@ -283,9 +316,27 @@ router.get('/customers/:customerId', requireStaff, async (req, res) => {
     const [[system]] = await db.query('SELECT * FROM solar_systems WHERE customer_id = ?', [customerId]);
     if (!system) return res.json({ success: true, system: null });
 
-    const [readings] = await db.query(
-      'SELECT * FROM solar_readings WHERE solar_system_id = ? ORDER BY reading_date DESC LIMIT 30',
-      [system.id]
+    // Period: default = this month (1st .. today). Accept custom from/to (YYYY-MM-DD).
+    const today = require('../middleware/validation').businessToday();
+    const monthStart = today.slice(0, 8) + '01';
+    if (req.query.from !== undefined && !validDateOnly(String(req.query.from))) return res.status(400).json({ error: 'from must be YYYY-MM-DD' });
+    if (req.query.to !== undefined && !validDateOnly(String(req.query.to))) return res.status(400).json({ error: 'to must be YYYY-MM-DD' });
+    const from = req.query.from ? String(req.query.from) : monthStart;
+    const to = req.query.to ? String(req.query.to) : today;
+    if (from > to) return res.status(400).json({ error: 'from date cannot be after to date' });
+
+    const [periodReadingsRaw] = await db.query(
+      'SELECT * FROM solar_readings WHERE solar_system_id = ? AND reading_date BETWEEN ? AND ? ORDER BY reading_date DESC, id DESC',
+      [system.id, from, to]
+    );
+    const [todayRows] = await db.query(
+      'SELECT * FROM solar_readings WHERE solar_system_id = ? AND reading_date = ? ORDER BY id DESC',
+      [system.id, today]
+    );
+    const [[monthRow]] = await db.query(
+      `SELECT COALESCE(SUM(production_kwh),0) AS prod, COALESCE(SUM(consumption_kwh),0) AS cons
+       FROM solar_readings WHERE solar_system_id = ? AND reading_date BETWEEN ? AND ?`,
+      [system.id, monthStart, today]
     );
     const [alerts] = await db.query(
       'SELECT * FROM performance_alerts WHERE solar_system_id = ? ORDER BY created_at DESC',
@@ -295,21 +346,69 @@ router.get('/customers/:customerId', requireStaff, async (req, res) => {
       'SELECT * FROM service_requests WHERE user_id = ? ORDER BY created_at DESC',
       [customerId]
     );
+    const settings = await getSettings();
+    const billRate = settings.billRate;
+    const expectedDaily = parseFloat(system.expected_daily_kwh) || 0;
+    const [[customerRow]] = await db.query('SELECT id, name, phone, email, state, created_at FROM users WHERE id = ?', [customerId]);
+    let address = '';
+    try {
+      const [[prop]] = await db.query('SELECT address, city FROM customer_properties WHERE user_id = ? ORDER BY id DESC LIMIT 1', [customerId]);
+      if (prop) address = [prop.address, prop.city].filter(Boolean).join(', ');
+    } catch (_) {}
+    const customerInfo = customerRow ? { ...customerRow, address } : null;
 
-    const summary = summarize(readings);
-    const orderedReadings = readings.slice().reverse();
-    const latestPerf = readings.length
-      ? (readings.reduce((s, r) => s + parseFloat(r.production_kwh), 0) / readings.length / parseFloat(system.expected_daily_kwh) * 100)
+    const periodReadings = periodReadingsRaw.map(r => {
+      const prod = parseFloat(r.production_kwh) || 0;
+      const cons = parseFloat(r.consumption_kwh) || 0;
+      const perf = expectedDaily > 0 ? Number(((prod / expectedDaily) * 100).toFixed(1)) : null;
+      return {
+        ...r,
+        reading_date: dateOnly(r.reading_date) || r.reading_date,
+        production_kwh: prod,
+        consumption_kwh: cons,
+        expected_kwh: expectedDaily || null,
+        performance_pct: perf,
+        saving: Number((prod * billRate).toFixed(2)),
+        source: r.source === 'iot' || r.source === 'iot_device' ? 'iot' : (r.source || 'manual')
+      };
+    });
+
+    const todayRow = todayRows[0] || null;
+    const dailyProd = todayRow ? (parseFloat(todayRow.production_kwh) || 0) : null;
+    const dailyCons = todayRow ? (parseFloat(todayRow.consumption_kwh) || 0) : null;
+    const monthProd = monthRow ? (parseFloat(monthRow.prod) || 0) : 0;
+    const monthCons = monthRow ? (parseFloat(monthRow.cons) || 0) : 0;
+    const periodProd = periodReadings.reduce((s, r) => s + Number(r.production_kwh), 0);
+    const periodCons = periodReadings.reduce((s, r) => s + Number(r.consumption_kwh), 0);
+    const unitsToGrid = Number((periodProd - periodCons).toFixed(2));
+    const savingToday = dailyProd == null ? null : Number((dailyProd * billRate).toFixed(2));
+    const savingPeriod = Number((periodProd * billRate).toFixed(2));
+    const profitPeriod = Number(((periodProd - periodCons) * billRate).toFixed(2));
+    const days = daysBetween(from, to);
+    const avgSavingPerDay = Number((savingPeriod / days).toFixed(2));
+
+    const orderedReadings = periodReadings.slice().reverse();
+    const latestPerf = orderedReadings.length
+      ? (orderedReadings.reduce((s, r) => s + Number(r.production_kwh), 0) / orderedReadings.length / expectedDaily * 100)
       : null;
-    const performancePct = latestPerf !== null ? Number(latestPerf.toFixed(1)) : null;
+    const performancePct = latestPerf !== null && Number.isFinite(latestPerf) ? Number(latestPerf.toFixed(1)) : null;
     const hasOpenAlert = alerts.some(a => ['open','notified','service_booked'].includes(a.status));
-    const { trend, trendDelta, health } = computeTrendAndHealth(orderedReadings, parseFloat(system.expected_daily_kwh), performancePct, hasOpenAlert);
+    const { trend, trendDelta, health } = computeTrendAndHealth(orderedReadings, expectedDaily, performancePct, hasOpenAlert);
 
     res.json({
       success: true,
+      customer: customerInfo,
       system,
-      readings: orderedReadings,
-      summary,
+      readings: periodReadings,
+      summary: {
+        dailyProd, dailyCons,
+        monthlyProd: monthProd, monthlyCons: monthCons,
+        periodProd: Number(periodProd.toFixed(2)), periodCons: Number(periodCons.toFixed(2)),
+        savingToday, savingPeriod, unitsToGrid, profitPeriod, avgSavingPerDay,
+        billRate, days, data_source: 'manual_records', recorded_days: periodReadings.length
+      },
+      period: { from, to, days, billRate, savingToday, savingPeriod, unitsToGrid, profitPeriod, avgSavingPerDay, periodProd, periodCons },
+      billRate,
       performancePct,
       trend, trendDelta, health,
       alerts,

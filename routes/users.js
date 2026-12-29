@@ -228,4 +228,159 @@ router.put('/set-user-password/:id', requireBoss, async (req, res) => {
   }
 });
 
+// ── GET /api/users/overview ──────────────────
+// Boss overview: real stored counters, profit, generation and field work.
+router.get('/overview', requireBoss, async (req, res) => {
+  try {
+    const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
+    const today = require('../middleware/validation').businessToday();
+    const monthStart = today.slice(0, 8) + '01';
+    if (req.query.from !== undefined && !validDate(String(req.query.from))) return res.status(400).json({ error: 'from must be YYYY-MM-DD' });
+    if (req.query.to !== undefined && !validDate(String(req.query.to))) return res.status(400).json({ error: 'to must be YYYY-MM-DD' });
+    const from = req.query.from ? String(req.query.from) : monthStart;
+    const to = req.query.to ? String(req.query.to) : today;
+    if (from > to) return res.status(400).json({ error: 'from date cannot be after to date' });
+    const dateOf = v => {
+      if (v == null) return '';
+      if (v instanceof Date && !Number.isNaN(v.getTime())) return v.toISOString().slice(0, 10);
+      const s = String(v);
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const d = new Date(s);
+      return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+    };
+    const inPeriod = v => { const d = dateOf(v); return d >= from && d <= to; };
+    const days = Math.max(1, Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000) + 1);
+    const rows = async (sql, params = []) => { try { return (await db.query(sql, params))[0] || []; } catch (_) { return []; } };
+    const one = async (sql, params = []) => { try { const [[r]] = await db.query(sql, params); return r || {}; } catch (_) { return {}; } };
+    const count = row => Number(Object.values(row || {})[0] || 0);
+
+    const bookings = await rows('SELECT id,user_name,user_phone,status,service,visit_date,visit_time,assigned_name,address,created_at FROM bookings ORDER BY created_at DESC');
+    const bCount = status => bookings.filter(b => status === 'approved' ? ['approved', 'assigned'].includes(b.status) : b.status === status).length;
+    const totalBookings = bookings.length;
+    const pendingBookings = bCount('pending');
+    const pendingOldestDays = (() => {
+      const pend = bookings.filter(b => b.status === 'pending' && b.created_at).map(b => Date.parse(b.created_at)).filter(Number.isFinite);
+      if (!pend.length) return 0;
+      return Math.max(0, Math.floor((Date.now() - Math.min(...pend)) / 86400000));
+    })();
+
+    const empRow = await one("SELECT COUNT(*) AS n FROM employees WHERE active = TRUE");
+    const employeesActive = Number(empRow.n ?? 0);
+    const customersActive = count(await one("SELECT COUNT(*) AS n FROM users WHERE role = 'customer'"));
+    const openSupport = count(await one("SELECT COUNT(*) AS n FROM support_tickets WHERE status IN ('open','in_progress')"));
+    const openMaintenance = count(await one("SELECT COUNT(*) AS n FROM service_requests WHERE status IN ('pending','assigned','accepted','in_progress')"));
+    const leads = await rows('SELECT id,name,phone,state,status,created_at FROM leads ORDER BY created_at DESC');
+
+    // ── Money in / out from stored payments, field expenses, salary and petrol entries ──
+    const paymentRows = await rows("SELECT amount,payment_date,created_at FROM payments WHERE status IN ('received','verified')");
+    const moneyIn = paymentRows.filter(p => inPeriod(p.payment_date || p.created_at)).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const expenseRows = await rows('SELECT amount,status,created_at FROM field_expenses');
+    const fieldExpenses = expenseRows.filter(e => e.status !== 'rejected' && inPeriod(e.created_at)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const empRows = await rows('SELECT salary,sal_paid FROM employees');
+    const salary = empRows.filter(e => e.sal_paid === true || Number(e.sal_paid) === 1).reduce((s, e) => s + (Number(e.salary) || 0), 0);
+    const workRows = await rows("SELECT amount,work_date FROM employee_work_entries WHERE entry_type = 'petrol'");
+    const otherExpenses = workRows.filter(w => inPeriod(w.work_date)).reduce((s, w) => s + (Number(w.amount) || 0), 0);
+    const moneyOut = fieldExpenses + salary + otherExpenses;
+    const profit = moneyIn - moneyOut;
+    const margin = moneyIn > 0 ? Number(((profit / moneyIn) * 100).toFixed(1)) : 0;
+    const avgProfitPerDay = Number((profit / days).toFixed(2));
+
+    // Weekly buckets for the selected period.
+    const weekMap = [];
+    for (let start = from; start <= to;) {
+      const endDate = new Date(Date.parse(start + 'T00:00:00Z') + 6 * 86400000).toISOString().slice(0, 10);
+      const end = endDate < to ? endDate : to;
+      weekMap.push({ start, end, label: 'Week ' + (weekMap.length + 1), moneyIn: 0, moneyOut: 0 });
+      const next = new Date(Date.parse(end + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+      if (next <= start) break;
+      start = next;
+      if (weekMap.length >= 8) break;
+    }
+    const bucketFor = d => weekMap.find(w => d >= w.start && d <= w.end);
+    for (const p of paymentRows) { const b = bucketFor(dateOf(p.payment_date || p.created_at)); if (b) b.moneyIn += Number(p.amount) || 0; }
+    for (const e of expenseRows) { if (e.status === 'rejected') continue; const b = bucketFor(dateOf(e.created_at)); if (b) b.moneyOut += Number(e.amount) || 0; }
+    for (const w of workRows) { const b = bucketFor(dateOf(w.work_date)); if (b) b.moneyOut += Number(w.amount) || 0; }
+    if (salary && weekMap.length) weekMap[weekMap.length - 1].moneyOut += salary;
+    const weeks = weekMap.map(w => ({ ...w, profit: Number((w.moneyIn - w.moneyOut).toFixed(2)), moneyIn: Number(w.moneyIn.toFixed(2)), moneyOut: Number(w.moneyOut.toFixed(2)) }));
+
+    // ── Solar generation in the period ──
+    const rateRow = await one("SELECT setting_value FROM settings WHERE setting_key = 'solar_bill_rate_per_unit'");
+    const billRate = Number(rateRow.setting_value) > 0 ? Number(rateRow.setting_value) : 8;
+    const readingRows = await rows(
+      'SELECT production_kwh,consumption_kwh,reading_date FROM solar_readings WHERE reading_date BETWEEN ? AND ? AND production_kwh IS NOT NULL ORDER BY reading_date',
+      [from, to]
+    );
+    let totalUnits = 0, totalUsage = 0;
+    const dailyMap = {};
+    for (const r of readingRows) {
+      const p = Number(r.production_kwh) || 0, c = Number(r.consumption_kwh) || 0;
+      totalUnits += p; totalUsage += c;
+      const d = dateOf(r.reading_date);
+      if (d) dailyMap[d] = (dailyMap[d] || 0) + p;
+    }
+    const totalSavings = Number((totalUnits * billRate).toFixed(2));
+    const devices = await rows('SELECT id,connection_status,mode FROM iot_devices');
+    const systemsOnline = devices.filter(d => d.connection_status === 'online').length;
+    const devicesTotal = devices.length;
+    const alerts = await rows(
+      `SELECT pa.id,pa.performance_pct,pa.status,pa.created_at,pa.message,u.name AS customer_name,ss.capacity_kw
+       FROM performance_alerts pa JOIN solar_systems ss ON ss.id = pa.solar_system_id JOIN users u ON u.id = ss.customer_id
+       ORDER BY pa.created_at DESC LIMIT 50`
+    );
+    const activeAlerts = alerts.filter(a => ['open', 'notified', 'service_booked'].includes(a.status));
+    const needAttention = activeAlerts.length;
+    const systemDaily = [];
+    for (let d = from, guard = 0; d <= to && guard < 400; guard++) {
+      systemDaily.push({ date: d, units: Number((dailyMap[d] || 0).toFixed(2)) });
+      d = new Date(Date.parse(d + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+    }
+
+    // ── Today's field work + systems needing attention ──
+    const fieldWork = await rows(
+      `SELECT fv.id,fv.visit_purpose,fv.scheduled_date,fv.scheduled_time,fv.status,u.name AS customer_name,e.name AS engineer_name
+       FROM field_visits fv LEFT JOIN users u ON u.id = fv.user_id LEFT JOIN employees e ON e.id = fv.emp_id
+       WHERE fv.scheduled_date = ? ORDER BY fv.scheduled_time LIMIT 10`,
+      [today]
+    );
+    const attention = activeAlerts.slice(0, 6).map(a => ({
+      id: a.id,
+      customer_name: a.customer_name,
+      capacity_kw: a.capacity_kw,
+      performance_pct: a.performance_pct,
+      status: a.status,
+      created_at: a.created_at,
+      message: a.message
+    }));
+
+    res.json({
+      success: true,
+      period: { from, to, days },
+      today,
+      stats: {
+        totalBookings, pendingBookings, approvedBookings: bCount('approved'), completedBookings: bCount('completed'),
+        rejectedBookings: bCount('rejected'), employeesActive, customersActive, openSupport, openMaintenance,
+        freeAuditLeads: leads.length, pendingOldestDays
+      },
+      profit: {
+        moneyIn: Number(moneyIn.toFixed(2)), moneyOut: Number(moneyOut.toFixed(2)), fieldExpenses: Number(fieldExpenses.toFixed(2)),
+        salary: Number(salary.toFixed(2)), otherExpenses: Number(otherExpenses.toFixed(2)), profit: Number(profit.toFixed(2)),
+        margin, avgProfitPerDay, weeks
+      },
+      generation: {
+        totalUnits: Number(totalUnits.toFixed(2)), totalUsage: Number(totalUsage.toFixed(2)), totalSavings, billRate,
+        systemsOnline, systemsTotal: devicesTotal, needAttention, daily: systemDaily
+      },
+      bookingsByStatus: {
+        pending: pendingBookings, approved: bCount('approved'), completed: bCount('completed'),
+        rejected: bCount('rejected'), total: totalBookings
+      },
+      fieldWork,
+      attention
+    });
+  } catch (err) {
+    require('../services/logger').safeError('overview_load', err);
+    res.status(500).json({ error: 'Failed to load overview' });
+  }
+});
+
 module.exports = router;

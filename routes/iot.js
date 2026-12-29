@@ -129,6 +129,36 @@ router.post('/devices', requireBoss, async (req, res) => {
   }
 });
 
+// ── DELETE /api/iot/devices/:id ───────────────
+// Boss only — remove a device and its readings. The customer account stays.
+router.delete('/devices/:id', requireBoss, async (req, res) => {
+  const raw = String(req.params.id || '').trim();
+  if (!raw) return res.status(400).json({ error: 'Device id is required' });
+  try {
+    const removed = await db.transaction(async (connection) => {
+      const [[device]] = await connection.query(
+        'SELECT * FROM iot_devices WHERE id = ? OR device_id = ? LIMIT 1',
+        [Number(raw) || 0, raw.toUpperCase()]
+      );
+      if (!device) return null;
+      await connection.query('DELETE FROM solar_readings WHERE device_id = ?', [device.device_id]);
+      try { await connection.query('DELETE FROM iot_telemetry_logs WHERE device_id = ?', [device.device_id]); } catch (_) {}
+      await connection.query('DELETE FROM iot_devices WHERE id = ?', [device.id]);
+      return device;
+    });
+    if (!removed) return res.status(404).json({ error: 'Device not found' });
+    res.json({
+      success: true,
+      message: 'Device and its readings removed. The customer account stays.',
+      device_id: removed.device_id,
+      customer_id: removed.customer_id ?? null
+    });
+  } catch (err) {
+    require('../services/logger').safeError('iot_device_delete', err);
+    res.status(500).json({ error: 'Failed to remove device' });
+  }
+});
+
 // ── PUT /api/iot/devices/:id/mode ─────────────
 // Boss toggles between 'simulation' and 'hardware' mode
 router.put('/devices/:id/mode', requireBoss, async (req, res) => {

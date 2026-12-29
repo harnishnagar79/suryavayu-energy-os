@@ -11,10 +11,67 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="../css/style.css" rel="stylesheet"/>
-<style>@media (max-width:575.98px){.iot-metric-num{font-size:1.25rem!important}}</style>
+<style>
+  :root{--iot-green:#0f8a5f;--iot-green-dark:#0b6b4a;--iot-ink:#152019;--iot-muted:#717b75;--iot-line:#e8efeb;--iot-soft:#f6faf8}
+  body{background:#eef5f1;color:var(--iot-ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+  .iot-shell{max-width:1260px;margin:0 auto;padding:84px 18px 40px}
+  .iot-hero{background:linear-gradient(135deg,#0b7a52 0%,#17a673 100%);border-radius:22px 22px 0 0;color:#fff;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .iot-hero .pill{display:inline-block;font-size:.64rem;font-weight:800;letter-spacing:.12em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:5px 11px;border-radius:50rem;margin-bottom:7px}
+  .iot-hero h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.85rem;font-weight:800;margin:0;letter-spacing:-.03em}
+  .iot-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .iot-actions .form-select{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:700;font-size:.82rem;border-radius:10px;min-width:140px}
+  .iot-actions .form-select option{color:#152019}
+  .iot-btn-register{background:#f4a20f;border:0;color:#152019;font-weight:800;font-size:.84rem;border-radius:10px;padding:9px 16px}
+  .iot-btn-register:hover{background:#ffb52e;color:#152019}
+  .iot-panel{background:#fff;border-radius:0 0 22px 22px;padding:26px 30px 30px;box-shadow:0 20px 50px rgba(12,60,40,.09)}
+  .iot-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .iot-sum-box{border:1px solid var(--iot-line);border-radius:14px;padding:14px 18px;background:#fff}
+  .iot-sum-box .lbl{font-size:.72rem;font-weight:700;color:var(--iot-muted);margin-bottom:3px}
+  .iot-sum-box .val{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+  .iot-sum-box.online .val{color:#0f8a5f}
+  .iot-sum-box.offline .val{color:#7b8580}
+  .iot-toolbar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .iot-search{flex:1;min-width:240px;display:flex;align-items:center;gap:9px;border:1px solid #dbe6e0;border-radius:12px;padding:9px 14px;background:#fff}
+  .iot-search i{color:#8a958e}
+  .iot-search input{border:0;outline:0;width:100%;font-size:.86rem;background:transparent}
+  .iot-tabs{display:inline-flex;background:#f1f6f3;border-radius:11px;padding:4px;gap:2px}
+  .iot-tab{border:0;background:transparent;color:#5d6862;font-weight:700;font-size:.8rem;padding:7px 15px;border-radius:8px}
+  .iot-tab.active{background:#fff;color:#0b6b4a;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .iot-table-wrap{border:1px solid var(--iot-line);border-radius:14px;overflow:hidden}
+  .iot-table{width:100%;margin:0;border-collapse:collapse}
+  .iot-table thead th{background:#f5f9f7;color:#7a857f;font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;font-weight:800;padding:12px 16px;border-bottom:1px solid var(--iot-line);white-space:nowrap}
+  .iot-table tbody td{padding:14px 16px;border-bottom:1px solid #eef3f0;font-size:.86rem;vertical-align:middle}
+  .iot-table tbody tr:last-child td{border-bottom:0}
+  .iot-table tbody tr.selected{background:#f7fbf9}
+  .iot-cust-name{font-weight:800;color:#152019;cursor:pointer}
+  .iot-device-id{display:inline-block;background:#eff6f2;border-radius:6px;padding:3px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;color:#3d4b43}
+  .iot-status{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:.8rem}
+  .iot-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .iot-status.online{color:#0b6b4a}.iot-status.online .iot-dot{background:#12a16e;box-shadow:0 0 0 3px rgba(18,161,110,.13)}
+  .iot-status.offline{color:#7b8580}.iot-status.offline .iot-dot{background:#b3bdb7}
+  .iot-btn-remove{background:#fff5f4;border:1px solid #f6d5d2;color:#c0392b;font-weight:800;font-size:.78rem;padding:6px 14px;border-radius:9px}
+  .iot-btn-remove:hover{background:#b73427;border-color:#b73427;color:#fff}
+  .iot-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .iot-showing{color:#7b8580;font-size:.78rem}
+  .iot-pager{display:flex;gap:6px;align-items:center}
+  .iot-page{border:1px solid #e1e9e4;background:#fff;color:#3d4b43;min-width:32px;height:32px;border-radius:9px;font-size:.78rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
+  .iot-page.active{background:#0f8a5f;border-color:#0f8a5f;color:#fff}
+  .iot-page:disabled{opacity:.45}
+  .iot-confirm{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px;padding:16px 18px;border:1px solid #f6d5d2;background:#fff8f7;border-radius:14px}
+  .iot-confirm .txt{display:flex;gap:12px;align-items:flex-start}
+  .iot-confirm .txt i{color:#c0392b;font-size:1.3rem;line-height:1.2}
+  .iot-confirm strong{display:block;color:#2b1715;font-size:.88rem}
+  .iot-confirm small{color:#8a5a55;font-size:.78rem}
+  .iot-confirm .btns{display:flex;gap:8px}
+  .iot-confirm .btn-cancel{background:#fff;border:1px solid #dbe6e0;color:#26342c;font-weight:800;font-size:.8rem;border-radius:9px;padding:8px 16px}
+  .iot-confirm .btn-yes{background:#c0392b;border:1px solid #c0392b;color:#fff;font-weight:800;font-size:.8rem;border-radius:9px;padding:8px 16px}
+  .iot-monitor{margin-top:26px;padding-top:22px;border-top:1px solid var(--iot-line)}
+  .iot-table-empty{text-align:center;color:#83908a;padding:28px 16px!important}
+  @media (max-width:767.98px){.iot-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.iot-hero h1{font-size:1.4rem}.iot-panel{padding:20px 16px}.iot-hero{padding:20px 16px}.iot-table thead{display:none}.iot-table tbody td{display:block;border-bottom:0;padding:5px 14px}.iot-table tbody tr{display:block;border-bottom:1px solid #eef3f0;padding:10px 0}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
-<body style="background:var(--sv-bg);min-height:100vh">
+<body>
 
 <nav class="navbar sv-navbar light fixed-top px-3 px-md-4" style="height:64px">
   <div class="container-fluid">
@@ -36,79 +93,92 @@
   </div>
 </nav>
 
-<div style="padding-top:80px;background:var(--sv-bg);min-height:100vh">
-  <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
-      <div>
-        <span class="section-badge"><i class="bi bi-cpu me-1"></i>IOT SOLAR MONITOR</span>
-        <h3 class="fw-bold mb-1" style="font-family:'Syne',sans-serif">Solar Panel Monitor</h3>
-        <p class="text-muted small mb-0">Real voltage, current, power and energy from your ESP32 + INA219 sensor. Readings refresh every 10 seconds.</p>
-      </div>
-      <div class="d-flex align-items-center gap-2 flex-wrap">
-        <select id="rangeSelect" class="form-select form-select-sm" style="width:auto" aria-label="History range">
-          <option value="today">Last 24 hours</option>
-          <option value="7d">Last 7 days</option>
-          <option value="30d">Last 30 days</option>
-          <option value="all">All history</option>
-        </select>
-        <button id="btnRegisterDevice" class="btn btn-warning btn-sm fw-bold d-none" onclick="openRegisterModal()">
-          <i class="bi bi-plus-lg me-1"></i>Register device
-        </button>
-      </div>
+<div class="iot-shell">
+  <div class="iot-hero">
+    <div>
+      <span class="pill">IOT SOLAR MONITOR</span>
+      <h1>Solar Panel Monitor</h1>
     </div>
+    <div class="iot-actions">
+      <select id="rangeSelect" class="form-select form-select-sm" aria-label="History range">
+        <option value="today">Last 24 hours</option>
+        <option value="7d">Last 7 days</option>
+        <option value="30d">Last 30 days</option>
+        <option value="all">All history</option>
+      </select>
+      <button id="btnRegisterDevice" class="iot-btn-register d-none" onclick="openRegisterModal()">
+        <i class="bi bi-plus-lg me-1"></i>Register device
+      </button>
+    </div>
+  </div>
 
+  <div class="iot-panel">
     <div id="pageAlert" class="alert alert-info small py-2 d-none" role="status"></div>
 
-    <div class="card p-3 mb-3" style="border-radius:18px">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold mb-0"><i class="bi bi-hdd-network me-1 text-success"></i>Devices</h6>
-        <small class="text-muted" id="deviceCountLabel"></small>
-      </div>
-      <div id="deviceList" class="d-flex flex-wrap gap-2">
-        <span class="text-muted small">Loading devices...</span>
+    <div class="iot-summary">
+      <div class="iot-sum-box"><div class="lbl">Total devices</div><div class="val" id="sumTotal">0</div></div>
+      <div class="iot-sum-box online"><div class="lbl">Online</div><div class="val" id="sumOnline">0</div></div>
+      <div class="iot-sum-box offline"><div class="lbl">Offline</div><div class="val" id="sumOffline">0</div></div>
+      <div class="iot-sum-box"><div class="lbl">Customers with panel</div><div class="val" id="sumCustomers">0</div></div>
+    </div>
+
+    <div class="iot-toolbar">
+      <label class="iot-search" for="iotSearch">
+        <i class="bi bi-search"></i>
+        <input id="iotSearch" type="search" placeholder="Search customer or device ID" autocomplete="off" oninput="iotPage=1;renderDeviceList()"/>
+      </label>
+      <div class="iot-tabs" role="tablist" aria-label="Device status filter">
+        <button type="button" class="iot-tab active" data-filter="all" onclick="setIotFilter('all',this)">All</button>
+        <button type="button" class="iot-tab" data-filter="online" onclick="setIotFilter('online',this)">Online</button>
+        <button type="button" class="iot-tab" data-filter="offline" onclick="setIotFilter('offline',this)">Offline</button>
       </div>
     </div>
 
-    <div id="monitorArea" class="d-none">
+    <div class="iot-table-wrap">
+      <table class="iot-table" aria-label="Solar panel devices">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Device ID</th>
+            <th>Device name</th>
+            <th>Status</th>
+            <th>Last seen</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody id="deviceList"><tr><td colspan="6" class="iot-table-empty">Loading devices...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="iot-footer">
+      <div class="iot-showing" id="deviceCountLabel">Showing 0 of 0 devices</div>
+      <div class="iot-pager" id="iotPager"></div>
+    </div>
+
+    <div id="removeConfirmBar" class="iot-confirm d-none" role="alertdialog" aria-labelledby="removeConfirmTitle">
+      <div class="txt">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div>
+          <strong id="removeConfirmTitle">Remove device?</strong>
+          <small id="removeConfirmText">This device and its old readings will be removed. The customer account stays.</small>
+        </div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn-cancel" onclick="cancelRemoveDevice()">Cancel</button>
+        <button type="button" class="btn-yes" id="removeConfirmBtn" onclick="confirmRemoveDevice()">Yes, remove</button>
+      </div>
+    </div>
+
+    <div id="monitorArea" class="iot-monitor d-none">
       <div id="connectionBanner" class="alert small py-2" role="status"></div>
 
       <div class="row g-3 mb-3">
-        <div class="col-6 col-lg-2">
-          <div class="card stat-card stat-gold p-3 h-100">
-            <div class="text-muted small">Voltage (V)</div>
-            <div class="stat-num mt-1 iot-metric-num" id="mVoltage" style="font-size:1.55rem">—</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-2">
-          <div class="card stat-card stat-blue p-3 h-100">
-            <div class="text-muted small">Current (mA)</div>
-            <div class="stat-num mt-1 iot-metric-num" id="mCurrent" style="font-size:1.55rem">—</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-2">
-          <div class="card stat-card stat-green p-3 h-100">
-            <div class="text-muted small">Power (W)</div>
-            <div class="stat-num mt-1 iot-metric-num" id="mPower" style="font-size:1.55rem">—</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-2">
-          <div class="card stat-card p-3 h-100">
-            <div class="text-muted small">Total energy</div>
-            <div class="fw-bold mt-1" id="mEnergy" style="font-size:0.95rem">—</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-2">
-          <div class="card stat-card p-3 h-100">
-            <div class="text-muted small">Connection</div>
-            <div class="fw-bold mt-1" id="mState">—</div>
-          </div>
-        </div>
-        <div class="col-6 col-lg-2">
-          <div class="card stat-card p-3 h-100">
-            <div class="text-muted small">Last data received</div>
-            <div class="fw-bold mt-1" id="mLastSeen" style="font-size:0.9rem">—</div>
-          </div>
-        </div>
+        <div class="col-6 col-lg-2"><div class="card stat-card stat-gold p-3 h-100"><div class="text-muted small">Voltage (V)</div><div class="stat-num mt-1 iot-metric-num" id="mVoltage" style="font-size:1.45rem">—</div></div></div>
+        <div class="col-6 col-lg-2"><div class="card stat-card stat-blue p-3 h-100"><div class="text-muted small">Current (mA)</div><div class="stat-num mt-1 iot-metric-num" id="mCurrent" style="font-size:1.45rem">—</div></div></div>
+        <div class="col-6 col-lg-2"><div class="card stat-card stat-green p-3 h-100"><div class="text-muted small">Power (W)</div><div class="stat-num mt-1 iot-metric-num" id="mPower" style="font-size:1.45rem">—</div></div></div>
+        <div class="col-6 col-lg-2"><div class="card stat-card p-3 h-100"><div class="text-muted small">Total energy</div><div class="fw-bold mt-1" id="mEnergy" style="font-size:0.9rem">—</div></div></div>
+        <div class="col-6 col-lg-2"><div class="card stat-card p-3 h-100"><div class="text-muted small">Connection</div><div class="fw-bold mt-1" id="mState">—</div></div></div>
+        <div class="col-6 col-lg-2"><div class="card stat-card p-3 h-100"><div class="text-muted small">Last data received</div><div class="fw-bold mt-1" id="mLastSeen" style="font-size:0.85rem">—</div></div></div>
       </div>
 
       <div class="d-flex align-items-center gap-2 mb-2">
@@ -116,35 +186,15 @@
         <span id="chartModeTag" class="badge bg-secondary d-none">Demo mode — simulated data</span>
       </div>
 
-      <div class="row g-3 mb-4">
-        <div class="col-lg-6">
-          <div class="card p-3 h-100" style="border-radius:18px">
-            <h6 class="fw-bold small mb-2">Power over time (W)</h6>
-            <div style="min-height:230px;position:relative"><canvas id="chartPower" height="210"></canvas></div>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="card p-3 h-100" style="border-radius:18px">
-            <h6 class="fw-bold small mb-2">Voltage over time (V)</h6>
-            <div style="min-height:230px;position:relative"><canvas id="chartVoltage" height="210"></canvas></div>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="card p-3 h-100" style="border-radius:18px">
-            <h6 class="fw-bold small mb-2">Current over time (mA)</h6>
-            <div style="min-height:230px;position:relative"><canvas id="chartCurrent" height="210"></canvas></div>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="card p-3 h-100" style="border-radius:18px">
-            <h6 class="fw-bold small mb-2">Daily energy (Wh)</h6>
-            <div style="min-height:230px;position:relative"><canvas id="chartDaily" height="210"></canvas></div>
-          </div>
-        </div>
+      <div class="row g-3 mb-2">
+        <div class="col-lg-6"><div class="card p-3 h-100" style="border-radius:18px"><h6 class="fw-bold small mb-2">Power over time (W)</h6><div style="min-height:230px;position:relative"><canvas id="chartPower" height="210"></canvas></div></div></div>
+        <div class="col-lg-6"><div class="card p-3 h-100" style="border-radius:18px"><h6 class="fw-bold small mb-2">Voltage over time (V)</h6><div style="min-height:230px;position:relative"><canvas id="chartVoltage" height="210"></canvas></div></div></div>
+        <div class="col-lg-6"><div class="card p-3 h-100" style="border-radius:18px"><h6 class="fw-bold small mb-2">Current over time (mA)</h6><div style="min-height:230px;position:relative"><canvas id="chartCurrent" height="210"></canvas></div></div></div>
+        <div class="col-lg-6"><div class="card p-3 h-100" style="border-radius:18px"><h6 class="fw-bold small mb-2">Daily energy (Wh)</h6><div style="min-height:230px;position:relative"><canvas id="chartDaily" height="210"></canvas></div></div></div>
       </div>
     </div>
 
-    <div id="emptyState" class="card p-5 text-center text-muted" style="border-radius:18px">
+    <div id="emptyState" class="card p-5 text-center text-muted d-none" style="border-radius:18px">
       <div class="empty-state-icon mx-auto"><i class="bi bi-cpu"></i></div>
       <h6 class="fw-bold mt-3">No solar devices yet</h6>
       <p class="small mb-0" id="emptyStateText">Ask the boss to register an ESP32 solar device, or register one if you are the boss.</p>
@@ -208,12 +258,29 @@ let selectedDeviceId = null;
 let iotCharts = {};
 let isBoss = false;
 let refreshTimer = null;
+let iotFilter = 'all';
+let iotPage = 1;
+let pendingRemoveDevice = null;
+const IOT_PAGE_SIZE = 10;
 
 function formatWhen(value) {
   if (!value) return 'Never';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return 'Unknown';
   return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+function formatLastSeen(value) {
+  if (!value) return 'Never';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return 'Unknown';
+  const sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+  if (sec < 10) return 'Just now';
+  if (sec < 60) return sec + ' sec ago';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return min + ' min ago';
+  const hr = Math.floor(min / 60);
+  if (hr < 48) return hr + ' hr ago';
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 function setText(id, value) {
   const el = document.getElementById(id);
@@ -226,39 +293,158 @@ function setPageAlert(message, type) {
   el.className = 'alert alert-' + (type || 'info') + ' small py-2';
   el.textContent = message;
 }
-
+function isDeviceOnline(device) {
+  return !(device.demo || device.mode === 'simulation') && device.connection_state === 'connected' && device.connected !== false;
+}
 function stateLabel(device) {
   if (device.demo || device.mode === 'simulation') return { text: 'Demo mode', cls: 'bg-warning text-dark' };
-  if (device.connection_state === 'connected' && device.connected) return { text: 'Connected', cls: 'bg-success' };
+  if (isDeviceOnline(device)) return { text: 'Connected', cls: 'bg-success' };
   return { text: 'Disconnected', cls: 'bg-secondary' };
+}
+
+function setIotFilter(filter, el) {
+  iotFilter = filter;
+  iotPage = 1;
+  document.querySelectorAll('.iot-tab').forEach(b => b.classList.toggle('active', b === el));
+  renderDeviceList();
 }
 
 function renderDeviceList() {
   const host = document.getElementById('deviceList');
+  if (!host) return;
+  const total = iotDevices.length;
+  const online = iotDevices.filter(isDeviceOnline).length;
+  setText('sumTotal', total);
+  setText('sumOnline', online);
+  setText('sumOffline', total - online);
+  setText('sumCustomers', new Set(iotDevices.filter(d => d.customer_id != null).map(d => d.customer_id)).size);
+
+  const q = (document.getElementById('iotSearch')?.value || '').trim().toLowerCase();
+  const filtered = iotDevices.filter(d => {
+    const statusOk = iotFilter === 'all' || (iotFilter === 'online' ? isDeviceOnline(d) : !isDeviceOnline(d));
+    if (!statusOk) return false;
+    if (!q) return true;
+    return String(d.customer_name || '').toLowerCase().includes(q) || String(d.device_id || '').toLowerCase().includes(q);
+  });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / IOT_PAGE_SIZE));
+  if (iotPage > totalPages) iotPage = totalPages;
+  if (iotPage < 1) iotPage = 1;
+  const startIdx = (iotPage - 1) * IOT_PAGE_SIZE;
+  const pageRows = filtered.slice(startIdx, startIdx + IOT_PAGE_SIZE);
   host.replaceChildren();
-  setText('deviceCountLabel', iotDevices.length ? iotDevices.length + ' device(s)' : '');
-  if (!iotDevices.length) {
-    host.append(svNode('span', 'text-muted small', 'No devices registered.'));
-    return;
+
+  if (!total) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 6; td.className = 'iot-table-empty'; td.textContent = 'No devices registered.';
+    tr.append(td); host.append(tr);
+  } else if (!filtered.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 6; td.className = 'iot-table-empty'; td.textContent = 'No devices match this search or filter.';
+    tr.append(td); host.append(tr);
+  } else {
+    for (const device of pageRows) {
+      const onlineNow = isDeviceOnline(device);
+      const active = device.device_id === selectedDeviceId;
+      const tr = document.createElement('tr');
+      tr.dataset.deviceId = device.device_id;
+      tr.dataset.deviceRowId = String(device.id ?? '');
+      if (active) tr.classList.add('selected');
+
+      const tdCust = document.createElement('td');
+      const cust = svNode('span', 'iot-cust-name', device.customer_name || 'Unassigned');
+      cust.title = 'View telemetry';
+      cust.addEventListener('click', () => selectDevice(device.device_id));
+      tdCust.append(cust);
+
+      const tdId = document.createElement('td');
+      tdId.append(svNode('span', 'iot-device-id', device.device_id || '—'));
+
+      const tdName = document.createElement('td');
+      tdName.textContent = device.device_name || device.label || device.device_id || '—';
+
+      const tdStatus = document.createElement('td');
+      const status = svNode('span', 'iot-status ' + (onlineNow ? 'online' : 'offline'));
+      status.append(svNode('span', 'iot-dot'));
+      status.append(document.createTextNode(onlineNow ? 'Online' : 'Offline'));
+      // Keep the explicit connection wording available for screen readers and existing checks.
+      status.append(svNode('span', 'visually-hidden', onlineNow ? ' Connected' : ' Disconnected'));
+      tdStatus.append(status);
+
+      const tdSeen = document.createElement('td');
+      tdSeen.textContent = formatLastSeen(device.last_data_at || device.last_seen);
+
+      const tdAct = document.createElement('td');
+      tdAct.className = 'text-end';
+      if (isBoss) {
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'iot-btn-remove';
+        rm.textContent = 'Remove';
+        rm.addEventListener('click', (e) => { e.stopPropagation(); askRemoveDevice(device.device_id); });
+        tdAct.append(rm);
+      } else {
+        tdAct.append(svNode('span', 'text-muted small', 'View only'));
+      }
+
+      tr.append(tdCust, tdId, tdName, tdStatus, tdSeen, tdAct);
+      tr.addEventListener('click', () => selectDevice(device.device_id));
+      host.append(tr);
+    }
   }
-  for (const device of iotDevices) {
-    const active = device.device_id === selectedDeviceId;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn btn-sm text-start border rounded-3 p-2' + (active ? ' border-warning bg-warning bg-opacity-10' : ' bg-white');
-    btn.dataset.deviceId = device.device_id;
-    const top = document.createElement('div');
-    top.className = 'd-flex align-items-center gap-2';
-    top.append(svNode('strong', 'small text-dark', device.device_name || device.device_id));
-    const badge = svNode('span', 'badge ' + stateLabel(device).cls, stateLabel(device).text);
-    if (stateLabel(device).text === 'Demo mode') badge.textContent = 'Demo mode';
-    top.append(badge);
-    if (device.demo || device.mode === 'simulation') top.append(svNode('span', 'badge bg-light text-dark border', 'Simulated'));
-    const sub = svNode('div', 'text-muted', device.device_id + (device.customer_name ? ' · ' + device.customer_name : '') + ' · Last data: ' + formatWhen(device.last_data_at));
-    sub.style.fontSize = '0.68rem';
-    btn.append(top, sub);
-    btn.addEventListener('click', () => selectDevice(device.device_id));
-    host.append(btn);
+
+  const fromN = filtered.length ? startIdx + 1 : 0;
+  const toN = Math.min(filtered.length, startIdx + pageRows.length);
+  setText('deviceCountLabel', 'Showing ' + fromN + ' to ' + toN + ' of ' + filtered.length + ' devices');
+
+  const pager = document.getElementById('iotPager');
+  if (pager) {
+    pager.replaceChildren();
+    const prev = document.createElement('button');
+    prev.type = 'button'; prev.className = 'iot-page'; prev.innerHTML = '&lsaquo;';
+    prev.disabled = iotPage <= 1; prev.addEventListener('click', () => { iotPage--; renderDeviceList(); });
+    pager.append(prev);
+    for (let p = 1; p <= totalPages; p++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'iot-page' + (p === iotPage ? ' active' : ''); b.textContent = String(p);
+      b.addEventListener('click', () => { iotPage = p; renderDeviceList(); });
+      pager.append(b);
+    }
+    const next = document.createElement('button');
+    next.type = 'button'; next.className = 'iot-page'; next.innerHTML = '&rsaquo;';
+    next.disabled = iotPage >= totalPages; next.addEventListener('click', () => { iotPage++; renderDeviceList(); });
+    pager.append(next);
+  }
+}
+
+function askRemoveDevice(deviceId) {
+  const device = iotDevices.find(d => d.device_id === deviceId);
+  if (!device) return;
+  pendingRemoveDevice = device;
+  setText('removeConfirmTitle', 'Remove device ' + device.device_id + ' from ' + (device.customer_name || 'Unassigned') + '?');
+  setText('removeConfirmText', 'This device and its old readings will be removed. The customer account stays.');
+  document.getElementById('removeConfirmBar').classList.remove('d-none');
+}
+function cancelRemoveDevice() {
+  pendingRemoveDevice = null;
+  document.getElementById('removeConfirmBar').classList.add('d-none');
+}
+async function confirmRemoveDevice() {
+  if (!pendingRemoveDevice || !isBoss) return;
+  const device = pendingRemoveDevice;
+  const btn = document.getElementById('removeConfirmBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await api('/api/iot/devices/' + encodeURIComponent(device.id ?? device.device_id), 'DELETE');
+    showToast(res.message || 'Device removed.', 'success');
+    if (selectedDeviceId === device.device_id) selectedDeviceId = null;
+    cancelRemoveDevice();
+    await loadDevices();
+  } catch (err) {
+    setPageAlert(err.message || 'Could not remove device.', 'danger');
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -280,12 +466,13 @@ async function loadDevices() {
     iotDevices = data.devices || [];
     if (!iotDevices.length) {
       selectedDeviceId = null;
-      showEmpty(isBoss ? 'Register your first ESP32 solar device with the button above.' : 'No solar device is assigned to you yet. Ask the boss to register a device and assign it to your account.');
       renderDeviceList();
+      showEmpty(isBoss ? 'Register your first ESP32 solar device with the button above.' : 'No solar device is assigned to you yet. Ask the boss to register a device and assign it to your account.');
       return;
     }
     if (!selectedDeviceId || !iotDevices.some(d => d.device_id === selectedDeviceId)) selectedDeviceId = iotDevices[0].device_id;
     renderDeviceList();
+    document.getElementById('emptyState').classList.add('d-none');
     await loadDeviceDetail();
   } catch (err) {
     setPageAlert(err.message || 'Could not load devices.', 'danger');
@@ -472,7 +659,6 @@ function copyToken() {
 }
 
 function resetRegisterModal() {
-  // Clear the one-time token from the page when the modal closes.
   const input = document.getElementById('tokenValue');
   if (input) input.value = '';
   setText('tokenDeviceId', '');

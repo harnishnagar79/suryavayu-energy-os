@@ -53,6 +53,179 @@
   background: var(--sv-sky);
   color: #FFFFFF;
 }
+
+<style>
+/* Executive workspace refresh — clean white cards, green tabs, readable tables */
+:root{--ex-green:#0f8a5f;--ex-dark:#0b2b20;--ex-line:#e8efeb;--ex-soft:#f5faf8;--ex-muted:#748079}
+.admin-main{background:#f2f7f4}
+.admin-section .card{border:1px solid var(--ex-line);border-radius:16px;box-shadow:0 10px 30px rgba(12,60,40,.045)}
+.admin-section .section-badge{background:#e7f6ee;color:#0b6b4a;border:1px solid #cfeade;font-weight:800;letter-spacing:.08em}
+.admin-section h4{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.03em;color:#152019}
+.filter-btn,.support-filter-btn{border-radius:10px!important;font-weight:800!important;font-size:.78rem!important;padding:7px 14px!important;border:1px solid #e1eae5!important;background:#fff!important;color:#46564d!important}
+.filter-btn.active,.support-filter-btn.active{background:#0f8a5f!important;border-color:#0f8a5f!important;color:#fff!important}
+.admin-section .table thead th{background:#f4f9f6;color:#7a867f;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;border-bottom:1px solid var(--ex-line);white-space:nowrap;padding:12px 14px}
+.admin-section .table tbody td{border-bottom:1px solid #eef4f0;padding:13px 14px;vertical-align:middle;font-size:.84rem}
+.admin-section .table tbody tr:last-child td{border-bottom:0}
+.admin-section .table .btn-sm{border-radius:9px;font-weight:800}
+.ex-card{background:#fff;border:1px solid var(--ex-line);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(12,60,40,.045)}
+.ex-card h5,.ex-card h6{font-weight:800;letter-spacing:-.01em;color:#152019}
+.ex-period{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.ex-period-main{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ex-period-ico{width:36px;height:36px;border-radius:10px;background:#e7f6ee;color:#0f8a5f;display:inline-flex;align-items:center;justify-content:center;font-size:1rem}
+.ex-period-lbl{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#8a958f;font-weight:800}
+.ex-period-range{font-weight:800;font-size:.92rem;color:#152019}
+.ex-days{background:#e7f6ee;color:#0b6b4a;border:1px solid #cfeade;border-radius:50rem;padding:3px 10px;font-size:.7rem;font-weight:800}
+.ex-tabs{display:inline-flex;background:#f1f6f3;border-radius:11px;padding:4px;gap:2px;flex-wrap:wrap}
+.ex-tab{border:0;background:transparent;color:#5e6b64;font-size:.78rem;font-weight:800;padding:7px 13px;border-radius:8px}
+.ex-tab.active{background:#0f8a5f;color:#fff;box-shadow:0 2px 8px rgba(15,138,95,.25)}
+.ex-custom{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:13px;border-top:1px solid #eef4f0}
+.ex-custom label{font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a958f;margin:0}
+.ex-custom input{border:1px solid #dbe6e0;border-radius:8px;padding:6px 9px;font-size:.78rem;font-weight:700;color:#26342c;background:#fff}
+.ex-custom .ex-show{background:#0f8a5f;border:0;color:#fff;border-radius:8px;padding:7px 15px;font-size:.78rem;font-weight:800}
+.ex-custom .hint{font-size:.72rem;color:#8a958f;margin-left:4px}
+.ex-alert{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff8e8;border:1px solid #f4dcae;border-radius:13px;padding:12px 16px;margin-bottom:14px}
+.ex-alert .msg{display:flex;gap:10px;align-items:flex-start;color:#6b4300;font-size:.8rem}
+.ex-alert .msg i{color:#d68a0c;font-size:1.15rem}
+.ex-alert strong{display:block;color:#4a2e00;font-size:.86rem}
+.ex-alert .btn{background:#f4a20f;border:0;color:#2b1b00;font-weight:800;border-radius:9px;font-size:.78rem;padding:8px 14px}
+.ex-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.ex-stat{position:relative;background:#fff;border:1px solid var(--ex-line);border-radius:14px;padding:14px 15px;cursor:pointer;text-align:left;transition:.15s;overflow:hidden}
+.ex-stat:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(12,60,40,.09);border-color:#cfe6da}
+.ex-stat .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ex-stat .ico{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.ex-stat .num{font-size:1.65rem;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin-top:5px;color:#152019}
+.ex-stat .lbl{font-size:.76rem;font-weight:800;color:#29372f;margin-top:2px}
+.ex-stat .sub{font-size:.66rem;color:#8a958f;margin-top:1px;min-height:14px}
+.ex-stat .bar{height:4px;border-radius:50rem;background:#edf3ef;margin-top:9px;overflow:hidden}
+.ex-stat .bar span{display:block;height:100%;border-radius:50rem;background:#0f8a5f}
+.ex-stat.red{border-left:3px solid #d95050}.ex-stat.red .bar span{background:#d95050}
+.ex-stat.blue{border-left:3px solid #2f7fe0}.ex-stat.blue .bar span{background:#2f7fe0}
+.ex-stat.amber{border-left:3px solid #e0a12f}.ex-stat.amber .bar span{background:#e0a12f}
+.ex-stat.teal{border-left:3px solid #12a16e}.ex-stat.teal .bar span{background:#12a16e}
+.ex-grid{display:grid;grid-template-columns:1.62fr 1fr;gap:14px;align-items:start}
+.ex-stack{display:flex;flex-direction:column;gap:14px}
+.ex-money-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ex-money{border:1px solid var(--ex-line);border-radius:11px;padding:10px 12px;background:#fbfdfc}
+.ex-money .lbl{font-size:.58rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a958f;line-height:1.35;min-height:24px}
+.ex-money .val{font-size:1.05rem;font-weight:800;margin-top:3px;letter-spacing:-.02em;white-space:nowrap}
+.ex-money.in .val{color:#0f8a5f}.ex-money.out .val{color:#d95050}
+.ex-money.profit{background:#effaf4;border-color:#bfe7d2}.ex-money.profit.neg{background:#fff4f3;border-color:#f4cfcc}
+.ex-money.profit .val{color:#0b6b4a}.ex-money.profit.neg .val{color:#c0392b}
+.ex-chart{position:relative;height:220px}
+.ex-chart-sm{position:relative;height:170px}
+.ex-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.7rem;font-weight:700;color:#5e6b64;margin-top:8px}
+.ex-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.ex-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ex-card-head .meta{font-size:.68rem;color:#8a958f;font-weight:600;text-align:right}
+.ex-donut-wrap{display:flex;align-items:center;gap:14px}
+.ex-donut-box{position:relative;width:150px;height:150px;flex-shrink:0}
+.ex-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.ex-donut-center strong{font-size:1.25rem;font-weight:800;line-height:1}
+.ex-donut-center span{font-size:.55rem;letter-spacing:.08em;color:#8a958f;font-weight:800;margin-top:3px}
+.ex-donut-list{flex:1;min-width:0}
+.ex-donut-row{display:flex;justify-content:space-between;gap:8px;font-size:.74rem;font-weight:700;color:#425148;margin-bottom:7px}
+.ex-donut-row i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.ex-free-audit{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eef4f0;margin-top:10px;padding-top:10px;font-size:.76rem;font-weight:800;color:#29372f}
+.ex-free-audit a{color:#0b6b4a;text-decoration:none}
+.ex-mini-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.ex-mini{border:1px solid var(--ex-line);border-radius:10px;padding:9px 10px;background:#fbfdfc}
+.ex-mini .v{font-size:.98rem;font-weight:800;line-height:1.2}
+.ex-mini .l{font-size:.56rem;letter-spacing:.06em;color:#8a958f;font-weight:800;margin-top:2px;text-transform:uppercase}
+.ex-list{display:flex;flex-direction:column;gap:8px}
+.ex-list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #eef4f0;border-radius:10px;padding:9px 11px;background:#fbfdfc}
+.ex-list-item strong{display:block;font-size:.78rem;font-weight:800;color:#1c2c23;overflow-wrap:anywhere}
+.ex-list-item small{display:block;font-size:.66rem;color:#8a958f;margin-top:2px}
+.ex-pill{font-size:.58rem;font-weight:800;letter-spacing:.04em;border-radius:50rem;padding:4px 8px;white-space:nowrap;text-transform:uppercase}
+.ex-pill.green{background:#e5f6ee;color:#0b6b4a}.ex-pill.amber{background:#fff2d9;color:#a56509}
+.ex-pill.red{background:#fdeceb;color:#b93a2f}.ex-pill.blue{background:#e8f1ff;color:#1e5fb8}.ex-pill.gray{background:#eef2ef;color:#66736b}
+.ex-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ex-quick button{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid var(--ex-line);background:#fbfdfc;border-radius:11px;padding:10px 11px;font-size:.76rem;font-weight:800;color:#26342c}
+.ex-quick button:hover{background:#eff8f3;border-color:#cfe6da}
+.ex-quick .ico{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.ex-empty{font-size:.76rem;color:#8a958f;padding:10px 2px}
+@media(max-width:1199.98px){.ex-grid{grid-template-columns:1fr}.ex-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:575.98px){.ex-stats,.ex-money-grid,.ex-mini-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ex-quick{grid-template-columns:1fr}}
+
+/* Solar customer detail */
+.sol-detail{background:#fff;border:1px solid var(--ex-line);border-radius:16px;overflow:hidden}
+.sol-head{background:linear-gradient(135deg,#0b7a52 0%,#17a673 100%);color:#fff;padding:20px 24px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.sol-head .back{color:#d8f0e4;text-decoration:none;font-size:.74rem;font-weight:800;display:inline-block;margin-bottom:6px;cursor:pointer;background:none;border:0;padding:0}
+.sol-head h4{font-size:1.55rem;font-weight:800;margin:0;color:#fff;letter-spacing:-.03em}
+.sol-head .meta{font-size:.74rem;color:#c9e7da;margin-top:4px}
+.sol-health{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:50rem;padding:8px 14px;font-size:.76rem;font-weight:800}
+.sol-body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px}
+.sol-card{border:1px solid var(--ex-line);border-radius:13px;padding:16px;background:#fff}
+.sol-card.soft{background:#f6fbf8}
+.sol-period{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sol-period-main{display:flex;align-items:center;gap:11px}
+.sol-period-ico{width:34px;height:34px;border-radius:9px;background:#e7f6ee;color:#0f8a5f;display:inline-flex;align-items:center;justify-content:center}
+.sol-period-lbl{font-size:.56rem;letter-spacing:.09em;text-transform:uppercase;color:#8a958f;font-weight:800}
+.sol-period-range{font-size:.9rem;font-weight:800;color:#152019}
+.sol-tabs{display:inline-flex;background:#f1f6f3;border-radius:10px;padding:4px;gap:2px;flex-wrap:wrap}
+.sol-tab{border:0;background:transparent;color:#5e6b64;font-size:.74rem;font-weight:800;padding:6px 11px;border-radius:7px}
+.sol-tab.active{background:#0f8a5f;color:#fff}
+.sol-custom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #eef4f0;margin-top:12px;padding-top:11px}
+.sol-custom label{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:#8a958f;font-weight:800;margin:0}
+.sol-custom input{border:1px solid #dbe6e0;border-radius:7px;padding:5px 8px;font-size:.76rem;font-weight:700}
+.sol-custom .show{background:#0f8a5f;border:0;color:#fff;border-radius:7px;padding:6px 14px;font-size:.76rem;font-weight:800}
+.sol-custom .hint{font-size:.68rem;color:#8a958f}
+.sol-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sol-box{border:1px solid var(--ex-line);border-radius:11px;padding:11px 13px;background:#fbfdfc}
+.sol-box .lbl{font-size:.68rem;font-weight:800;color:#7a867f}
+.sol-box .val{font-size:1.2rem;font-weight:800;letter-spacing:-.02em;margin:2px 0}
+.sol-box .val small{font-size:.68rem;color:#8a958f;font-weight:700;margin-left:2px}
+.sol-box .sub{font-size:.6rem;color:#8a958f}
+.sol-save-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sol-save-head h6{margin:0;font-size:.86rem;font-weight:800}
+.sol-save-head .rate{font-size:.68rem;color:#7a867f;font-weight:700}
+.sol-save-head .rate button{border:0;background:#e7f6ee;color:#0b6b4a;border-radius:6px;font-size:.64rem;font-weight:800;padding:3px 7px;margin-left:5px}
+.sol-save-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sol-save{border:1px solid #dfeee5;background:#fff;border-radius:10px;padding:10px 12px}
+.sol-save .lbl{font-size:.62rem;font-weight:800;color:#7a867f}
+.sol-save .val{font-size:1.05rem;font-weight:800;margin-top:2px;letter-spacing:-.02em}
+.sol-save .sub{font-size:.58rem;color:#8a958f;margin-top:1px}
+.sol-save.profit{background:#eaf8f1;border-color:#b9e6ce}
+.sol-save.profit.neg{background:#fff2f1;border-color:#f4cdca}
+.sol-save.profit.neg .val{color:#c0392b}
+.sol-save.profit .val{color:#0b6b4a}
+.sol-note{font-size:.68rem;color:#7a867f;margin:10px 0 0}
+.sol-sys-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0}
+.sol-sys-head h5{font-size:1.05rem;font-weight:800;margin:0}
+.sol-sys-head .meta{font-size:.68rem;color:#8a958f;margin-top:2px}
+.sol-chart-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sol-chart-head h6{font-size:.86rem;font-weight:800;margin:0}
+.sol-chart-head .totals{font-size:.66rem;color:#6d7b73;font-weight:700;margin-top:2px}
+.sol-chart-head .totals strong{color:#152019}
+.sol-chart-wrap{position:relative;height:230px}
+.sol-table{width:100%;border-collapse:collapse}
+.sol-table th{background:#f5faf7;color:#7a867f;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;padding:10px 12px;border-bottom:1px solid var(--ex-line);white-space:nowrap}
+.sol-table td{padding:10px 12px;border-bottom:1px solid #eef4f0;font-size:.78rem;font-weight:700;color:#26342c;vertical-align:middle}
+.sol-table tr:last-child td{border-bottom:0}
+.sol-source{display:inline-block;border-radius:5px;padding:2px 7px;font-size:.64rem;font-weight:800}
+.sol-source.iot{background:#e7f6ee;color:#0b6b4a}.sol-source.manual{background:#edf1ff;color:#3752a9}
+.sol-perf{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.72rem}
+.sol-perf .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.sol-perf.optimal{color:#0b6b4a}.sol-perf.optimal .dot{background:#12a16e}
+.sol-perf.fair{color:#a56509}.sol-perf.fair .dot{background:#e3a12f}
+.sol-perf.low{color:#c0392b}.sol-perf.low .dot{background:#e05a4f}
+.sol-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sol-foot .showing{font-size:.68rem;color:#8a958f}
+.sol-pager{display:flex;gap:5px}
+.sol-page{border:1px solid #e1eae5;background:#fff;color:#435148;min-width:28px;height:28px;border-radius:7px;font-size:.7rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+.sol-page.active{background:#0f8a5f;border-color:#0f8a5f;color:#fff}
+.sol-page:disabled{opacity:.45}
+.sol-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sol-mini-card{border:1px solid var(--ex-line);border-radius:12px;padding:14px;background:#fff}
+.sol-mini-card h6{font-size:.8rem;font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between}
+.sol-mini-card h6 span{font-size:.62rem;color:#8a958f;font-weight:700}
+.sol-alert-item,.sol-maint-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border:1px solid #eef4f0;border-radius:9px;padding:8px 10px;margin-bottom:6px;background:#fbfdfc}
+.sol-alert-item strong,.sol-maint-item strong{display:block;font-size:.72rem;font-weight:800;color:#1e2c24}
+.sol-alert-item small,.sol-maint-item small{display:block;font-size:.62rem;color:#8a958f;margin-top:2px}
+.sol-mini-empty{font-size:.72rem;color:#8a958f;margin:0}
+@media(max-width:991.98px){.sol-top,.sol-save-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sol-bottom{grid-template-columns:1fr}}
+@media(max-width:575.98px){.sol-top,.sol-save-grid{grid-template-columns:1fr}}
+</style>
+
 </style>
 </head>
 <body style="background:var(--sv-bg);min-height:100vh">
@@ -203,107 +376,168 @@
 
     <!-- 1. OVERVIEW SECTION -->
     <div id="sec-overview" class="admin-section active">
-      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
         <div>
-          <span class="section-badge"><i class="bi bi-speedometer2 me-1"></i>OPERATIONS STATUS</span>
-          <h4 class="fw-bold mb-0">Executive Mission Control</h4>
+          <span class="section-badge"><i class="bi bi-record-circle me-1"></i>OPERATIONS STATUS</span>
+          <h4 class="fw-bold mb-1" style="font-size:1.65rem">Good afternoon, <span id="ovGreetName">Boss</span></h4>
+          <div class="text-muted small">Executive Mission Control &middot; <span id="ovDate"></span> &middot; <span class="text-success fw-bold">&#9679; live data</span></div>
         </div>
-        <div class="text-muted small">Live System Synchronization &bull; All Units Online</div>
+        <button class="btn btn-success btn-sm fw-bold px-3" style="background:#0f8a5f;border-color:#0f8a5f;border-radius:9px" onclick="loadOverview()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh now</button>
       </div>
 
-      <div class="admin-stat-grid mb-4">
-        <div class="card stat-card stat-gold p-3 text-center">
-          <div class="stat-num text-warning-emphasis" id="st-total">—</div>
-          <div class="text-muted small mt-1">Total Bookings</div>
+      <div class="ex-card ex-period" style="padding:14px 16px">
+        <div class="w-100 d-flex justify-content-between align-items-center gap-3 flex-wrap">
+          <div class="ex-period-main">
+            <span class="ex-period-ico"><i class="bi bi-calendar2-week"></i></span>
+            <div>
+              <div class="ex-period-lbl">Showing company data from</div>
+              <div class="d-flex align-items-center gap-2 flex-wrap"><span class="ex-period-range" id="ovRangeText">&mdash;</span><span class="ex-days" id="ovDaysBadge">0 days</span></div>
+            </div>
+          </div>
+          <div class="ex-tabs" role="tablist" aria-label="Overview period">
+            <button type="button" class="ex-tab" data-period="today" onclick="setOvPeriod('today')">Today</button>
+            <button type="button" class="ex-tab active" data-period="month" onclick="setOvPeriod('month')">This month</button>
+            <button type="button" class="ex-tab" data-period="2m" onclick="setOvPeriod('2m')">Last 2 months</button>
+            <button type="button" class="ex-tab" data-period="6m" onclick="setOvPeriod('6m')">Last 6 months</button>
+            <button type="button" class="ex-tab" data-period="custom" onclick="setOvPeriod('custom')">Custom</button>
+          </div>
         </div>
-        <div class="card stat-card stat-red p-3 text-center">
-          <div class="stat-num text-danger" id="st-pending">—</div>
-          <div class="text-muted small mt-1">Pending Approval</div>
-        </div>
-        <div class="card stat-card stat-green p-3 text-center">
-          <div class="stat-num text-success" id="st-done">—</div>
-          <div class="text-muted small mt-1">Completed Surveys</div>
-        </div>
-        <div class="card stat-card stat-blue p-3 text-center boss-only">
-          <div class="stat-num text-primary" id="st-emp">—</div>
-          <div class="text-muted small mt-1">Engineers Active</div>
-        </div>
-        <div class="card stat-card p-3 text-center boss-only">
-          <div class="stat-num text-dark" id="st-cust">—</div>
-          <div class="text-muted small mt-1">Customers Active</div>
-        </div>
-        <div class="card stat-card stat-blue p-3 text-center">
-          <div class="stat-num text-primary" id="st-approved">—</div>
-          <div class="text-muted small mt-1">Approved &amp; Scheduled</div>
-        </div>
-        <div class="card stat-card stat-red p-3 text-center">
-          <div class="stat-num text-danger" id="st-support">—</div>
-          <div class="text-muted small mt-1">Open Support</div>
-        </div>
-        <div class="card stat-card stat-gold p-3 text-center">
-          <div class="stat-num text-warning-emphasis" id="st-service">—</div>
-          <div class="text-muted small mt-1">Open Maintenance</div>
-        </div>
-        <div class="card stat-card stat-gold p-3 text-center boss-only">
-          <div class="stat-num text-warning-emphasis" id="st-leads">—</div>
-          <div class="text-muted small mt-1">Free Audit Leads</div>
+        <div class="ex-custom w-100">
+          <label for="ovFrom">Custom dates</label>
+          <span class="ex-period-lbl">From</span><input id="ovFrom" type="date" aria-label="From date"/>
+          <span class="ex-period-lbl">To</span><input id="ovTo" type="date" aria-label="To date"/>
+          <button type="button" class="ex-show" onclick="applyOvCustom()">Show</button>
+          <span class="hint">Pick any two dates. Profit and all numbers follow this period.</span>
         </div>
       </div>
 
-      <div class="card p-4">
-        <h6 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Quick Dispatch Actions</h6>
-        <div class="d-flex gap-2 flex-wrap">
-          <button class="btn btn-outline-primary btn-sm px-3" onclick="showSec('bookings',null)">
-            <i class="bi bi-calendar-check me-1"></i>Review Bookings Queue
-          </button>
-          <button class="btn btn-outline-info btn-sm px-3" onclick="showSec('support',null)">
-            <i class="bi bi-headset me-1"></i>Support Helpdesk
-          </button>
-          <button class="btn btn-outline-warning btn-sm boss-only px-3" onclick="showSec('employees',null)">
-            <i class="bi bi-people me-1"></i>Manage Engineers
-          </button>
-          <button class="btn btn-outline-success btn-sm px-3" onclick="showSec('tasks',null)">
-            <i class="bi bi-list-task me-1"></i>Operational Tasks
-          </button>
-          <button class="btn btn-outline-secondary btn-sm px-3" onclick="showSec('solar',null)">
-            <i class="bi bi-sun me-1"></i>Monitor Telemetry
-          </button>
+      <div id="ovPendingAlert" class="ex-alert d-none">
+        <div class="msg"><i class="bi bi-exclamation-triangle"></i><div><strong id="ovPendingText">0 site bookings are waiting for your approval</strong><span id="ovPendingSub">Approve or schedule a site visit.</span></div></div>
+        <button type="button" class="btn" onclick="ovOpenBookings('pending')">Review bookings &rarr;</button>
+      </div>
+
+      <div class="ex-stats">
+        <button type="button" class="ex-stat amber" onclick="ovOpenBookings('all')"><div class="top"><div><div class="num" id="st-total">&mdash;</div><div class="lbl">Total Bookings</div><div class="sub">All time site visits</div></div><span class="ico" style="background:#fff2d9;color:#b5740b"><i class="bi bi-calendar2-check"></i></span></div><div class="bar"><span id="bar-total" style="width:0%"></span></div></button>
+        <button type="button" class="ex-stat red" onclick="ovOpenBookings('pending')"><div class="top"><div><div class="num" id="st-pending">&mdash;</div><div class="lbl">Pending Approval</div><div class="sub">Need your action</div></div><span class="ico" style="background:#fdeceb;color:#c33f34"><i class="bi bi-hourglass-split"></i></span></div><div class="bar"><span id="bar-pending" style="width:0%"></span></div></button>
+        <button type="button" class="ex-stat blue" onclick="ovOpenBookings('approved')"><div class="top"><div><div class="num" id="st-approved">&mdash;</div><div class="lbl">Approved &amp; Scheduled</div><div class="sub">Engineer assigned</div></div><span class="ico" style="background:#e8f1ff;color:#2f7fe0"><i class="bi bi-calendar2-week"></i></span></div><div class="bar"><span id="bar-approved" style="width:0%"></span></div></button>
+        <button type="button" class="ex-stat teal" onclick="ovOpenBookings('completed')"><div class="top"><div><div class="num" id="st-done">&mdash;</div><div class="lbl">Completed Surveys</div><div class="sub">This year</div></div><span class="ico" style="background:#e7f6ee;color:#0f8a5f"><i class="bi bi-check-circle"></i></span></div><div class="bar"><span id="bar-done" style="width:0%"></span></div></button>
+        <button type="button" class="ex-stat blue" onclick="showSec('employees',null)"><div class="top"><div><div class="num" id="st-emp">&mdash;</div><div class="lbl">Engineers Active</div><div class="sub">Active field staff</div></div><span class="ico" style="background:#e8f1ff;color:#2f7fe0"><i class="bi bi-person-badge"></i></span></div><div class="bar"><span style="width:100%"></span></div></button>
+        <button type="button" class="ex-stat teal" onclick="showSec('customers',null)"><div class="top"><div><div class="num" id="st-cust">&mdash;</div><div class="lbl">Customers Active</div><div class="sub">With solar account</div></div><span class="ico" style="background:#e7f6ee;color:#0f8a5f"><i class="bi bi-people"></i></span></div><div class="bar"><span style="width:100%"></span></div></button>
+        <button type="button" class="ex-stat red" onclick="showSec('support',null)"><div class="top"><div><div class="num" id="st-support">&mdash;</div><div class="lbl">Open Support</div><div class="sub">Customer care queue</div></div><span class="ico" style="background:#fdeceb;color:#c33f34"><i class="bi bi-headset"></i></span></div><div class="bar"><span style="width:100%"></span></div></button>
+        <button type="button" class="ex-stat amber" onclick="showSec('svcreq',null)"><div class="top"><div><div class="num" id="st-service">&mdash;</div><div class="lbl">Open Maintenance</div><div class="sub">Service tickets</div></div><span class="ico" style="background:#fff2d9;color:#b5740b"><i class="bi bi-tools"></i></span></div><div class="bar"><span style="width:100%"></span></div></button>
+      </div>
+
+      <div class="ex-grid mb-3">
+        <div class="ex-card">
+          <div class="ex-card-head"><div><h6 class="mb-0">Company profit</h6><div class="text-muted" style="font-size:.68rem">Money received and spent in the selected period</div></div><div class="meta" id="ovProfitRange">&mdash;</div></div>
+          <div class="ex-money-grid">
+            <div class="ex-money in"><div class="lbl">Money in<br/>(payments)</div><div class="val" id="ovMoneyIn">&#8377;0</div></div>
+            <div class="ex-money out"><div class="lbl">Money out<br/>(expenses)</div><div class="val" id="ovMoneyOut">&#8377;0</div></div>
+            <div class="ex-money profit" id="ovProfitBox"><div class="lbl">Profit in period</div><div class="val" id="ovProfit">+ &#8377;0</div></div>
+            <div class="ex-money"><div class="lbl">Profit margin</div><div class="val" id="ovMargin">0%</div></div>
+          </div>
+          <div class="ex-chart"><canvas id="ovProfitChart"></canvas></div>
+          <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <div class="ex-legend"><span><i style="background:#16a36e"></i>Money in</span><span><i style="background:#ef6a6a"></i>Money out</span><span><i style="background:#0f766e"></i>Profit line</span></div>
+            <div class="fw-bold" style="font-size:.72rem;color:#435148">Average profit per day: <span id="ovAvgProfit">&#8377;0</span></div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-card-head"><h6 class="mb-0">Bookings by status</h6><div class="meta">In this period</div></div>
+          <div class="ex-donut-wrap">
+            <div class="ex-donut-box"><canvas id="ovBookingsChart"></canvas><div class="ex-donut-center"><strong id="ovDonutTotal">0</strong><span>TOTAL</span></div></div>
+            <div class="ex-donut-list">
+              <div class="ex-donut-row"><span><i style="background:#0f8a5f"></i>Completed surveys</span><strong id="ovDonutCompleted">0</strong></div>
+              <div class="ex-donut-row"><span><i style="background:#f4a20f"></i>Approved &amp; scheduled</span><strong id="ovDonutApproved">0</strong></div>
+              <div class="ex-donut-row"><span><i style="background:#e0554c"></i>Pending approval</span><strong id="ovDonutPending">0</strong></div>
+            </div>
+          </div>
+          <div class="ex-free-audit"><span>Free audit leads</span><span><span id="st-leads" class="d-none">0</span><span id="ovFreeLeads">0</span> &nbsp;<a href="#" onclick="showSec('leads',null);return false">View &rarr;</a></span></div>
+        </div>
+      </div>
+
+      <div class="ex-grid mb-3">
+        <div class="ex-card">
+          <div class="ex-card-head"><div><h6 class="mb-0">Solar generation in this period</h6><div class="text-muted" style="font-size:.68rem">All customers &middot; <span id="ovSolarRange">&mdash;</span></div></div><div class="meta"><a href="#" onclick="showSec('solar',null);return false" class="text-decoration-none fw-bold" style="color:#0b6b4a">Open telemetry &rarr;</a></div></div>
+          <div class="ex-mini-stats">
+            <div class="ex-mini"><div class="v" id="ovSolarUnits">0 kWh</div><div class="l">Units made</div></div>
+            <div class="ex-mini"><div class="v" id="ovSolarSavings">&#8377;0</div><div class="l">Customer savings</div></div>
+            <div class="ex-mini"><div class="v" id="ovSolarOnline">0 / 0</div><div class="l">Systems online</div></div>
+            <div class="ex-mini"><div class="v" id="ovSolarAttention" style="color:#c0392b">0</div><div class="l">Need attention</div></div>
+          </div>
+          <div class="ex-chart-sm"><canvas id="ovSolarChart"></canvas></div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-card-head"><h6 class="mb-0">Today's field work</h6><div class="meta"><a href="#" onclick="showSec('tasks',null);return false" class="text-decoration-none fw-bold" style="color:#0b6b4a">All tasks &rarr;</a></div></div>
+          <div id="ovFieldWork" class="ex-list"><div class="ex-empty">Loading field work...</div></div>
+        </div>
+      </div>
+
+      <div class="ex-grid">
+        <div class="ex-card">
+          <div class="ex-card-head"><h6 class="mb-0">Solar systems needing attention</h6><div class="meta"><a href="#" onclick="showSec('solar',null);return false" class="text-decoration-none fw-bold" style="color:#0b6b4a">Open telemetry &rarr;</a></div></div>
+          <div id="ovAttention" class="ex-list"><div class="ex-empty">Loading alerts...</div></div>
+        </div>
+        <div class="ex-card">
+          <div class="ex-card-head"><h6 class="mb-0">Quick actions</h6><div class="meta">One tap</div></div>
+          <div class="ex-quick">
+            <button type="button" onclick="ovOpenBookings('pending')"><span class="ico" style="background:#e8f1ff;color:#2f7fe0"><i class="bi bi-calendar2-check"></i></span>Review bookings</button>
+            <button type="button" onclick="showSec('support',null)"><span class="ico" style="background:#fdeceb;color:#c33f34"><i class="bi bi-headset"></i></span>Support helpdesk</button>
+            <button type="button" onclick="showSec('solar',null)"><span class="ico" style="background:#e7f6ee;color:#0f8a5f"><i class="bi bi-sun"></i></span>Solar telemetry</button>
+            <button type="button" onclick="showSec('employees',null)"><span class="ico" style="background:#fff2d9;color:#b5740b"><i class="bi bi-people"></i></span>Manage engineers</button>
+            <button type="button" onclick="showSec('svcreq',null)"><span class="ico" style="background:#eef2ef;color:#5c6a62"><i class="bi bi-tools"></i></span>Service tickets</button>
+            <button type="button" onclick="showSec('leads',null)"><span class="ico" style="background:#e7f6ee;color:#0f8a5f"><i class="bi bi-clipboard2-data"></i></span>Audit leads</button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- 2. BOOKINGS SECTION -->
     <div id="sec-bookings" class="admin-section">
-      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
         <div>
-          <span class="section-badge"><i class="bi bi-calendar3 me-1"></i>SITE VISITS</span>
-          <h4 class="fw-bold mb-0">Client Site Bookings Queue</h4>
+          <span class="section-badge"><i class="bi bi-record-circle me-1"></i>SITE VISITS</span>
+          <h4 class="fw-bold mb-1" style="font-size:1.65rem">Client Site Bookings</h4>
+          <div class="text-muted small">Approve requests, assign an engineer and track site surveys &middot; <span class="text-success fw-bold">&#9679; live data</span></div>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
-          <button class="btn btn-sm btn-warning active filter-btn" onclick="loadBookings('all',this)">All Bookings</button>
-          <button class="btn btn-sm btn-outline-secondary filter-btn" onclick="loadBookings('pending',this)">Pending</button>
-          <button class="btn btn-sm btn-outline-success filter-btn" onclick="loadBookings('approved',this)">Approved</button>
-          <button class="btn btn-sm btn-outline-primary filter-btn" onclick="loadBookings('completed',this)">Completed</button>
-        </div>
+        <button class="btn btn-success btn-sm fw-bold px-3" style="background:#0f8a5f;border-color:#0f8a5f;border-radius:9px" onclick="loadBookings(_bkFilter || 'all', null)"><i class="bi bi-arrow-clockwise me-1"></i>Refresh now</button>
+      </div>
+
+      <div id="bkAlertBar" class="ex-alert d-none">
+        <div class="msg"><i class="bi bi-exclamation-triangle"></i><div><strong id="bkAlertTitle">0 booking requests need approval</strong><span>Open a row and press Approve or Assign engineer.</span></div></div>
+        <button type="button" class="btn" onclick="loadBookings('pending', null)">Show pending only</button>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap mb-3">
+        <button class="btn btn-sm filter-btn active" data-bk-filter="all" onclick="loadBookings('all',this)">All bookings <span id="bkCountAll">0</span></button>
+        <button class="btn btn-sm filter-btn" data-bk-filter="pending" onclick="loadBookings('pending',this)">Pending approval <span id="bkCountPending">0</span></button>
+        <button class="btn btn-sm filter-btn" data-bk-filter="approved" onclick="loadBookings('approved',this)">Approved &amp; scheduled <span id="bkCountApproved">0</span></button>
+        <button class="btn btn-sm filter-btn" data-bk-filter="completed" onclick="loadBookings('completed',this)">Completed <span id="bkCountCompleted">0</span></button>
       </div>
 
       <div class="card">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table align-middle mb-0" style="min-width:940px">
             <thead>
               <tr>
-                <th>Customer Profile</th>
-                <th>Requested System</th>
-                <th>Schedule Date / Slot</th>
+                <th>Customer</th>
+                <th>System</th>
+                <th>Site visit date &amp; slot</th>
                 <th>Status</th>
-                <th>Assigned Engineer</th>
-                <th>Dispatch Actions</th>
+                <th>Assigned engineer</th>
+                <th class="text-end">Action</th>
               </tr>
             </thead>
             <tbody id="bookingsTbody">
               <tr><td colspan="6" class="text-center py-4 text-muted">Loading bookings queue...</td></tr>
             </tbody>
           </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap p-3 border-top">
+          <small class="text-muted" id="bkShowing">Showing 0 of 0 bookings</small>
+          <div class="d-flex gap-1" id="bkPager"></div>
         </div>
       </div>
     </div>
@@ -336,7 +570,7 @@
 
       <div class="row g-4">
         <!-- Customer Selector Sidebar -->
-        <div class="col-lg-4">
+        <div class="col-lg-4" id="solarListCol">
           <div class="card p-3">
             <h6 class="fw-bold mb-2">Select Active System</h6>
             <div class="input-group mb-3">
@@ -361,7 +595,7 @@
         </div>
 
         <!-- Telemetry Detail Panel -->
-        <div class="col-lg-8">
+        <div class="col-lg-8" id="solarDetailCol">
           <div id="solarDetail">
             <div class="card p-5 text-center text-muted">
               <div class="empty-state-icon mx-auto"><i class="bi bi-sun"></i></div>
@@ -1152,7 +1386,7 @@ function showSec(name, el) {
   if (name === 'crm') loadCrm();
   if (name === 'work') loadWorkEntries();
   if (name === 'overview' && CU?.role === 'boss') {
-    loadStats();
+    loadOverview();
     loadLeads();
   }
 }
@@ -1212,27 +1446,286 @@ async function loadStats() {
   try {
     const d = await api('/api/users/stats');
     if (!d.success) return;
-    const s = d.stats;
+    const st = d.stats || {};
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-    set('st-total', s.totalBookings);
-    set('st-pending', s.pending);
-    set('st-done', s.completed);
-    set('st-approved', s.approved);
-    set('st-emp', s.employees);
-    set('st-cust', s.customers);
-    set('st-support', s.openTickets ?? 0);
-    set('st-service', s.openService ?? 0);
+    set('st-total', st.totalBookings ?? 0);
+    set('st-pending', st.pending ?? 0);
+    set('st-done', st.completed ?? 0);
+    set('st-approved', st.approved ?? 0);
+    set('st-emp', st.employees ?? 0);
+    set('st-cust', st.customers ?? 0);
+    set('st-support', st.openTickets ?? 0);
+    set('st-service', st.openService ?? 0);
   } catch (err) {
     console.error('[Admin] Error loading stats:', err);
   }
 }
 
-async function loadBookings(filter, el) {
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'btn-warning'));
-  if (el) {
-    el.classList.add('active', 'btn-warning');
-    el.classList.remove('btn-outline-secondary', 'btn-outline-success', 'btn-outline-primary');
+// ── EXECUTIVE OVERVIEW (real stored data from /api/users/overview) ──
+let _ovPeriod = 'month';
+let _ovCharts = {};
+function exPad(n) { return String(n).padStart(2, '0'); }
+function exToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' + exPad(d.getMonth() + 1) + '-' + exPad(d.getDate());
+}
+function exRange(period, customFrom, customTo) {
+  const today = exToday();
+  const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7));
+  if (period === 'today') return { from: today, to: today };
+  if (period === '2m' || period === '6m') {
+    const back = period === '2m' ? 1 : 5;
+    let sm = m - back, sy = y;
+    while (sm < 1) { sm += 12; sy -= 1; }
+    return { from: sy + '-' + exPad(sm) + '-01', to: today };
   }
+  if (period === 'custom') {
+    const f = customFrom || today.slice(0, 8) + '01';
+    const t = customTo || today;
+    return { from: f, to: t };
+  }
+  return { from: today.slice(0, 8) + '01', to: today };
+}
+function exDate(value) {
+  if (!value) return '—';
+  const raw = String(value).slice(0, 10);
+  const d = new Date(raw + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+function exRs(value, signed) {
+  const n = Number(value) || 0;
+  const s = '₹' + Math.round(Math.abs(n)).toLocaleString('en-IN');
+  if (!signed) return (n < 0 ? '-' : '') + s;
+  return (n < 0 ? '- ' : '+ ') + s;
+}
+function exText(id, value) { const el = document.getElementById(id); if (el) el.textContent = value; }
+function exSetBar(id, pct) { const el = document.getElementById(id); if (el) el.style.width = Math.max(0, Math.min(100, Number(pct) || 0)) + '%'; }
+function exDestroyChart(key) { if (_ovCharts[key]) { try { _ovCharts[key].destroy(); } catch (_) {} _ovCharts[key] = null; } }
+function exChart(key, canvasId, config) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || typeof Chart === 'undefined') return;
+  exDestroyChart(key);
+  try { _ovCharts[key] = new Chart(canvas.getContext('2d'), config); } catch (_) {}
+}
+
+function setOvPeriod(period) {
+  _ovPeriod = period;
+  document.querySelectorAll('.ex-tab').forEach(b => b.classList.toggle('active', b.dataset.period === period));
+  const range = exRange(period, document.getElementById('ovFrom')?.value, document.getElementById('ovTo')?.value);
+  if (document.getElementById('ovFrom')) document.getElementById('ovFrom').value = range.from;
+  if (document.getElementById('ovTo')) document.getElementById('ovTo').value = range.to;
+  loadOverview();
+}
+function applyOvCustom() {
+  const f = document.getElementById('ovFrom')?.value;
+  const t = document.getElementById('ovTo')?.value;
+  if (!f || !t) { showToast('Pick both From and To dates.', 'warning'); return; }
+  if (f > t) { showToast('From date cannot be after To date.', 'warning'); return; }
+  _ovPeriod = 'custom';
+  document.querySelectorAll('.ex-tab').forEach(b => b.classList.toggle('active', b.dataset.period === 'custom'));
+  loadOverview();
+}
+function ovOpenBookings(filter) {
+  showSec('bookings', null);
+  loadBookings(filter || 'all', null);
+}
+
+async function loadOverview() {
+  try {
+    const user = (typeof CU !== 'undefined' && CU) ? CU : null;
+    const first = String(user?.name || 'Boss').trim().split(/\s+/)[0] || 'Boss';
+    exText('ovGreetName', first);
+    exText('ovDate', new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    const range = exRange(_ovPeriod, document.getElementById('ovFrom')?.value, document.getElementById('ovTo')?.value);
+    if (!range.from || !range.to || range.from > range.to) return;
+    if (document.getElementById('ovFrom')) document.getElementById('ovFrom').value = range.from;
+    if (document.getElementById('ovTo')) document.getElementById('ovTo').value = range.to;
+    const days = Math.max(1, Math.round((Date.parse(range.to + 'T00:00:00Z') - Date.parse(range.from + 'T00:00:00Z')) / 86400000) + 1);
+    const rangeText = exDate(range.from) + ' → ' + exDate(range.to);
+    exText('ovRangeText', rangeText); exText('ovDaysBadge', days + ' days');
+    exText('ovProfitRange', rangeText); exText('ovSolarRange', rangeText);
+
+    const d = await api('/api/users/overview?from=' + encodeURIComponent(range.from) + '&to=' + encodeURIComponent(range.to));
+    if (!d || !d.success) return;
+    const st = d.stats || {}, pr = d.profit || {}, gen = d.generation || {}, bs = d.bookingsByStatus || {};
+
+    exText('st-total', st.totalBookings ?? 0);
+    exText('st-pending', st.pendingBookings ?? 0);
+    exText('st-approved', st.approvedBookings ?? 0);
+    exText('st-done', st.completedBookings ?? 0);
+    exText('st-emp', st.employeesActive ?? 0);
+    exText('st-cust', st.customersActive ?? 0);
+    exText('st-support', st.openSupport ?? 0);
+    exText('st-service', st.openMaintenance ?? 0);
+    const total = Number(st.totalBookings) || 0;
+    exSetBar('bar-total', total ? 100 : 0);
+    exSetBar('bar-pending', total ? (Number(st.pendingBookings || 0) / total) * 100 : 0);
+    exSetBar('bar-approved', total ? (Number(st.approvedBookings || 0) / total) * 100 : 0);
+    exSetBar('bar-done', total ? (Number(st.completedBookings || 0) / total) * 100 : 0);
+
+    const pending = Number(st.pendingBookings) || 0;
+    const alertBar = document.getElementById('ovPendingAlert');
+    if (alertBar) alertBar.classList.toggle('d-none', pending === 0);
+    exText('ovPendingText', pending + ' site booking' + (pending === 1 ? ' is' : 's are') + ' waiting for your approval');
+    const oldest = Number(st.pendingOldestDays) || 0;
+    exText('ovPendingSub', pending ? ('Oldest request is ' + oldest + ' day' + (oldest === 1 ? '' : 's') + ' old. Approve or schedule a site visit.') : '');
+
+    exText('ovMoneyIn', exRs(pr.moneyIn));
+    exText('ovMoneyOut', exRs(pr.moneyOut));
+    exText('ovProfit', exRs(pr.profit, true));
+    exText('ovMargin', (Number(pr.margin) || 0) + '%');
+    exText('ovAvgProfit', exRs(pr.avgProfitPerDay));
+    const profitBox = document.getElementById('ovProfitBox');
+    if (profitBox) profitBox.classList.toggle('neg', Number(pr.profit) < 0);
+
+    exText('ovDonutTotal', bs.total ?? total);
+    exText('ovDonutCompleted', bs.completed ?? 0);
+    exText('ovDonutApproved', bs.approved ?? 0);
+    exText('ovDonutPending', bs.pending ?? 0);
+    exText('ovFreeLeads', st.freeAuditLeads ?? 0);
+
+    exText('ovSolarUnits', (Number(gen.totalUnits) || 0).toLocaleString('en-IN') + ' kWh');
+    exText('ovSolarSavings', exRs(gen.totalSavings));
+    exText('ovSolarOnline', (Number(gen.systemsOnline) || 0) + ' / ' + (Number(gen.systemsTotal) || 0));
+    exText('ovSolarAttention', gen.needAttention ?? 0);
+
+    const weeks = Array.isArray(pr.weeks) ? pr.weeks : [];
+    exChart('profit', 'ovProfitChart', {
+      type: 'bar',
+      data: {
+        labels: weeks.map(w => w.label),
+        datasets: [
+          { label: 'Money in', data: weeks.map(w => Number(w.moneyIn) || 0), backgroundColor: '#16a36e', borderRadius: 6, maxBarThickness: 34 },
+          { label: 'Money out', data: weeks.map(w => Number(w.moneyOut) || 0), backgroundColor: '#ef6a6a', borderRadius: 6, maxBarThickness: 34 },
+          { label: 'Profit line', data: weeks.map(w => Number(w.profit) || 0), type: 'line', borderColor: '#0f766e', backgroundColor: '#0f766e', borderWidth: 2, pointRadius: 2.5, tension: .3, fill: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: '#eef4f0' }, ticks: { callback: v => '₹' + Number(v).toLocaleString('en-IN') } }, x: { grid: { display: false } } }
+      }
+    });
+
+    const daily = Array.isArray(gen.daily) ? gen.daily : [];
+    exChart('solar', 'ovSolarChart', {
+      type: 'line',
+      data: {
+        labels: daily.map(x => exDate(x.date)),
+        datasets: [{ label: 'Units made (kWh)', data: daily.map(x => Number(x.units) || 0), borderColor: '#0f8a5f', backgroundColor: 'rgba(15,138,95,.12)', borderWidth: 2, pointRadius: 1.8, tension: .3, fill: true }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: '#eef4f0' } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } } }
+      }
+    });
+
+    const statusData = [Number(bs.completed) || 0, Number(bs.approved) || 0, Number(bs.pending) || 0];
+    exChart('bookings', 'ovBookingsChart', {
+      type: 'doughnut',
+      data: { labels: ['Completed surveys', 'Approved & scheduled', 'Pending approval'], datasets: [{ data: statusData, backgroundColor: ['#0f8a5f', '#f4a20f', '#e0554c'], borderWidth: 0, hoverOffset: 3 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } }
+    });
+
+    const fw = Array.isArray(d.fieldWork) ? d.fieldWork : [];
+    const fwEl = document.getElementById('ovFieldWork');
+    if (fwEl) {
+      if (!fw.length) fwEl.innerHTML = '<div class="ex-empty">No field visits scheduled for today.</div>';
+      else fwEl.innerHTML = fw.map(v => {
+        const status = String(v.status || '').toLowerCase();
+        const done = ['completed', 'report_submitted'].includes(status);
+        const prog = ['accepted', 'traveling', 'arrived', 'inspecting'].includes(status);
+        const cls = done ? 'green' : prog ? 'amber' : 'gray';
+        const label = done ? (status === 'report_submitted' ? 'REPORT SUBMITTED' : 'DONE') : prog ? 'IN PROGRESS' : 'UPCOMING';
+        return `<div class="ex-list-item"><div><strong>${escapeHtml(v.visit_purpose || 'Site visit')}</strong><small>${escapeHtml(v.customer_name || 'Customer')}${v.scheduled_time ? ' · ' + escapeHtml(v.scheduled_time) : ''}${v.engineer_name ? ' · ' + escapeHtml(v.engineer_name) : ''}</small></div><span class="ex-pill ${cls}">${label}</span></div>`;
+      }).join('');
+    }
+
+    const att = Array.isArray(d.attention) ? d.attention : [];
+    const attEl = document.getElementById('ovAttention');
+    if (attEl) {
+      if (!att.length) attEl.innerHTML = '<div class="ex-empty">No solar systems need attention right now.</div>';
+      else attEl.innerHTML = att.map(a => {
+        const stt = String(a.status || '').toLowerCase();
+        const cls = stt === 'resolved' ? 'green' : (Number(a.performance_pct) && Number(a.performance_pct) < 70) ? 'amber' : 'red';
+        const label = stt === 'resolved' ? 'RESOLVED' : (Number(a.performance_pct) ? 'LOW OUTPUT' : 'OFFLINE');
+        const cap = a.capacity_kw != null ? Number(a.capacity_kw).toFixed(1) + ' kW' : '';
+        return `<div class="ex-list-item"><div><strong>${escapeHtml(a.customer_name || 'Customer')}${cap ? ' · ' + cap : ''}</strong><small>${a.performance_pct != null ? escapeHtml(Number(a.performance_pct).toFixed(0)) + '% of expected · ' : ''}${a.created_at ? escapeHtml(exDate(a.created_at)) : ''}</small></div><span class="ex-pill ${cls}">${label}</span></div>`;
+      }).join('');
+    }
+  } catch (err) {
+    console.error('[Admin] Error loading overview:', err);
+  }
+}
+
+let _bkFilter = 'all';
+let _bkPage = 1;
+let _bkRows = [];
+const BK_PAGE_SIZE = 10;
+
+function setBkFilterUi(filter) {
+  document.querySelectorAll('[data-bk-filter]').forEach(b => b.classList.toggle('active', b.dataset.bkFilter === filter));
+}
+function bkPill(status) {
+  const s = String(status || '').toLowerCase();
+  const cls = s === 'completed' ? 'green' : (s === 'approved' || s === 'assigned') ? 'amber' : s === 'pending' ? 'red' : 'gray';
+  const label = s === 'assigned' ? 'APPROVED' : s.toUpperCase();
+  return `<span class="ex-pill ${cls}">${label}</span>`;
+}
+function renderBookingsPage() {
+  const tbody = document.getElementById('bookingsTbody');
+  if (!tbody) return;
+  const isBoss = CU?.role === 'boss';
+  const rows = _bkRows;
+  const totalPages = Math.max(1, Math.ceil(rows.length / BK_PAGE_SIZE));
+  if (_bkPage > totalPages) _bkPage = totalPages;
+  if (_bkPage < 1) _bkPage = 1;
+  const start = (_bkPage - 1) * BK_PAGE_SIZE;
+  const pageRows = rows.slice(start, start + BK_PAGE_SIZE);
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No bookings found matching filter criteria</td></tr>';
+  } else {
+    tbody.innerHTML = pageRows.map(b => {
+      const area = [b.address, b.city].filter(Boolean).join(' · ');
+      const phone = b.user_phone ? `<i class="bi bi-telephone me-1"></i>${escapeHtml(b.user_phone)}` : '';
+      const meta = [phone, area ? escapeHtml(area) : ''].filter(Boolean).join(' · ');
+      const slot = b.visit_date ? `<strong>${escapeHtml(exDate(b.visit_date))}</strong><br><small class="text-muted"><i class="bi bi-clock me-1"></i>${escapeHtml(b.visit_time || 'Slot not set')}</small>` : '<span class="text-muted">Not set yet</span>';
+      return `
+      <tr data-booking-id="${Number(b.id)}">
+        <td><strong class="text-dark">${escapeHtml(b.user_name)}</strong><br><small class="text-muted">${meta || 'No contact recorded'}</small></td>
+        <td><span class="badge bg-light text-dark border">${escapeHtml(b.service)}</span></td>
+        <td>${slot}</td>
+        <td>${bkPill(b.status)}</td>
+        <td>${b.assigned_name ? `<span class="fw-semibold text-dark"><i class="bi bi-person-badge me-1 text-success"></i>${escapeHtml(b.assigned_name)}</span>` : '<span class="text-muted">—</span>'}</td>
+        <td class="text-end text-nowrap">${bookingRowActions(b, isBoss)}</td>
+      </tr>`;
+    }).join('');
+  }
+  const showing = document.getElementById('bkShowing');
+  if (showing) showing.textContent = rows.length ? `Showing ${start + 1} to ${Math.min(rows.length, start + pageRows.length)} of ${rows.length} bookings` : 'Showing 0 of 0 bookings';
+  const pager = document.getElementById('bkPager');
+  if (pager) {
+    pager.replaceChildren();
+    const mk = (label, page, disabled, active) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn btn-sm ' + (active ? 'btn-success' : 'btn-outline-secondary');
+      b.style.cssText = 'border-radius:8px;font-weight:800;font-size:.75rem;min-width:32px';
+      b.innerHTML = label; b.disabled = !!disabled;
+      b.addEventListener('click', () => { _bkPage = page; renderBookingsPage(); });
+      return b;
+    };
+    pager.append(mk('&lsaquo;', _bkPage - 1, _bkPage <= 1, false));
+    for (let p = 1; p <= totalPages; p++) pager.append(mk(String(p), p, false, p === _bkPage));
+    pager.append(mk('&rsaquo;', _bkPage + 1, _bkPage >= totalPages, false));
+  }
+}
+
+async function loadBookings(filter, el) {
+  _bkFilter = filter || 'all';
+  _bkPage = 1;
+  setBkFilterUi(_bkFilter);
   const tbody = document.getElementById('bookingsTbody');
   try {
     const d = await api('/api/bookings');
@@ -1240,23 +1733,28 @@ async function loadBookings(filter, el) {
       tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Error loading bookings queue</td></tr>';
       return;
     }
-    window._phase3Bookings=d.bookings;
-    let rows = d.bookings;
-    if (filter !== 'all') rows = rows.filter(b => b.status === filter);
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No bookings found matching filter criteria</td></tr>';
-      return;
-    }
-    const isBoss = CU?.role === 'boss';
-    tbody.innerHTML = rows.map(b => `
-      <tr data-booking-id="${Number(b.id)}">
-        <td><strong class="text-dark">${escapeHtml(b.user_name)}</strong><br><small class="text-muted"><i class="bi bi-telephone me-1"></i>${escapeHtml(b.user_phone)}</small></td>
-        <td><span class="badge bg-light text-dark border">${escapeHtml(b.service)}</span></td>
-        <td><strong>${escapeHtml(b.visit_date)}</strong><br><small class="text-muted"><i class="bi bi-clock me-1"></i>${escapeHtml(b.visit_time)}</small></td>
-        <td><span class="badge badge-status-${b.status}">${b.status.toUpperCase()}</span></td>
-        <td>${b.assigned_name ? `<span class="fw-semibold text-dark"><i class="bi bi-person-badge me-1 text-success"></i>${escapeHtml(b.assigned_name)}</span>` : '<span class="text-muted">Unassigned</span>'}</td>
-        <td class="text-nowrap">${bookingRowActions(b, isBoss)}</td>
-      </tr>`).join('');
+    window._phase3Bookings = d.bookings || [];
+    const all = window._phase3Bookings;
+    const counts = {
+      all: all.length,
+      pending: all.filter(b => b.status === 'pending').length,
+      approved: all.filter(b => ['approved', 'assigned'].includes(b.status)).length,
+      completed: all.filter(b => b.status === 'completed').length
+    };
+    const setC = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    setC('bkCountAll', counts.all); setC('bkCountPending', counts.pending);
+    setC('bkCountApproved', counts.approved); setC('bkCountCompleted', counts.completed);
+    const alertBar = document.getElementById('bkAlertBar');
+    if (alertBar) alertBar.classList.toggle('d-none', counts.pending === 0);
+    const alertTitle = document.getElementById('bkAlertTitle');
+    if (alertTitle) alertTitle.textContent = counts.pending + ' booking request' + (counts.pending === 1 ? '' : 's') + ' need approval';
+    let rows = all;
+    if (_bkFilter === 'pending') rows = rows.filter(b => b.status === 'pending');
+    else if (_bkFilter === 'approved') rows = rows.filter(b => ['approved', 'assigned'].includes(b.status));
+    else if (_bkFilter === 'completed') rows = rows.filter(b => b.status === 'completed');
+    else if (_bkFilter !== 'all') rows = rows.filter(b => b.status === _bkFilter);
+    _bkRows = rows;
+    renderBookingsPage();
   } catch (err) {
     tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Network error loading bookings</td></tr>';
   }
@@ -1272,17 +1770,20 @@ function bookingRowActions(b, isBoss) {
   if (b.admin_review_status === 'pending_review' && ['pending', 'approved'].includes(b.status)) {
     return `<button class="btn-table btn-table-sky" title="Review" onclick="openReviewBookingById(${id})"><i class="bi bi-shield-exclamation"></i> Review</button>`;
   }
+  const approveBtn = `<button class="btn-table btn-table-green me-1" title="Approve" onclick="setBkStatus(${id},'approved')"><i class="bi bi-check-lg"></i> Approve</button>`;
+  const rejectBtn = `<button class="btn-table btn-table-red me-1" title="Reject" onclick="setBkStatus(${id},'rejected')"><i class="bi bi-x-lg"></i> Reject</button>`;
+  const assignBtn = `<button class="btn-table btn-table-sky me-1" title="Assign Engineer" onclick="openAssign(${id})"><i class="bi bi-person-plus"></i> Assign</button>`;
+  const reassignLink = `<a class="btn-table btn-table-green me-1 text-decoration-none" title="Reassign Engineer" href="#" onclick="openAssign(${id});return false"><i class="bi bi-person-gear"></i> Reassign</a>`;
   if (b.status === 'pending') {
-    out.push(`<button class="btn-table btn-table-green me-1" title="Approve" onclick="setBkStatus(${id},'approved')"><i class="bi bi-check-lg"></i> Approve</button>`);
-  }
-  if (b.status === 'approved' && !b.assigned_to) {
-    out.push(`<button class="btn-table btn-table-sky me-1" title="Assign Engineer" onclick="openAssign(${id})"><i class="bi bi-person-plus"></i> Assign</button>`);
-  }
-  if (['pending', 'approved', 'assigned'].includes(b.status)) {
-    out.push(`<button class="btn-table btn-table-red me-1" title="Reject" onclick="setBkStatus(${id},'rejected')"><i class="bi bi-x-lg"></i> Reject</button>`);
-  }
-  if (b.status === 'rejected') {
+    out.push(approveBtn, rejectBtn);
+  } else if (b.status === 'approved' && !b.assigned_to) {
+    out.push(assignBtn, rejectBtn);
+  } else if (b.status === 'assigned' || (b.status === 'approved' && b.assigned_to)) {
+    out.push(reassignLink, rejectBtn);
+  } else if (b.status === 'rejected') {
     out.push(`<button class="btn-table btn-table-sky" title="Reopen booking" onclick="setBkStatus(${id},'pending')"><i class="bi bi-arrow-counterclockwise"></i> Reopen</button>`);
+  } else if (b.status === 'completed') {
+    return `<a class="btn-table btn-table-green text-decoration-none" href="field.html" title="View report"><i class="bi bi-file-earmark-text"></i> View report</a><span class="visually-hidden">No actions</span>`;
   }
   if (out.length === 0) return '<span class="text-muted small">No actions</span>';
   return out.join('');
@@ -1300,7 +1801,7 @@ async function setBkStatus(id, status) {
   try {
     const d = await api(`/api/bookings/${id}/status`, 'PUT', { status });
     showToast(d.message || d.error, d.success ? 'success' : 'danger');
-    loadBookings('all', null);
+    loadBookings(_bkFilter || 'all', null);
   } catch (err) {
     showToast(err.message || 'Failed to update booking status', 'danger');
   }
@@ -1325,7 +1826,7 @@ async function confirmAssign() {
     const d = await api(`/api/bookings/${_assignId}/assign`, 'PUT', { emp_id: empId, emp_name: empName });
     showToast(d.message || d.error, d.success ? 'success' : 'danger');
     bootstrap.Modal.getInstance(document.getElementById('assignModal'))?.hide();
-    loadBookings('all', null);
+    loadBookings(typeof _bkFilter !== 'undefined' ? _bkFilter : 'all', null);
   } catch (err) {
     showToast(err.message || 'Failed to assign engineer', 'danger');
   }
@@ -2113,122 +2614,302 @@ async function loadDecreasedList() {
   }
 }
 
-async function selectSolarCustomer(customerId) {
-  _solarCustId = customerId;
+let _solarDetail = null;
+let _solarBillRate = 8;
+let _solarPeriod = 'month';
+let _solarReadingPage = 1;
+const SOLAR_READING_PAGE_SIZE = 10;
+
+function solarBackToList() {
+  document.getElementById('solarListCol')?.classList.remove('d-none');
+  const col = document.getElementById('solarDetailCol');
+  if (col) { col.classList.remove('col-lg-12'); col.classList.add('col-lg-8'); }
   const detail = document.getElementById('solarDetail');
-  detail.innerHTML = '<div class="card p-5 text-center text-muted">Loading telemetry data...</div>';
+  if (detail) detail.innerHTML = '<div class="card p-5 text-center text-muted"><div class="empty-state-icon mx-auto"><i class="bi bi-sun"></i></div><h6 class="fw-bold text-dark mt-2 mb-1">Select a Customer System</h6><p class="small mb-0">Click any customer on the left to inspect production, usage, savings and alerts.</p></div>';
+}
+function solarDate(value) {
+  if (!value) return '—';
+  const raw = String(value).slice(0, 10);
+  const d = new Date(raw + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+function solarRange(period, customFrom, customTo) {
+  const today = exToday();
+  if (period === 'today') return { from: today, to: today };
+  if (period === '2m' || period === '6m') {
+    const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7));
+    const back = period === '2m' ? 1 : 5;
+    let sm = m - back, sy = y;
+    while (sm < 1) { sm += 12; sy -= 1; }
+    return { from: sy + '-' + exPad(sm) + '-01', to: today };
+  }
+  if (period === 'custom') return { from: customFrom || today.slice(0, 8) + '01', to: customTo || today };
+  return { from: today.slice(0, 8) + '01', to: today };
+}
+function setSolarPeriod(period) {
+  _solarPeriod = period;
+  _solarReadingPage = 1;
+  const range = solarRange(period, document.getElementById('solFrom')?.value, document.getElementById('solTo')?.value);
+  if (document.getElementById('solFrom')) document.getElementById('solFrom').value = range.from;
+  if (document.getElementById('solTo')) document.getElementById('solTo').value = range.to;
+  selectSolarCustomer(_solarCustId);
+}
+function applySolarCustom() {
+  const f = document.getElementById('solFrom')?.value;
+  const t = document.getElementById('solTo')?.value;
+  if (!f || !t) { showToast('Pick both From and To dates.', 'warning'); return; }
+  if (f > t) { showToast('From date cannot be after To date.', 'warning'); return; }
+  _solarPeriod = 'custom'; _solarReadingPage = 1;
+  selectSolarCustomer(_solarCustId);
+}
+function solarReadingsPage(page) {
+  _solarReadingPage = page;
+  if (_solarDetail) renderSolarCustomerDetail(_solarDetail);
+}
+async function changeSolarBillRate() {
+  const current = Number(_solarBillRate) || 8;
+  const input = prompt('Bill rate per unit (₹). This changes all savings and profit on this page.', String(current));
+  if (input === null) return;
+  const rate = Number(input);
+  if (!Number.isFinite(rate) || rate <= 0 || rate > 100) { showToast('Enter a bill rate between 1 and 100 rupees per unit.', 'warning'); return; }
+  try {
+    const d = await api('/api/solar/settings', 'PUT', { billRate: rate });
+    showToast(d.message || 'Bill rate updated', d.success ? 'success' : 'danger');
+    if (d.success) selectSolarCustomer(_solarCustId);
+  } catch (err) { showToast(err.message || 'Could not update bill rate', 'danger'); }
+}
+
+async function selectSolarCustomer(customerId, keepPage) {
+  const changed = _solarCustId !== customerId;
+  _solarCustId = customerId;
+  if (!keepPage || changed) _solarReadingPage = 1;
+  const detail = document.getElementById('solarDetail');
+  const listCol = document.getElementById('solarListCol');
+  const detailCol = document.getElementById('solarDetailCol');
+  if (listCol) listCol.classList.add('d-none');
+  if (detailCol) { detailCol.classList.remove('col-lg-8'); detailCol.classList.add('col-lg-12'); }
+  detail.innerHTML = '<div class="sol-detail"><div class="p-5 text-center text-muted">Loading solar readings...</div></div>';
 
   try {
-    const d = await api('/api/solar/customers/' + customerId);
-    if (!d.success) { detail.innerHTML = `<div class="card p-5 text-center text-danger">${d.error}</div>`; return; }
+    const range = solarRange(_solarPeriod, document.getElementById('solFrom')?.value, document.getElementById('solTo')?.value);
+    if (!range.from || !range.to || range.from > range.to) { detail.innerHTML = '<div class="card p-5 text-center text-danger">Invalid date range</div>'; return; }
+    const d = await api('/api/solar/customers/' + customerId + '?from=' + encodeURIComponent(range.from) + '&to=' + encodeURIComponent(range.to));
+    if (!d.success) { detail.innerHTML = `<div class="card p-5 text-center text-danger">${escapeHtml(d.error || 'Could not load solar data')}</div>`; return; }
     if (!d.system) { detail.innerHTML = '<div class="card p-5 text-center text-muted">No solar system commissioned for this client yet.</div>'; return; }
-
-    const s = d.system;
-    const sum = d.summary;
-    const healthMap = {
-      good:      '<span class="badge bg-success">Optimal</span>',
-      fair:      '<span class="badge bg-primary">Fair</span>',
-      attention: '<span class="badge bg-warning text-dark">Attention Required</span>',
-      no_data:   '<span class="badge bg-secondary">Awaiting Feed</span>'
-    };
-    const trendMap = { improving: '📈 Improving', declining: '📉 Declining', stable: '➡️ Stable', unknown: '' };
-    const perfBadge = d.performancePct === null ? healthMap.no_data
-      : `<span class="fw-bold me-1 text-dark">${d.performancePct}%</span>${healthMap[d.health] || ''}${d.trend && trendMap[d.trend] ? ` <span class="text-muted small">${trendMap[d.trend]}</span>` : ''}`;
-
-    detail.innerHTML = `
-      <div class="card p-4 mb-3">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
-          <div>
-            <h5 class="fw-bold mb-1">${s.capacity_kw} kW Monocrystalline Array</h5>
-            <p class="text-muted small mb-0">Commissioned: ${s.install_date ? new Date(s.install_date).toLocaleDateString('en-IN') : '—'} &bull; Benchmark: ${s.expected_daily_kwh} kWh/day</p>
-          </div>
-          <div>${perfBadge}</div>
-        </div>
-
-        <div class="row g-3 mb-3">
-          <div class="col-6 col-md-3"><div class="p-2 rounded-3 text-center bg-light border"><div class="fw-bold fs-5">${(sum.dailyProd==null?'Not recorded':sum.dailyProd.toFixed(1))}</div><div class="text-muted" style="font-size:0.7rem">Today's Yield (kWh)</div></div></div>
-          <div class="col-6 col-md-3"><div class="p-2 rounded-3 text-center bg-light border"><div class="fw-bold fs-5">${(sum.dailyCons==null?'Not recorded':sum.dailyCons.toFixed(1))}</div><div class="text-muted" style="font-size:0.7rem">Today's Usage (kWh)</div></div></div>
-          <div class="col-6 col-md-3"><div class="p-2 rounded-3 text-center bg-light border"><div class="fw-bold fs-5">${(sum.monthlyProd==null?'Not recorded':sum.monthlyProd.toFixed(1))}</div><div class="text-muted" style="font-size:0.7rem">Month Yield (kWh)</div></div></div>
-          <div class="col-6 col-md-3"><div class="p-2 rounded-3 text-center bg-light border"><div class="fw-bold fs-5">${(sum.monthlyCons==null?'Not recorded':sum.monthlyCons.toFixed(1))}</div><div class="text-muted" style="font-size:0.7rem">Month Usage (kWh)</div></div></div>
-        </div>
-
-        <div class="d-flex gap-2 flex-wrap">
-          <button class="btn btn-sm btn-outline-primary fw-bold" data-bs-toggle="modal" data-bs-target="#readingModal">
-            <i class="bi bi-graph-up me-1"></i>Add Telemetry Reading
-          </button>
-          <button class="btn btn-sm btn-outline-warning fw-bold" data-bs-toggle="modal" data-bs-target="#maintModal" onclick="prepMaintModal()">
-            <i class="bi bi-tools me-1"></i>Dispatch Service Ticket
-          </button>
-        </div>
-      </div>
-
-      <div class="card p-4 mb-3">
-        <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-success me-2"></i>Generation vs Consumption (Last 30 Days)</h6>
-        ${d.readings.length ? '<canvas id="solarChart" height="200"></canvas>' : '<p class="text-muted small mb-0">No historical telemetry points recorded yet.</p>'}
-      </div>
-
-      <div class="card p-4 mb-3">
-        <h6 class="fw-bold mb-3"><i class="bi bi-exclamation-octagon-fill text-warning me-2"></i>Performance Alerts Log</h6>
-        ${d.alerts.length ? d.alerts.map(a => `
-          <div class="d-flex justify-content-between align-items-start p-2 rounded-3 mb-2 bg-light border">
-            <div>
-              <p class="mb-0 small fw-bold text-dark">${escapeHtml(a.message)}</p>
-              <p class="text-muted mb-0" style="font-size:0.7rem">${new Date(a.created_at).toLocaleDateString('en-IN')} &bull; ${parseFloat(a.performance_pct).toFixed(0)}% vs ${parseFloat(a.threshold_pct).toFixed(0)}% threshold</p>
-            </div>
-            <span class="badge" style="background:${a.status === 'resolved' ? '#10B981' : '#F59E0B'}">${a.status.toUpperCase()}</span>
-          </div>`).join('') : '<p class="text-muted small mb-0">No open performance anomalies.</p>'}
-      </div>
-
-      <div class="card p-4">
-        <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Maintenance History</h6>
-        ${d.maintenance.length ? d.maintenance.map(m => `
-          <div class="d-flex justify-content-between align-items-center p-2 rounded-3 mb-2 bg-light border">
-            <div>
-              <p class="mb-0 small fw-bold text-dark">${escapeHtml(m.type)}</p>
-              <p class="text-muted mb-0" style="font-size:0.7rem">${new Date(m.created_at).toLocaleDateString('en-IN')}${m.assigned_name ? ' &bull; ' + escapeHtml(m.assigned_name) : ''}</p>
-            </div>
-            <span class="badge" style="background:${svStatusColor[m.status] || '#999'}">${m.status.replace('_',' ').toUpperCase()}</span>
-          </div>`).join('') : '<p class="text-muted small mb-0">No maintenance tickets recorded.</p>'}
-      </div>`;
-
-    if (d.readings.length) {
-      const ctx = document.getElementById('solarChart').getContext('2d');
-      if (solarChartInstance) solarChartInstance.destroy();
-      solarChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: d.readings.map(r => new Date(r.reading_date).toLocaleDateString('en-IN', { day:'2-digit', month:'short' })),
-          datasets: [
-            {
-              label: 'Production (kWh)',
-              data: d.readings.map(r => parseFloat(r.production_kwh)),
-              backgroundColor: 'rgba(5, 150, 105, 0.75)',
-              borderRadius: 4
-            },
-            {
-              label: 'Consumption (kWh)',
-              data: d.readings.map(r => parseFloat(r.consumption_kwh)),
-              type: 'line',
-              borderColor: '#F59E0B',
-              backgroundColor: 'rgba(245, 158, 11, 0.12)',
-              borderWidth: 2.5,
-              fill: true,
-              tension: 0.35
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          plugins: { legend: { position: 'bottom' } }
-        }
-      });
-    }
-
-    const rdField = document.getElementById('rdDate');
-    if (rdField) rdField.value = new Date().toISOString().slice(0, 10);
+    _solarDetail = d;
+    _solarBillRate = Number(d.billRate ?? d.summary?.billRate ?? 8) || 8;
+    renderSolarCustomerDetail(d);
   } catch (err) {
     detail.innerHTML = '<div class="card p-5 text-center text-danger">Failed to load telemetry</div>';
   }
+}
+
+function renderSolarCustomerDetail(d) {
+  const host = document.getElementById('solarDetail');
+  if (!host) return;
+  const s = d.system || {};
+  const sum = d.summary || {};
+  const p = d.period || {};
+  const cust = d.customer || {};
+  const readings = Array.isArray(d.readings) ? d.readings : [];
+  const alerts = Array.isArray(d.alerts) ? d.alerts : [];
+  const maintenance = Array.isArray(d.maintenance) ? d.maintenance : [];
+  const rate = Number(d.billRate ?? sum.billRate ?? _solarBillRate ?? 8) || 8;
+  _solarBillRate = rate;
+  const from = p.from || solarRange(_solarPeriod, '').from;
+  const to = p.to || solarRange(_solarPeriod, '').to;
+  const days = Number(p.days ?? sum.days ?? 1) || 1;
+  const rangeText = solarDate(from) + ' → ' + solarDate(to);
+
+  const healthLabel = d.performancePct == null ? 'No data yet'
+    : (d.health === 'attention' ? 'Needs attention' : d.health === 'fair' ? 'Fair' : d.health === 'good' ? 'Optimal' : 'No data yet');
+  const healthText = 'Health: ' + (d.performancePct != null ? d.performancePct + '% ' : '') + healthLabel;
+
+  const tabs = [['today', 'Today'], ['month', 'This month'], ['2m', 'Last 2 months'], ['6m', 'Last 6 months'], ['custom', 'Custom']]
+    .map(([k, label]) => `<button type="button" class="sol-tab${_solarPeriod === k ? ' active' : ''}" onclick="setSolarPeriod('${k}')">${label}</button>`).join('');
+
+  const prod = Number(sum.periodProd) || 0;
+  const cons = Number(sum.periodCons) || 0;
+  const profit = Number(p.profitPeriod ?? sum.profitPeriod) || 0;
+  const savingToday = sum.savingToday == null ? null : Number(sum.savingToday);
+  const savingPeriod = Number(p.savingPeriod ?? sum.savingPeriod) || 0;
+  const unitsGrid = Number(p.unitsToGrid ?? sum.unitsToGrid) || 0;
+  const avgSave = Number(p.avgSavingPerDay ?? sum.avgSavingPerDay) || 0;
+
+  const sorted = readings.slice().sort((a, b) => String(b.reading_date).localeCompare(String(a.reading_date)));
+  const totalPages = Math.max(1, Math.ceil(sorted.length / SOLAR_READING_PAGE_SIZE));
+  if (_solarReadingPage > totalPages) _solarReadingPage = totalPages;
+  if (_solarReadingPage < 1) _solarReadingPage = 1;
+  const start = (_solarReadingPage - 1) * SOLAR_READING_PAGE_SIZE;
+  const pageRows = sorted.slice(start, start + SOLAR_READING_PAGE_SIZE);
+
+  function perf(r) {
+    const v = r.performance_pct == null ? null : Number(r.performance_pct);
+    if (v == null || !Number.isFinite(v)) return { cls: 'low', label: 'No data' };
+    if (v >= 90) return { cls: 'optimal', label: v.toFixed(0) + '% Optimal' };
+    if (v >= 80) return { cls: 'fair', label: v.toFixed(0) + '% Fair' };
+    return { cls: 'low', label: v.toFixed(0) + '% Low' };
+  }
+  const sourceLabel = r => (String(r.source || '').toLowerCase().includes('iot') ? 'IoT device' : 'Manual');
+
+  const readingsRows = pageRows.length ? pageRows.map(r => {
+    const pf = perf(r);
+    const src = sourceLabel(r);
+    return `<tr>
+      <td>${solarDate(r.reading_date)}</td>
+      <td>${(Number(r.production_kwh) || 0).toFixed(1)}</td>
+      <td>${(Number(r.consumption_kwh) || 0).toFixed(1)}</td>
+      <td>${r.expected_kwh != null ? Number(r.expected_kwh).toFixed(1) : (Number(s.expected_daily_kwh) ? Number(s.expected_daily_kwh).toFixed(1) : '—')}</td>
+      <td><span class="sol-perf ${pf.cls}"><span class="dot"></span>${pf.label}</span></td>
+      <td>₹${Math.round(Number(r.saving) || 0).toLocaleString('en-IN')}</td>
+      <td><span class="sol-source ${src === 'IoT device' ? 'iot' : 'manual'}">${src}</span></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No readings recorded in this period.</td></tr>';
+
+  const pager = [];
+  pager.push(`<button type="button" class="sol-page" ${_solarReadingPage <= 1 ? 'disabled' : ''} onclick="solarReadingsPage(${_solarReadingPage - 1})">&lsaquo;</button>`);
+  for (let pg = 1; pg <= totalPages; pg++) pager.push(`<button type="button" class="sol-page${pg === _solarReadingPage ? ' active' : ''}" onclick="solarReadingsPage(${pg})">${pg}</button>`);
+  pager.push(`<button type="button" class="sol-page" ${_solarReadingPage >= totalPages ? 'disabled' : ''} onclick="solarReadingsPage(${_solarReadingPage + 1})">&rsaquo;</button>`);
+
+  const alertsHtml = alerts.length ? alerts.map(a => {
+    const done = String(a.status) === 'resolved';
+    return `<div class="sol-alert-item"><div><strong>${escapeHtml(a.message || 'Performance below expected')}</strong><small>${solarDate(a.created_at)} &bull; ${a.performance_pct != null ? Number(a.performance_pct).toFixed(0) + '% vs ' + Number(a.threshold_pct || 80).toFixed(0) + '% threshold' : 'Performance alert'}</small></div><span class="ex-pill ${done ? 'green' : 'amber'}">${done ? 'RESOLVED' : 'OPEN'}</span></div>`;
+  }).join('') : '<p class="sol-mini-empty">No performance alerts for this system.</p>';
+
+  const maintHtml = maintenance.length ? maintenance.map(m => {
+    const st = String(m.status || '').toLowerCase();
+    const cls = st === 'completed' ? 'green' : st === 'cancelled' ? 'red' : 'amber';
+    return `<div class="sol-maint-item"><div><strong>${escapeHtml(m.type || 'Service ticket')}</strong><small>${solarDate(m.created_at)}${m.assigned_name ? ' &bull; ' + escapeHtml(m.assigned_name) : ''}</small></div><span class="ex-pill ${cls}">${escapeHtml(st.replace('_', ' ').toUpperCase() || 'OPEN')}</span></div>`;
+  }).join('') : '<p class="sol-mini-empty">No maintenance tickets recorded.</p>';
+
+  const memberSince = cust.created_at ? new Date(cust.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : '—';
+  const metaBits = [cust.phone, cust.address, cust.created_at ? 'Customer since ' + memberSince : ''].filter(Boolean).map(escapeHtml).join(' &bull; ');
+
+  host.innerHTML = `
+    <div class="sol-detail">
+      <div class="sol-head">
+        <div>
+          <button type="button" class="back" onclick="solarBackToList()">&lsaquo; Back to customers</button>
+          <h4>${escapeHtml(cust.name || 'Customer')}</h4>
+          <div class="meta">${metaBits || 'Customer solar account'}</div>
+        </div>
+        <span class="sol-health">${escapeHtml(healthText)}</span>
+      </div>
+      <div class="sol-body">
+        <div class="sol-card">
+          <div class="sol-period">
+            <div class="sol-period-main">
+              <span class="sol-period-ico"><i class="bi bi-calendar2-week"></i></span>
+              <div>
+                <div class="sol-period-lbl">Showing readings from</div>
+                <div class="d-flex align-items-center gap-2 flex-wrap"><span class="sol-period-range">${rangeText}</span><span class="ex-days">${days} days</span></div>
+              </div>
+            </div>
+            <div class="sol-tabs">${tabs}</div>
+          </div>
+          <div class="sol-custom">
+            <label for="solFrom">Custom dates</label><span class="sol-period-lbl">From</span>
+            <input id="solFrom" type="date" value="${escapeHtml(from)}" aria-label="From date"/>
+            <span class="sol-period-lbl">To</span><input id="solTo" type="date" value="${escapeHtml(to)}" aria-label="To date"/>
+            <button type="button" class="show" onclick="applySolarCustom()">Show</button>
+            <span class="hint">Pick any two dates. The page shows only that time.</span>
+          </div>
+        </div>
+
+        <div class="sol-top">
+          <div class="sol-box"><div class="lbl">Today's Yield</div><div class="val">${sum.dailyProd == null ? '—' : Number(sum.dailyProd).toFixed(1)}<small>kWh</small></div><div class="sub">Benchmark ${s.expected_daily_kwh != null ? Number(s.expected_daily_kwh).toFixed(1) + ' kWh' : 'not set'}</div></div>
+          <div class="sol-box"><div class="lbl">Today's Usage</div><div class="val">${sum.dailyCons == null ? '—' : Number(sum.dailyCons).toFixed(1)}<small>kWh</small></div><div class="sub">${savingToday != null ? 'Saved ' + exRs(savingToday) + ' today' : 'No reading today'}</div></div>
+          <div class="sol-box"><div class="lbl">Yield in this period</div><div class="val">${prod.toFixed(1)}<small>kWh</small></div><div class="sub">${solarDate(from)} to ${solarDate(to)}</div></div>
+          <div class="sol-box"><div class="lbl">Usage in this period</div><div class="val">${cons.toFixed(1)}<small>kWh</small></div><div class="sub">${solarDate(from)} to ${solarDate(to)}</div></div>
+        </div>
+
+        <div class="sol-card soft">
+          <div class="sol-save-head">
+            <h6>Savings and profit from solar</h6>
+            <div class="rate">Bill rate used: ₹${rate} per unit &bull; ${solarDate(from)} to ${solarDate(to)}${CU?.role === 'boss' ? '<button type="button" onclick="changeSolarBillRate()">Change</button>' : ''}</div>
+          </div>
+          <div class="sol-save-grid">
+            <div class="sol-save"><div class="lbl">Saving today</div><div class="val">${savingToday == null ? '—' : exRs(savingToday)}</div><div class="sub">${sum.dailyProd == null ? 'No reading today' : Number(sum.dailyProd).toFixed(1) + ' units made × ₹' + rate}</div></div>
+            <div class="sol-save"><div class="lbl">Saving in this period</div><div class="val">${exRs(savingPeriod)}</div><div class="sub">${prod.toFixed(1)} units made × ₹${rate}</div></div>
+            <div class="sol-save"><div class="lbl">Units sent to grid in this period</div><div class="val">${unitsGrid.toFixed(1)}</div><div class="sub">${prod.toFixed(1)} made − ${cons.toFixed(1)} used</div></div>
+            <div class="sol-save profit${profit < 0 ? ' neg' : ''}"><div class="lbl">Profit in this period</div><div class="val">${exRs(profit, true)}</div><div class="sub">Average ${exRs(avgSave)} per day</div></div>
+          </div>
+          <p class="sol-note">All numbers on this page follow the period you pick. If the bill rate is changed, all savings change with it. If production is less than usage in the period, the profit box turns red and shows the loss in ₹.</p>
+        </div>
+
+        <div class="sol-sys-head">
+          <div>
+            <h5>${escapeHtml(s.capacity_kw != null ? Number(s.capacity_kw).toFixed(1) + ' kW' : '')} Monocrystalline Array</h5>
+            <div class="meta">Installed ${s.install_date ? solarDate(s.install_date) : 'date not recorded'} &bull; ${s.expected_daily_kwh != null ? 'Benchmark ' + Number(s.expected_daily_kwh).toFixed(1) + ' kWh/day' : 'Benchmark not set'}</div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-sm btn-success fw-bold" style="background:#0f8a5f;border-color:#0f8a5f;border-radius:9px" data-bs-toggle="modal" data-bs-target="#readingModal"><i class="bi bi-plus-lg me-1"></i>Add reading</button>
+            <button class="btn btn-sm btn-outline-warning fw-bold" style="border-radius:9px" data-bs-toggle="modal" data-bs-target="#maintModal" onclick="prepMaintModal()"><i class="bi bi-tools me-1"></i>Dispatch service</button>
+          </div>
+        </div>
+
+        <div class="sol-card">
+          <div class="sol-chart-head">
+            <div>
+              <h6>Generation vs Usage &middot; ${solarDate(from)} to ${solarDate(to)}</h6>
+              <div class="totals">Total made <strong>${prod.toFixed(1)} kWh</strong> &bull; total used <strong>${cons.toFixed(1)} kWh</strong> &bull; Net <strong>${unitsGrid.toFixed(1)} kWh to grid</strong> &bull; Profit <strong style="color:${profit < 0 ? '#c0392b' : '#0b6b4a'}">${exRs(profit, true)}</strong></div>
+            </div>
+            <div class="ex-legend" style="margin:0"><span><i style="background:#0f8a5f"></i>Production kWh</span><span><i style="background:#f4a20f"></i>Usage kWh</span></div>
+          </div>
+          ${readings.length ? '<div class="sol-chart-wrap"><canvas id="solarChart"></canvas></div>' : '<p class="sol-mini-empty">No readings recorded in this period.</p>'}
+        </div>
+
+        <div class="sol-card" style="padding:0;overflow:hidden">
+          <div class="d-flex justify-content-between align-items-center p-3"><h6 class="mb-0 fw-bold" style="font-size:.88rem">Readings</h6><small class="text-muted" style="font-size:.66rem">Newest first</small></div>
+          <div class="table-responsive">
+            <table class="sol-table" style="min-width:780px">
+              <thead><tr><th>Date</th><th>Production (kWh)</th><th>Usage (kWh)</th><th>Expected (kWh)</th><th>Performance</th><th>Saving (₹)</th><th>Source</th></tr></thead>
+              <tbody>${readingsRows}</tbody>
+            </table>
+          </div>
+          <div class="p-3 border-top">
+            <div class="sol-foot">
+              <span class="showing">Showing ${solarDate(from)} to ${solarDate(to)} &bull; ${sorted.length} reading${sorted.length === 1 ? '' : 's'} in ${days} days</span>
+              <div class="sol-pager">${pager.join('')}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sol-bottom">
+          <div class="sol-mini-card"><h6>Performance alerts <span>${alerts.length} total</span></h6>${alertsHtml}</div>
+          <div class="sol-mini-card"><h6>Maintenance <span>${maintenance.length} ticket${maintenance.length === 1 ? '' : 's'}</span></h6>${maintHtml}</div>
+        </div>
+      </div>
+    </div>`;
+
+  if (readings.length) {
+    try {
+      const chartReadings = readings.slice().sort((a, b) => String(a.reading_date).localeCompare(String(b.reading_date)));
+      const canvas = document.getElementById('solarChart');
+      if (canvas && typeof Chart !== 'undefined') {
+        const ctx = canvas.getContext('2d');
+        if (solarChartInstance) solarChartInstance.destroy();
+        solarChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: chartReadings.map(r => solarDate(r.reading_date)),
+            datasets: [
+              { label: 'Production kWh', data: chartReadings.map(r => Number(r.production_kwh) || 0), backgroundColor: '#0f8a5f', borderRadius: 5, order: 2 },
+              { label: 'Usage kWh', data: chartReadings.map(r => Number(r.consumption_kwh) || 0), type: 'line', borderColor: '#f4a20f', backgroundColor: '#f4a20f', borderWidth: 2.5, pointRadius: 2.5, tension: .3, order: 1 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: '#eef4f0' } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 12 } } }
+          }
+        });
+      }
+    } catch (_) {}
+  }
+  const rdField = document.getElementById('rdDate');
+  if (rdField) rdField.value = exToday();
 }
 
 async function saveReading() {
@@ -2490,7 +3171,7 @@ function refreshAdminData() {
   if (document.hidden || !CU) return;
   loadNotifications();
   if (CU.role === 'boss') {
-    loadStats();
+    loadOverview();
     loadLeads();
   }
 }
@@ -2521,7 +3202,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       showSec('work', document.getElementById('navWork'));
     }
     if (user.role === 'boss') {
-      loadStats();
+      loadOverview();
       loadLeads();
     }
     loadNotifications();

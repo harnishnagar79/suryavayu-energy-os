@@ -150,6 +150,34 @@ test('IoT solar HTTP: token auth, validation, duplicates, energy, offline state,
     assert.equal((await employee.call('/api/iot/solar/live/SV_SOLAR_OTHER')).status,404);
     assert.equal((await employee.call('/api/iot/devices')).status,200,'existing device list still works');
 
+    // Solar customer detail follows the selected period and uses the stored bill rate.
+    assert.equal((await boss.call('/api/solar/systems','POST',{customer_id:customerId,capacity_kw:3,expected_daily_kwh:12})).status,200);
+    assert.equal((await boss.call('/api/solar/settings','PUT',{billRate:9})).status,200);
+    const today=require('../middleware/validation').businessToday();
+    assert.equal((await boss.call('/api/solar/readings','POST',{customer_id:customerId,reading_date:today,production_kwh:10,consumption_kwh:12})).status,200);
+    r=await boss.call('/api/solar/customers/'+customerId+'?from='+today+'&to='+today);
+    assert.equal(r.status,200);assert.equal(r.data.customer.name,'Synthetic IoT customer');
+    assert.equal(r.data.readings.length,1);assert.equal(r.data.billRate,9);
+    assert.equal(r.data.summary.periodProd,10);
+    assert.equal(r.data.period.savingPeriod,90);assert.equal(r.data.period.profitPeriod,-18);assert.equal(r.data.period.unitsToGrid,-2);
+    assert.equal((await boss.call('/api/solar/customers/'+customerId+'?from=bad&to='+today)).status,400);
+    assert.equal((await employee.call('/api/solar/customers/'+customerId+'?from='+today+'&to='+today)).status,200);
+
+    // Boss overview uses real stored rows and refuses non-boss staff.
+    r=await boss.call('/api/users/overview?from='+today+'&to='+today);
+    assert.equal(r.status,200);assert.equal(r.data.success,true);
+    assert.equal(r.data.stats.totalBookings>=0,true);assert.equal(r.data.generation.totalUnits>=10,true);
+    assert.equal(r.data.generation.billRate,9);assert.equal(r.data.profit.fieldExpenses>=0,true);
+    assert.equal((await employee.call('/api/users/overview')).status,403);
+
+    // Boss removes a device and its old readings, while the customer account stays.
+    const [[removeTarget]]=await db.query('SELECT id FROM iot_devices WHERE device_id=?',['SV_SOLAR_OTHER']);
+    assert.equal((await employee.call('/api/iot/devices/'+removeTarget.id,'DELETE')).status,403);
+    r=await boss.call('/api/iot/devices/'+removeTarget.id,'DELETE');assert.equal(r.status,200);
+    const [[removedDevice]]=await db.query('SELECT COUNT(*) n FROM iot_devices WHERE id=?',[removeTarget.id]);assert.equal(Number(removedDevice.n),0);
+    const [[oldReadings]]=await db.query('SELECT COUNT(*) n FROM solar_readings WHERE device_id=?',['SV_SOLAR_OTHER']);assert.equal(Number(oldReadings.n),0,'old device readings removed');
+    const [[keptCustomer]]=await db.query('SELECT COUNT(*) n FROM users WHERE id=?',[customerId]);assert.equal(Number(keptCustomer.n),1,'customer account stays');
+
     // Guests cannot read the new endpoints.
     const guest=await new Client().init(base);
     for(const url of ['/api/iot/solar/devices','/api/iot/solar/live/SV_SOLAR_001','/api/iot/solar/status/SV_SOLAR_001','/api/iot/solar/history/SV_SOLAR_001'])assert.equal((await guest.call(url)).status,401);

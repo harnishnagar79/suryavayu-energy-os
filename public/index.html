@@ -12,1086 +12,300 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="css/style.css" rel="stylesheet"/>
+
+<style>
+  :root{--h-dark:#0b2b20;--h-dark2:#123e2d;--h-green:#0f8a5f;--h-green2:#0a6c4a;--h-gold:#f4a20f;--h-ink:#152019;--h-muted:#65726b;--h-line:#e6eee9;--h-soft:#f4f8f6}
+  body{background:#fff;color:var(--h-ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+  .hv-wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+  .hv-nav{background:var(--h-dark);color:#fff;padding:14px 0;position:sticky;top:0;z-index:1030;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+  .hv-nav-in{display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .hv-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+  .hv-logo{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#f4a20f 70%);box-shadow:0 0 0 4px rgba(244,162,15,.18);display:inline-block}
+  .hv-links{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .hv-links a{color:#cfe0d6;text-decoration:none;font-size:.84rem;font-weight:700}
+  .hv-links a:hover,.hv-links a.active{color:#f7b733}
+  .hv-nav-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hv-nav-actions select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;font-size:.78rem;font-weight:700;padding:7px 8px}
+  .hv-nav-actions select option{color:#152019}
+  .hv-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;font-weight:800;font-size:.84rem;padding:10px 18px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:.15s}
+  .hv-btn-gold{background:var(--h-gold);color:#12241b;border-color:var(--h-gold)}
+  .hv-btn-gold:hover{background:#ffb52e;color:#12241b}
+  .hv-btn-outline{background:rgba(255,255,255,.05);color:#fff;border-color:rgba(255,255,255,.35)}
+  .hv-btn-outline:hover{background:rgba(255,255,255,.12);color:#fff}
+  .hv-btn-green{background:var(--h-green);color:#fff;border-color:var(--h-green)}
+  .hv-btn-green:hover{background:var(--h-green2);color:#fff}
+  .hv-btn-ghost{background:#f8fbf9;color:#0b6b4a;border:1px solid var(--h-line)}
+  .hv-btn-ghost:hover{background:#eaf5ef;color:#0b6b4a}
+  .hv-hero{background:linear-gradient(115deg,#082419 0%,#0e3b2b 62%,#14533a 100%);color:#fff;padding:44px 0 40px;overflow:hidden}
+  .hv-hero-grid{display:grid;grid-template-columns:1.1fr .85fr;gap:38px;align-items:center}
+  .hv-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(244,162,15,.12);border:1px solid rgba(244,162,15,.3);color:#f4b640;border-radius:50rem;padding:6px 13px;font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;margin-bottom:16px}
+  .hv-hero h1{font-size:3.05rem;line-height:1.06;font-weight:800;letter-spacing:-.045em;margin-bottom:16px}
+  .hv-hero h1 .gold{color:#f5b02a}
+  .hv-hero p.lead{color:#c8dbd0;font-size:.98rem;line-height:1.65;max-width:520px;margin-bottom:24px}
+  .hv-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+  .hv-trust{display:flex;gap:20px;flex-wrap:wrap;color:#d7e8de;font-size:.78rem;font-weight:700}
+  .hv-trust span{display:inline-flex;align-items:center;gap:7px}
+  .hv-trust i{color:#38c28d}
+  .hv-bill-card{background:#fff;color:var(--h-ink);border-radius:18px;padding:24px;box-shadow:0 22px 60px rgba(0,0,0,.3)}
+  .hv-bill-card h3{font-size:1.12rem;font-weight:800;margin-bottom:3px;letter-spacing:-.02em}
+  .hv-bill-card .sub{color:var(--h-muted);font-size:.78rem;margin-bottom:16px}
+  .hv-bill-card label{font-size:.66rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#7a867f;margin-bottom:6px;display:block}
+  .hv-bill-card input,.hv-bill-card select{width:100%;border:1px solid #d9e4de;border-radius:10px;padding:10px 12px;font-size:.86rem;font-weight:600;margin-bottom:14px;background:#fff;color:#152019}
+  .hv-bill-card .hv-btn{width:100%;padding:11px 16px}
+  .hv-bill-card .note{font-size:.7rem;color:#89948e;margin:10px 0 0}
+  .hv-features{background:var(--h-soft);padding:28px 0}
+  .hv-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .hv-feature{background:#fff;border:1px solid var(--h-line);border-radius:14px;padding:17px}
+  .hv-feature .ico{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:10px}
+  .hv-feature h4{font-size:.86rem;font-weight:800;margin-bottom:5px}
+  .hv-feature p{font-size:.75rem;color:var(--h-muted);line-height:1.55;margin:0}
+  .hv-sec{padding:54px 0}
+  .hv-sec-head{text-align:center;max-width:680px;margin:0 auto 30px}
+  .hv-kicker{display:inline-block;font-size:.64rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0f8a5f;background:#e8f6ee;border:1px solid #cdebdc;border-radius:50rem;padding:5px 12px;margin-bottom:10px}
+  .hv-sec-head h2{font-size:2rem;font-weight:800;letter-spacing:-.035em;margin-bottom:6px}
+  .hv-sec-head p{color:var(--h-muted);font-size:.86rem;margin:0}
+  .hv-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .hv-step{background:var(--h-soft);border:1px solid var(--h-line);border-radius:14px;padding:18px}
+  .hv-step .num{width:27px;height:27px;border-radius:8px;background:#0f8a5f;color:#fff;font-size:.78rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .hv-step h4{font-size:.88rem;font-weight:800;margin-bottom:5px}
+  .hv-step p{font-size:.75rem;color:var(--h-muted);line-height:1.55;margin:0}
+  .hv-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+  .hv-plan{background:#fff;border:1px solid var(--h-line);border-radius:16px;padding:22px;position:relative;display:flex;flex-direction:column}
+  .hv-plan.popular{border:1.5px solid #13a06e;box-shadow:0 14px 34px rgba(15,138,95,.12)}
+  .hv-pop-tag{position:absolute;top:-11px;left:22px;background:var(--h-gold);color:#1b2b22;font-size:.6rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:50rem;padding:4px 10px}
+  .hv-plan h3{font-size:1rem;font-weight:800;margin-bottom:2px}
+  .hv-plan .kw{font-size:1.65rem;font-weight:800;letter-spacing:-.03em;color:#0d7c57;margin-bottom:12px}
+  .hv-plan .kw small{font-size:.7rem;color:var(--h-muted);font-weight:700;letter-spacing:0;margin-left:4px}
+  .hv-plan ul{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .hv-plan li{font-size:.77rem;color:#4d5c54;display:flex;gap:7px;align-items:flex-start;line-height:1.45}
+  .hv-plan li i{color:#12a16e;font-size:.78rem;margin-top:2px}
+  .hv-plan .hv-btn{width:100%}
+  .hv-calc-banner{background:linear-gradient(120deg,#09261b 0%,#12402e 100%);color:#fff;border-radius:16px;padding:24px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:6px}
+  .hv-calc-banner h3{font-size:1.28rem;font-weight:800;margin-bottom:4px;letter-spacing:-.02em}
+  .hv-calc-banner p{color:#b8cec1;font-size:.8rem;margin:0}
+  .hv-audit{padding:42px 0;background:var(--h-soft);border-top:1px solid var(--h-line)}
+  .hv-audit-card{background:#fff;border:1px solid var(--h-line);border-radius:16px;padding:24px;max-width:760px;margin:0 auto}
+  .hv-audit-card h3{font-size:1.1rem;font-weight:800;margin-bottom:4px}
+  .hv-audit-card p{font-size:.78rem;color:var(--h-muted);margin-bottom:16px}
+  .hv-audit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .hv-audit-grid .full{grid-column:1/-1}
+  .hv-audit label{font-size:.72rem;font-weight:800;margin-bottom:5px;display:block}
+  .hv-audit input,.hv-audit select{width:100%;border:1px solid #d9e4de;border-radius:9px;padding:9px 11px;font-size:.84rem}
+  .hv-footer{background:#071c14;color:#c3d4c9;padding:26px 0 18px;font-size:.76rem}
+  .hv-footer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .hv-footer a{color:#c3d4c9;text-decoration:none}
+  .hv-footer a:hover{color:#fff}
+  .hv-footer .fnote{color:#8fa69a;font-size:.7rem;max-width:720px;line-height:1.55;margin-top:8px}
+  .hv-footer-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;color:#8fa69a;font-size:.7rem}
+  @media(max-width:991.98px){.hv-hero-grid{grid-template-columns:1fr}.hv-hero h1{font-size:2.3rem}.hv-feature-grid,.hv-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-plans{grid-template-columns:1fr}.hv-links{display:none}}
+  @media(max-width:575.98px){.hv-feature-grid,.hv-steps,.hv-audit-grid{grid-template-columns:1fr}.hv-hero h1{font-size:2rem}}
+</style>
 </head>
 <body>
 
-<a class="skip-link" href="#main-content">Skip to main content</a>
-
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     SHARED NAVBAR — Rendered dynamically by public/js/main.js
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<div id="navbarMount" data-theme="dark"></div>
+<nav class="hv-nav">
+  <div class="hv-wrap hv-nav-in">
+    <a href="index.html" class="hv-brand"><span class="hv-logo"></span>SuryaVayu</a>
+    <div class="hv-links">
+      <a href="index.html" class="active" data-lang="home">Home</a>
+      <a href="pages/calculator.html" data-lang="calculator">Calculator</a>
+      <a href="#packages">Packages</a>
+      <a href="#how">Services</a>
+      <a href="pages/booking.html#track">Track</a>
+      <a href="pages/support.html" data-lang="support">Support</a>
+    </div>
+    <div class="hv-nav-actions">
+      <select id="langSel" aria-label="Language" onchange="changeLang(this.value)">
+        <option value="en">English</option><option value="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</option><option value="gu">&#2711;&#2753;&#2716;&#2736;&#2750;&#2724;&#2752;</option>
+      </select>
+      <a href="pages/login.html" id="loginBtn" class="hv-btn hv-btn-outline" data-lang="login">Sign in</a>
+      <button type="button" id="logoutBtn" class="hv-btn hv-btn-outline d-none" onclick="logout()" data-lang="logout">Logout</button>
+      <a href="pages/booking.html" class="hv-btn hv-btn-gold">Book site visit</a>
+    </div>
+  </div>
+</nav>
 
 <main id="main-content">
-
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     HERO SECTION — High-Tech Clean Energy Showcase
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<section class="hero-section" id="heroSection">
-  <!-- Dynamic Multi-Image Professional Hero Slideshow -->
-  <div class="hero-slider" id="heroSlider" aria-hidden="true">
-    <div class="hero-slide active" style="background-image: linear-gradient(90deg, rgba(6, 27, 19, 0.88) 0%, rgba(6, 27, 19, 0.62) 55%, rgba(6, 27, 19, 0.35) 100%), url('img/hero-solar.jpg');"></div>
-    <div class="hero-slide" style="background-image: linear-gradient(90deg, rgba(6, 27, 19, 0.88) 0%, rgba(6, 27, 19, 0.62) 55%, rgba(6, 27, 19, 0.35) 100%), url('img/hero-solar-2.jpg');"></div>
-    <div class="hero-slide" style="background-image: linear-gradient(90deg, rgba(6, 27, 19, 0.88) 0%, rgba(6, 27, 19, 0.62) 55%, rgba(6, 27, 19, 0.35) 100%), url('img/hero-solar-3.jpg');"></div>
-  </div>
-  <div class="hero-overlay"></div>
-  <div class="hero-slider-dots" id="heroDots" role="tablist" aria-label="Hero slider navigation">
-    <button class="hero-dot active" onclick="jumpHeroSlide(0)" role="tab" aria-selected="true" aria-label="Slide 1: Residential Rooftop Solar"></button>
-    <button class="hero-dot" onclick="jumpHeroSlide(1)" role="tab" aria-selected="false" aria-label="Slide 2: Commercial Clean-Tech Array"></button>
-    <button class="hero-dot" onclick="jumpHeroSlide(2)" role="tab" aria-selected="false" aria-label="Slide 3: High-Efficiency Solar Microgrid"></button>
-  </div>
-  <div class="hero-content container">
-    <div class="row align-items-center gx-lg-5 gy-5">
-      <div class="col-lg-7">
-        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" id="dayBadge" style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.3);backdrop-filter:blur(10px)">
-          <span class="pulse-dot warning"></span>
-          <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;color:var(--sv-gold-light);text-transform:uppercase">
-            <span id="dayGreeting">Clean Energy OS</span> &bull; Smart Solar Rooftop Solutions
-          </span>
-        </div>
-        
-        <h1 class="display-3 fw-bold text-white mb-3" style="letter-spacing:-0.04em;line-height:1.06">
-          POWER YOUR HOME.<br>
-          <span class="gradient-text">OWN YOUR ENERGY.</span>
-        </h1>
-        
-        <p class="lead text-white-75 mb-4" id="daySubtitle" style="font-size:1.15rem;max-width:560px;line-height:1.65;opacity:0.92">
-          From rooftop assessment to installation, PM Surya Ghar subsidy assistance, and live remote energy monitoring — SuryaVayu manages your complete solar journey.
-        </p>
-
-        <div class="d-flex gap-3 flex-wrap">
-          <a href="pages/booking.html" class="btn btn-warning btn-lg px-4 py-3 fw-bold shadow-lg">
-            <i class="bi bi-calendar2-check-fill fs-5 me-1"></i>
-            <span>Book Free Site Survey</span>
-          </a>
-          <a href="pages/calculator.html" class="btn btn-outline-light btn-lg px-4 py-3 fw-semibold">
-            <i class="bi bi-calculator-fill fs-5 text-warning me-1"></i>
-            <span>Calculate Savings &amp; Subsidy</span>
-          </a>
-        </div>
-
-        <!-- Trust Badges Bar -->
-        <div class="d-flex align-items-center gap-4 mt-5 flex-wrap text-white-50 small">
-          <div class="d-flex align-items-center gap-2 text-white">
-            <i class="bi bi-patch-check-fill text-warning fs-5"></i>
-            <span>PM Surya Ghar subsidy eligibility</span>
-          </div>
-          <span class="text-white-50 d-none d-md-inline">|</span>
-          <div class="d-flex align-items-center gap-2 text-white">
-            <i class="bi bi-shield-fill-check text-success fs-5"></i>
-            <span>Operator confirms warranty</span>
-          </div>
-          <span class="text-white-50 d-none d-md-inline">|</span>
-          <div class="d-flex align-items-center gap-2 text-white">
-            <i class="bi bi-calendar-check text-info fs-5"></i>
-            <span>Free site survey request</span>
-          </div>
-        </div>
+<section class="hv-hero" id="heroSection">
+  <div class="hv-wrap hv-hero-grid">
+    <div>
+      <span class="hv-eyebrow">&#9679; Clean energy OS &middot; Ahmedabad</span>
+      <h1>Power your home with <span class="gold">clean solar</span> energy</h1>
+      <p class="lead">From roof check to installation, PM Surya Ghar subsidy help and live remote monitoring. SuryaVayu handles your full solar journey in one place.</p>
+      <div class="hv-cta">
+        <a href="#billPlan" class="hv-btn hv-btn-gold"><i class="bi bi-calculator"></i>Get my free solar plan</a>
+        <a href="pages/booking.html" class="hv-btn hv-btn-outline"><i class="bi bi-calendar2-check"></i>Book a site visit</a>
       </div>
-
-      <!-- Hero Visual Telemetry Widget -->
-      <div class="col-lg-5 d-none d-lg-block">
-        <div class="p-4 rounded-4" style="background:rgba(11,36,26,0.78);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.12);box-shadow:0 24px 60px rgba(0,0,0,0.45)">
-          <div class="d-flex justify-content-between align-items-center pb-3 border-bottom border-secondary border-opacity-25 mb-3">
-            <div class="d-flex align-items-center gap-2">
-              <span class="pulse-dot"></span>
-              <span class="text-white small fw-bold text-uppercase" style="letter-spacing:0.08em;font-size:0.75rem">Energy measurements</span>
-            </div>
-            <span class="badge" id="iotModeBadge" style="background:rgba(16,185,129,0.2);color:#34D399;border:1px solid rgba(16,185,129,0.3)">
-              <i class="bi bi-activity me-1"></i>No reading loaded
-            </span>
-          </div>
-
-          <!-- Micro-Grid Live Gauges -->
-          <div class="row g-3 mb-3">
-            <div class="col-6">
-              <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)">
-                <div class="d-flex align-items-center gap-2 text-warning mb-1">
-                  <i class="bi bi-sun-fill fs-5"></i>
-                  <small class="text-white-50" style="font-size:0.75rem">Active Solar Power</small>
-                </div>
-                <div class="h4 text-white fw-bold mb-0" id="iotPower" style="font-family:'Syne',sans-serif">Not measured</div>
-                <small class="text-success" style="font-size:0.72rem">Generation Peak</small>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)">
-                <div class="d-flex align-items-center gap-2 text-info mb-1">
-                  <i class="bi bi-lightning-charge-fill fs-5"></i>
-                  <small class="text-white-50" style="font-size:0.75rem">Today's Generation</small>
-                </div>
-                <div class="h4 text-white fw-bold mb-0" id="iotEnergyToday" style="font-family:'Syne',sans-serif">Not measured</div>
-                <small class="text-info" style="font-size:0.72rem">Clean Energy Produced</small>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)">
-                <div class="d-flex align-items-center gap-2 text-success mb-1">
-                  <i class="bi bi-house-door-fill fs-5"></i>
-                  <small class="text-white-50" style="font-size:0.75rem">Home Load</small>
-                </div>
-                <div class="h5 text-white fw-bold mb-0" id="iotConsumption" style="font-family:'Syne',sans-serif">Not measured</div>
-                <small class="text-muted" style="font-size:0.7rem">Real-time Demand</small>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)">
-                <div class="d-flex align-items-center gap-2 text-warning mb-1">
-                  <i class="bi bi-battery-charging fs-5"></i>
-                  <small class="text-white-50" style="font-size:0.75rem">Storage Reserve</small>
-                </div>
-                <div class="h5 text-white fw-bold mb-0" id="iotBattery" style="font-family:'Syne',sans-serif">Not measured</div>
-                <small class="text-warning" style="font-size:0.7rem">LiFePO4 Health: Good</small>
-              </div>
-            </div>
-          </div>
-
-          <!-- Grid Status & Live Savings -->
-          <div class="p-3 rounded-3 mb-3" style="background:linear-gradient(135deg,rgba(5,150,105,0.18) 0%,rgba(13,148,136,0.18) 100%);border:1px solid rgba(16,185,129,0.25)">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <small class="text-white-50 d-block" style="font-size:0.72rem">Calculated Savings Today</small>
-                <div class="text-white fw-bold" id="iotSavingsToday" style="font-family:'Syne',sans-serif;font-size:1.2rem;color:var(--sv-gold-light)!important">Not calculated</div>
-              </div>
-              <div class="text-end">
-                <span class="badge bg-success bg-opacity-75">Grid status unavailable</span>
-                <small class="text-white-50 d-block mt-1" style="font-size:0.7rem">Net Export: <span id="iotExport">Not measured</span></small>
-              </div>
-            </div>
-          </div>
-
-          <div class="d-flex justify-content-between align-items-center pt-2 text-white-50 small">
-            <span><i class="bi bi-geo-alt-fill text-warning me-1"></i>Service area: operator confirms</span>
-            <span class="text-white fw-semibold"><i class="bi bi-shield-check text-success me-1"></i>Source shown when available</span>
-          </div>
-        </div>
+      <div class="hv-trust">
+        <span><i class="bi bi-patch-check-fill"></i>Subsidy help up to &#8377;78,000</span>
+        <span><i class="bi bi-broadcast"></i>Live panel monitoring</span>
+        <span><i class="bi bi-person-check-fill"></i>Certified engineers</span>
       </div>
     </div>
+    <form class="hv-bill-card" id="billPlan" onsubmit="return goSolarPlan(event)">
+      <h3>Check your bill, see your plan</h3>
+      <div class="sub">Fill two details. It takes 30 seconds.</div>
+      <label for="homeBill">Your average monthly bill</label>
+      <input id="homeBill" type="number" min="500" max="100000" step="100" value="3500" placeholder="3,500" required/>
+      <label for="homeProperty">Property type</label>
+      <select id="homeProperty">
+        <option value="Home" selected>Residential rooftop</option>
+        <option value="Shop">Shop / retail</option>
+        <option value="Office">Commercial office</option>
+        <option value="Factory">Factory / industrial</option>
+        <option value="Farm">Farm / agricultural</option>
+      </select>
+      <button type="submit" class="hv-btn hv-btn-green">Show my solar plan &rarr;</button>
+      <p class="note">Plan, subsidy and savings will show in the calculator. No payment needed.</p>
+    </form>
   </div>
+</section>
 
-  <!-- Hero Bottom Metric Ticker -->
-  <div class="hero-bottom py-3">
-    <div class="container">
-      <div class="row g-3 align-items-center">
-        <div class="col-6 col-md-3">
-          <div class="d-flex align-items-center gap-3">
-            <div class="p-2 rounded-3 text-warning" style="background:rgba(245,158,11,0.15)">
-              <i class="bi bi-brightness-high-fill fs-4"></i>
-            </div>
-            <div>
-              <div class="text-white fw-bold" style="font-size:0.95rem">Tier-1 Mono PV</div>
-              <small class="text-white-50" style="font-size:0.75rem">Check manufacturer datasheet</small>
-            </div>
-          </div>
-        </div>
-        <div class="col-6 col-md-3">
-          <div class="d-flex align-items-center gap-3">
-            <div class="p-2 rounded-3 text-info" style="background:rgba(2,132,199,0.15)">
-              <i class="bi bi-fan fs-4"></i>
-            </div>
-            <div>
-              <div class="text-white fw-bold" style="font-size:0.95rem">Micro Wind Aero</div>
-              <small class="text-white-50" style="font-size:0.75rem">Wind module not implemented</small>
-            </div>
-          </div>
-        </div>
-        <div class="col-6 col-md-3">
-          <div class="d-flex align-items-center gap-3">
-            <div class="p-2 rounded-3 text-success" style="background:rgba(16,185,129,0.15)">
-              <i class="bi bi-cpu-fill fs-4"></i>
-            </div>
-            <div>
-              <div class="text-white fw-bold" style="font-size:0.95rem">IoT Smart Inverter</div>
-              <small class="text-white-50" style="font-size:0.75rem">Compatible hardware required</small>
-            </div>
-          </div>
-        </div>
-        <div class="col-6 col-md-3">
-          <div class="d-flex align-items-center gap-3">
-            <div class="p-2 rounded-3 text-warning" style="background:rgba(245,158,11,0.15)">
-              <i class="bi bi-bank2 fs-4"></i>
-            </div>
-            <div>
-              <div class="text-white fw-bold" style="font-size:0.95rem">DISCOM net-meter process</div>
-              <small class="text-white-50" style="font-size:0.75rem">Official approval required</small>
-            </div>
-          </div>
-        </div>
-      </div>
+<section class="hv-features">
+  <div class="hv-wrap hv-feature-grid">
+    <div class="hv-feature"><div class="ico" style="background:#e5f6ee;color:#0f8a5f"><i class="bi bi-calendar2-check"></i></div><h4>Site visit in 24 hours</h4><p>Pick a date. Our team comes and checks your roof and wiring.</p></div>
+    <div class="hv-feature"><div class="ico" style="background:#e8f0ff;color:#2563eb"><i class="bi bi-shield-check"></i></div><h4>Clear package price</h4><p>Panel, inverter, structure, wiring and subsidy help in one plan.</p></div>
+    <div class="hv-feature"><div class="ico" style="background:#fff3dc;color:#d98a08"><i class="bi bi-exclamation-triangle"></i></div><h4>Live panel monitor</h4><p>See units made and saved on your phone. Know early if output drops.</p></div>
+    <div class="hv-feature"><div class="ico" style="background:#fdeaea;color:#c0392b"><i class="bi bi-tools"></i></div><h4>Service after install</h4><p>Panel wash, inverter check and AMC plans with online tickets.</p></div>
+  </div>
+</section>
+
+<section class="hv-sec" id="how">
+  <div class="hv-wrap">
+    <div class="hv-sec-head">
+      <span class="hv-kicker">Simple process</span>
+      <h2>How solar works with SuryaVayu</h2>
+      <p>Four steps from your first call to your first unit.</p>
+    </div>
+    <div class="hv-steps">
+      <div class="hv-step"><div class="num">1</div><h4>Free roof check</h4><p>Book a visit. We measure shade, roof area and your past bill.</p></div>
+      <div class="hv-step"><div class="num">2</div><h4>Plan and price</h4><p>Get system size, price and subsidy amount before you pay.</p></div>
+      <div class="hv-step"><div class="num">3</div><h4>Install and net meter</h4><p>Our engineers install, test and apply for your DISCOM net meter.</p></div>
+      <div class="hv-step"><div class="num">4</div><h4>Monitor and save</h4><p>See daily units, savings and service alerts from your phone.</p></div>
     </div>
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     STATS BAR — No verified business statistics published
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<div class="stats-bar py-4">
-  <div class="container">
-    <div class="row text-center g-3">
-      <div class="col-6 col-lg-3 border-end border-secondary border-opacity-25">
-        <div class="stat-num">Not published</div>
-        <div class="stat-lbl">Commissioned installations</div>
-      </div>
-      <div class="col-6 col-lg-3 border-end border-secondary border-opacity-25">
-        <div class="stat-num">Not published</div>
-        <div class="stat-lbl">Verified monthly savings</div>
-      </div>
-      <div class="col-6 col-lg-3 border-end border-secondary border-opacity-25">
-        <div class="stat-num">Not published</div>
-        <div class="stat-lbl">Verified CO₂ reduction</div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-num text-warning">Not published</div>
-        <div class="stat-lbl">Verified customer rating</div>
-      </div>
+<section class="hv-sec" id="packages" style="padding-top:8px">
+  <div class="hv-wrap">
+    <div class="hv-sec-head">
+      <span class="hv-kicker">Popular packages</span>
+      <h2>Choose your solar system</h2>
+      <p>Subsidy under PM Surya Ghar Yojana is applied with your help. Final price after site visit.</p>
     </div>
-  </div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     5-STEP CUSTOMER JOURNEY — Clear, Transparent, Direct
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<section class="py-5 bg-white border-bottom">
-  <div class="container py-2">
-    <div class="text-center mb-4" style="max-width:720px;margin:0 auto">
-      <span class="section-badge badge-amber"><i class="bi bi-shield-check me-1"></i>EASY 5-STEP JOURNEY</span>
-      <h2 class="section-title mb-2">How Solar Installation Works</h2>
-      <p class="text-muted">Simple, transparent, and completely managed from site assessment to government subsidy disbursement.</p>
+    <div class="hv-plans">
+      <article class="hv-plan">
+        <h3>Starter Residence</h3>
+        <div class="kw">1 kW <small>rooftop</small></div>
+        <ul>
+          <li><i class="bi bi-check-lg"></i>For homes with small bills and less roof</li>
+          <li><i class="bi bi-check-lg"></i>About 4 to 5 units a day</li>
+          <li><i class="bi bi-check-lg"></i>PM Surya Ghar subsidy help up to &#8377;33,000*</li>
+          <li><i class="bi bi-check-lg"></i>Live app monitoring ready</li>
+        </ul>
+        <a href="pages/booking.html?service=Solar+Panels&amp;req=1+kW+Starter+Residence" class="hv-btn hv-btn-ghost">Get quote</a>
+      </article>
+      <article class="hv-plan popular">
+        <span class="hv-pop-tag">Most popular</span>
+        <h3>Family Saver Plus</h3>
+        <div class="kw">3 kW <small>rooftop</small></div>
+        <ul>
+          <li><i class="bi bi-check-lg"></i>For family homes using 10 to 12 units a day</li>
+          <li><i class="bi bi-check-lg"></i>About 12 to 15 units a day</li>
+          <li><i class="bi bi-check-lg"></i>PM Surya Ghar subsidy help up to &#8377;78,000*</li>
+          <li><i class="bi bi-check-lg"></i>Live app monitoring and alerts</li>
+          <li><i class="bi bi-check-lg"></i>Panel wash and AMC option</li>
+        </ul>
+        <a href="pages/booking.html?service=Solar+Panels&amp;req=3+kW+Family+Saver+Plus" class="hv-btn hv-btn-green">Get quote</a>
+      </article>
+      <article class="hv-plan">
+        <h3>Commercial Enterprise</h3>
+        <div class="kw">5 kW+ <small>rooftop</small></div>
+        <ul>
+          <li><i class="bi bi-check-lg"></i>For shops, offices and factories</li>
+          <li><i class="bi bi-check-lg"></i>Higher units and export credit</li>
+          <li><i class="bi bi-check-lg"></i>Subsidy as per applicable rules*</li>
+          <li><i class="bi bi-check-lg"></i>Service plan with priority tickets</li>
+        </ul>
+        <a href="pages/calculator.html" class="hv-btn hv-btn-ghost">Get quote</a>
+      </article>
     </div>
-    
-    <div class="row g-3 text-center">
-      <div class="col-6 col-md">
-        <div class="p-3 rounded-4 h-100 border bg-light shadow-sm">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#ECFDF5;color:#059669;width:48px;height:48px">
-            <i class="bi bi-calculator fs-4"></i>
-          </div>
-          <div class="fw-bold small text-dark mb-1">1. Check Savings</div>
-          <p class="text-muted small mb-2" style="font-size:0.75rem">Input monthly bill to find ideal system size &amp; ROI.</p>
-          <a href="pages/calculator.html" class="btn btn-outline-success btn-sm w-100 fw-bold" style="font-size:0.75rem">Calculate →</a>
-        </div>
-      </div>
-      <div class="col-6 col-md">
-        <div class="p-3 rounded-4 h-100 border bg-light shadow-sm">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#FEF3C7;color:#D97706;width:48px;height:48px">
-            <i class="bi bi-house-check fs-4"></i>
-          </div>
-          <div class="fw-bold small text-dark mb-1">2. Home Audit</div>
-          <p class="text-muted small mb-2" style="font-size:0.75rem">Certified engineer inspects your roof &amp; structure.</p>
-          <a href="pages/booking.html" class="btn btn-outline-warning btn-sm w-100 fw-bold" style="font-size:0.75rem">Book Visit →</a>
-        </div>
-      </div>
-      <div class="col-6 col-md">
-        <div class="p-3 rounded-4 h-100 border bg-light shadow-sm">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#E0F2FE;color:#0284C7;width:48px;height:48px">
-            <i class="bi bi-truck fs-4"></i>
-          </div>
-          <div class="fw-bold small text-dark mb-1">3. Track Install</div>
-          <p class="text-muted small mb-2" style="font-size:0.75rem">Monitor net-metering &amp; physical installation.</p>
-          <a href="pages/booking.html" class="btn btn-outline-info btn-sm w-100 fw-bold" style="font-size:0.75rem">Track Project →</a>
-        </div>
-      </div>
-      <div class="col-6 col-md">
-        <div class="p-3 rounded-4 h-100 border bg-light shadow-sm">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#F3E8FF;color:#7C3AED;width:48px;height:48px">
-            <i class="bi bi-speedometer2 fs-4"></i>
-          </div>
-          <div class="fw-bold small text-dark mb-1">4. Monitor Solar</div>
-          <p class="text-muted small mb-2" style="font-size:0.75rem">View daily power yield, savings, and export live.</p>
-          <a href="pages/dashboard.html" class="btn btn-outline-primary btn-sm w-100 fw-bold" style="font-size:0.75rem">My Solar →</a>
-        </div>
-      </div>
-      <div class="col-12 col-md">
-        <div class="p-3 rounded-4 h-100 border bg-light shadow-sm">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:#FEE2E2;color:#DC2626;width:48px;height:48px">
-            <i class="bi bi-headset fs-4"></i>
-          </div>
-          <div class="fw-bold small text-dark mb-1">5. Get Support</div>
-          <p class="text-muted small mb-2" style="font-size:0.75rem">24/7 technical helpdesk, panel cleaning &amp; AMC.</p>
-          <a href="pages/support.html" class="btn btn-outline-danger btn-sm w-100 fw-bold" style="font-size:0.75rem">Support →</a>
-        </div>
-      </div>
-    </div>
+    <p style="font-size:.7rem;color:#7d8a83;margin:12px 0 0">*Subsidy is conditional under PM Surya Ghar Muft Bijli Yojana. Eligibility, capacity, documents and official approval conditions apply. A visit report is not DISCOM or government approval.</p>
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     SURYA VAYU ENERGY OS — The Complete Solar Journey Timeline
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<section class="py-5" style="background:#F8FAF9;border-bottom:1px solid var(--sv-border)">
-  <div class="container py-4">
-    <div class="text-center mb-4" style="max-width:720px;margin:0 auto">
-      <span class="section-badge badge-amber"><i class="bi bi-cpu-fill me-1"></i>SURYA VAYU ENERGY OS</span>
-      <h2 class="section-title mb-2">Your Complete Solar Journey</h2>
-      <p class="text-muted">Illustrative solar business stages. This pilot records bookings, reviewed visits and service activity; physical design, installation and utility work require the operating company.</p>
-    </div>
-
-    <!-- 8-Stage Interactive Journey Stepper -->
-    <div class="journey-timeline">
-      <div class="journey-step active" onclick="setOsStage(0, this)">
-        <div class="journey-step-num">1</div>
-        <strong class="d-block small text-dark">DISCOVER</strong>
-        <span class="text-muted" style="font-size:0.72rem">Explore Feasibility</span>
-      </div>
-      <div class="journey-step" onclick="setOsStage(1, this)">
-        <div class="journey-step-num">2</div>
-        <strong class="d-block small text-dark">CALCULATE</strong>
-        <span class="text-muted" style="font-size:0.72rem">Instant Savings ROI</span>
-      </div>
-      <div class="journey-step" onclick="setOsStage(2, this)">
-        <div class="journey-step-num">3</div>
-        <strong class="d-block small text-dark">AUDIT</strong>
-        <span class="text-muted" style="font-size:0.72rem">Site visit request</span>
-      </div>
-      <div class="journey-step" onclick="setOsStage(3, this)">
-        <div class="journey-step-num">4</div>
-        <strong class="d-block small text-dark">DESIGN</strong>
-        <span class="text-muted" style="font-size:0.72rem">External design required</span>
-      </div>
-      <div class="journey-step" onclick="setOsStage(4, this)">
-        <div class="journey-step-num">5</div>
-        <strong class="d-block small text-dark">BUY</strong>
-        <span class="text-muted" style="font-size:0.72rem">Turnkey &amp; EMI</span>
-      </div>
-      <div class="journey-step" onclick="setOsStage(5, this)">
-        <div class="journey-step-num">6</div>
-        <strong class="d-block small text-dark">INSTALL</strong>
-        <span class="text-muted" style="font-size:0.72rem">Operator installation</span>
-      </div>
-      <div class="journey-step" onclick="setOsStage(6, this)">
-        <div class="journey-step-num">7</div>
-        <strong class="d-block small text-dark">MONITOR</strong>
-        <span class="text-muted" style="font-size:0.72rem">Live IoT Telemetry</span>
-      </div>
-      <div class="journey-step" onclick="setOsStage(7, this)">
-        <div class="journey-step-num">8</div>
-        <strong class="d-block small text-dark">MAINTAIN</strong>
-        <span class="text-muted" style="font-size:0.72rem">Operator service terms</span>
-      </div>
-    </div>
-
-    <!-- Active Stage Detail Display Card -->
-    <div class="card p-4 p-md-5 border-0 shadow-sm rounded-4 mt-3" id="osStageCard" style="background:#FFFFFF;border-left:5px solid var(--sv-green)!important">
-      <div class="row align-items-center g-4">
-        <div class="col-md-8">
-          <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" id="osStageBadge">STAGE 1 OF 8</span>
-            <small class="text-muted" id="osStageMeta">Estimated Duration: Immediate</small>
-          </div>
-          <h4 class="fw-bold mb-2 text-dark" id="osStageTitle">Stage 1: Discover Clean Energy Feasibility</h4>
-          <p class="text-muted mb-3" id="osStageDesc">
-            Explore solar planning assumptions and consult the operator about local rules. Wind resource assessment and turbine operations are not implemented.
-          </p>
-          <div class="d-flex gap-3 flex-wrap" id="osStageActions">
-            <a href="pages/calculator.html" class="btn btn-warning btn-sm fw-bold px-3 py-2">
-              <i class="bi bi-sliders me-1"></i>Calculate My Savings Now
-            </a>
-            <a href="pages/booking.html" class="btn btn-outline-secondary btn-sm px-3 py-2">
-              <i class="bi bi-calendar-event me-1"></i>Book Site Survey
-            </a>
-          </div>
-        </div>
-        <div class="col-md-4 text-center">
-          <div class="p-3 rounded-4 d-inline-flex align-items-center justify-content-center" id="osStageIconBox" style="background:var(--sv-green-soft);width:90px;height:90px">
-            <i class="bi bi-compass fs-1 text-success" id="osStageIcon"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     CHOOSE YOUR SOLAR SYSTEM — Products Tailored to Requirements
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<section class="py-5 bg-white">
-  <div class="container py-4">
-    <div class="text-center mb-5" style="max-width:720px;margin:0 auto">
-      <span class="section-badge">ENGINEERED CLEAN ENERGY SYSTEMS</span>
-      <h2 class="section-title mb-2">Choose Your Solar System</h2>
-      <p class="text-muted">Every roof and property has unique power dynamics. These four concepts need a qualified site and load assessment; they are not supplied hardware packages.</p>
-    </div>
-
-    <div class="row g-4 mb-5">
-      <!-- SYSTEM A: ON-GRID SOLAR -->
-      <div class="col-md-6 col-lg-3">
-        <div class="card h-100 p-3 rounded-4 border" style="box-shadow:0 12px 30px rgba(0,0,0,0.06);transition:all 0.3s ease">
-          <div class="position-relative rounded-3 overflow-hidden mb-3" style="height:170px">
-            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80" alt="On-grid residential rooftop solar" class="w-100 h-100 object-fit-cover" loading="lazy"/>
-            <span class="badge bg-dark bg-opacity-75 text-warning position-absolute top-0 start-0 m-2 px-2 py-1 rounded-pill small">
-              <i class="bi bi-grid-3x3-gap-fill me-1"></i>ON-GRID
-            </span>
-          </div>
-          <div class="d-flex flex-column justify-content-between flex-grow-1">
-            <div>
-              <h5 class="fw-bold mb-1">A. On-Grid Solar</h5>
-              <div class="text-success fw-bold small mb-2"><i class="bi bi-check2-circle me-1"></i>Grid-connected concept</div>
-              <p class="text-muted small mb-2"><strong>Best for:</strong> Homes, Shops, Commercial Offices with reliable daytime grid power.</p>
-              <ul class="text-muted small ps-3 mb-3" style="line-height:1.5">
-                <li>Grid-connected bidirectional net-meter</li>
-                <li>Savings depend on tariff and self-consumption</li>
-                <li>No expensive battery replacement cycle</li>
-                <li>Household subsidy subject to eligibility and capacity</li>
-              </ul>
-            </div>
-            <a href="pages/booking.html" class="btn btn-outline-warning w-100 btn-sm fw-bold">Explore On-Grid Setup →</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- SYSTEM B: OFF-GRID SOLAR -->
-      <div class="col-md-6 col-lg-3">
-        <div class="card h-100 p-3 rounded-4 border" style="box-shadow:0 12px 30px rgba(0,0,0,0.06);transition:all 0.3s ease">
-          <div class="position-relative rounded-3 overflow-hidden mb-3" style="height:170px">
-            <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?w=700&q=80" alt="Off-grid battery solar installation" class="w-100 h-100 object-fit-cover" loading="lazy"/>
-            <span class="badge bg-dark bg-opacity-75 text-info position-absolute top-0 start-0 m-2 px-2 py-1 rounded-pill small">
-              <i class="bi bi-battery-charging me-1"></i>OFF-GRID
-            </span>
-          </div>
-          <div class="d-flex flex-column justify-content-between flex-grow-1">
-            <div>
-              <h5 class="fw-bold mb-1">B. Off-Grid Solar</h5>
-              <div class="text-primary fw-bold small mb-2"><i class="bi bi-shield-fill-check me-1"></i>Off-grid concept</div>
-              <p class="text-muted small mb-2"><strong>Best for:</strong> Remote locations, Agricultural Farms, Farmhouses with unreliable/no grid.</p>
-              <ul class="text-muted small ps-3 mb-3" style="line-height:1.5">
-                <li>Independent LiFePO4 battery energy storage</li>
-                <li>Operates without DISCOM power lines</li>
-                <li>Pure sine wave inverter for sensitive motors</li>
-                <li>Backup duration requires load and battery sizing</li>
-              </ul>
-            </div>
-            <a href="pages/booking.html" class="btn btn-outline-primary w-100 btn-sm fw-bold">Explore Off-Grid Setup →</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- SYSTEM C: HYBRID SOLAR -->
-      <div class="col-md-6 col-lg-3">
-        <div class="card h-100 p-3 rounded-4 border" style="box-shadow:0 12px 30px rgba(0,0,0,0.06);transition:all 0.3s ease">
-          <div class="position-relative rounded-3 overflow-hidden mb-3" style="height:170px">
-            <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=700&q=80" alt="Hybrid solar battery backup system" class="w-100 h-100 object-fit-cover" loading="lazy"/>
-            <span class="badge bg-dark bg-opacity-75 text-success position-absolute top-0 start-0 m-2 px-2 py-1 rounded-pill small">
-              <i class="bi bi-lightning-charge-fill me-1"></i>HYBRID
-            </span>
-          </div>
-          <div class="d-flex flex-column justify-content-between flex-grow-1">
-            <div>
-              <h5 class="fw-bold mb-1">C. Hybrid Solar</h5>
-              <div class="text-success fw-bold small mb-2"><i class="bi bi-check2-all me-1"></i>Solar + Battery + Grid</div>
-              <p class="text-muted small mb-2"><strong>Best for:</strong> Residences wanting backup, Clinics, Businesses with frequent power cuts.</p>
-              <ul class="text-muted small ps-3 mb-3" style="line-height:1.5">
-                <li>Syncs with grid + stores battery emergency reserve</li>
-                <li>Changeover depends on selected equipment</li>
-                <li>Exports surplus to DISCOM when battery full</li>
-                <li>Backup depends on system design and conditions</li>
-              </ul>
-            </div>
-            <a href="pages/booking.html" class="btn btn-outline-success w-100 btn-sm fw-bold">Explore Hybrid Setup →</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- SYSTEM D: SOLAR + WIND HYBRID -->
-      <div class="col-md-6 col-lg-3">
-        <div class="card h-100 p-3 rounded-4 border" style="box-shadow:0 12px 30px rgba(0,0,0,0.06);transition:all 0.3s ease">
-          <div class="position-relative rounded-3 overflow-hidden mb-3" style="height:170px">
-            <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=700&q=80" alt="Aerodynamic wind turbine and solar hybrid" class="w-100 h-100 object-fit-cover" loading="lazy"/>
-            <span class="badge bg-dark bg-opacity-75 text-warning position-absolute top-0 start-0 m-2 px-2 py-1 rounded-pill small">
-              <i class="bi bi-wind me-1"></i>SOLAR + WIND
-            </span>
-          </div>
-          <div class="d-flex flex-column justify-content-between flex-grow-1">
-            <div>
-              <h5 class="fw-bold mb-1">D. Solar + Wind</h5>
-              <div class="text-info fw-bold small mb-2"><i class="bi bi-infinity me-1"></i>Wind concept: not implemented</div>
-              <p class="text-muted small mb-2"><strong>Best for:</strong> Coastal, Rural &amp; Commercial sites with consistent ambient air flow.</p>
-              <ul class="text-muted small ps-3 mb-3" style="line-height:1.5">
-                <li>Solar PV operates during peak daylight</li>
-                <li>Micro aero turbine generates during windy nights</li>
-                <li>Measured wind resource assessment required</li>
-                <li>Site suitability requires qualified assessment</li>
-              </ul>
-            </div>
-            <a href="pages/booking.html" class="btn btn-outline-info w-100 btn-sm fw-bold">Explore Wind Hybrid →</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════════════════════════
-         INTERACTIVE RECOMMENDER: "WHICH SOLAR SYSTEM IS RIGHT FOR ME?"
-         ═══════════════════════════════════════════════════════════════════════════ -->
-    <div class="card p-4 p-md-5 rounded-4" style="background:#F4FAF6;border:1.5px solid #DDF0E4;box-shadow:0 16px 40px rgba(5,150,105,0.08)">
-      <div class="row align-items-center g-4">
-        <div class="col-lg-6">
-          <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-25 px-3 py-1 rounded-pill mb-2">
-            <i class="bi bi-question-circle-fill me-1"></i>SMART RECOMMENDER TOOL
-          </span>
-          <h3 class="fw-bold text-dark mb-2">Which Solar System Is Right For Me?</h3>
-          <p class="text-muted small mb-4">Answer five questions to explore an illustrative system concept. A qualified site and load assessment is still required.</p>
-
-          <form id="solarQuizForm" onsubmit="event.preventDefault();calculateRecommendation();">
-            <div class="row g-3 mb-3">
-              <div class="col-6">
-                <label class="form-label small fw-bold">Property Type</label>
-                <select class="form-select form-select-sm" id="quizProperty" onchange="calculateRecommendation()">
-                  <option value="home" selected>Home / Residence</option>
-                  <option value="shop">Shop / Retail Store</option>
-                  <option value="office">Office / Commercial</option>
-                  <option value="factory">Factory / Industrial</option>
-                  <option value="farm">Farm / Agricultural</option>
-                </select>
-              </div>
-
-              <div class="col-6">
-                <label class="form-label small fw-bold">Monthly Electricity Bill</label>
-                <select class="form-select form-select-sm" id="quizBill" onchange="calculateRecommendation()">
-                  <option value="2000">₹1,500 – ₹3,000</option>
-                  <option value="5000" selected>₹3,000 – ₹7,000</option>
-                  <option value="12000">₹7,000 – ₹15,000</option>
-                  <option value="30000">₹15,000+</option>
-                </select>
-              </div>
-
-              <div class="col-6">
-                <label class="form-label small fw-bold">Power-Cut Frequency</label>
-                <select class="form-select form-select-sm" id="quizPowerCuts" onchange="calculateRecommendation()">
-                  <option value="low" selected>Low (Rare power cuts)</option>
-                  <option value="medium">Medium (1–2 hrs daily)</option>
-                  <option value="high">High (Frequent outages)</option>
-                </select>
-              </div>
-
-              <div class="col-6">
-                <label class="form-label small fw-bold">Battery Backup Required?</label>
-                <select class="form-select form-select-sm" id="quizBackup" onchange="calculateRecommendation()">
-                  <option value="no" selected>No (Save maximum money)</option>
-                  <option value="yes">Yes (Emergency power vital)</option>
-                </select>
-              </div>
-
-              <div class="col-12">
-                <label class="form-label small fw-bold">Rooftop / Land Availability</label>
-                <select class="form-select form-select-sm" id="quizRoof" onchange="calculateRecommendation()">
-                  <option value="small">Small (< 350 sq ft)</option>
-                  <option value="medium" selected>Medium (350 to 1,000 sq ft)</option>
-                  <option value="large">Large (> 1,000 sq ft or open land)</option>
-                </select>
-              </div>
-            </div>
-          </form>
-        </div>
-
-        <!-- Recommendation Output Card -->
-        <div class="col-lg-6">
-          <div class="card p-4 rounded-4 text-white" id="quizResultCard" style="background:linear-gradient(135deg,#072419 0%,#0D3B2A 60%,#0A291D 100%);border:1px solid rgba(255,255,255,0.15);box-shadow:0 16px 40px rgba(0,0,0,0.25)">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="badge" id="quizBadge" style="background:var(--sv-gold);color:#071912;font-weight:800">ILLUSTRATIVE CONCEPT</span>
-              <span class="text-white-50 small"><i class="bi bi-stars text-warning me-1"></i>Tailored Match</span>
-            </div>
-            <h4 class="fw-bold text-white mb-2" id="quizTitle" style="font-family:'Syne',sans-serif">SuryaVayu On-Grid Rooftop Solar</h4>
-            <div class="p-2 px-3 rounded-3 mb-3" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1)">
-              <div class="d-flex justify-content-between text-white-75 small">
-                <span>Illustrative capacity range: <strong class="text-white" id="quizCap">3 kW to 5 kW</strong></span>
-                <span class="text-success fw-bold" id="quizSubBadge"><i class="bi bi-check-circle-fill me-1"></i>Check household eligibility</span>
-              </div>
-            </div>
-            <p class="text-white-75 small mb-3" id="quizReason" style="line-height:1.6">
-              Preliminary concept only. Use the calculator with explicit assumptions, then obtain a site assessment and written quotation; subsidy and savings are conditional.
-            </p>
-            <div class="d-flex gap-2">
-              <a href="pages/booking.html" class="btn btn-warning btn-sm fw-bold px-3 py-2 flex-grow-1 text-center">
-                Book Audit for This System →
-              </a>
-              <a href="pages/calculator.html" class="btn btn-outline-light btn-sm px-3 py-2">
-                Calculate ROI
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     HOW SOLAR WORKS WITH SURYAVAYU & INSTALLATION PROCESS VIDEO
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<section class="py-5" style="background:#071912;color:#FFFFFF">
-  <div class="container py-4">
-    <div class="text-center mb-5" style="max-width:760px;margin:0 auto">
-      <span class="section-badge badge-amber"><i class="bi bi-play-circle-fill me-1"></i>ENGINEERING TRANSPARENCY</span>
-      <h2 class="section-title text-white mb-2">How Solar Works With SuryaVayu</h2>
-      <p class="text-white-75">Illustrative stock imagery explains possible installation tasks. It does not show completed SuryaVayu work or a verified hardware integration.</p>
-    </div>
-
-    <!-- Video Showcase Component -->
-    <div class="row align-items-center gx-lg-5 gy-5 mb-5">
-      <div class="col-lg-7">
-        <div class="video-player-wrap">
-          <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1200&q=85" alt="Illustrative stock photograph of solar installation" class="video-poster-img" id="videoPoster"/>
-          <div class="video-play-btn" onclick="toggleInstallationVideo()">
-            <i class="bi bi-play-fill"></i>
-          </div>
-          <!-- Video Chapters -->
-          <div class="position-absolute bottom-0 start-0 w-100 p-3 d-flex gap-2 flex-wrap" style="background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,0.85) 100%)">
-            <button class="video-chapter-pill active" onclick="setVideoChapter('survey')">1. Laser Survey</button>
-            <button class="video-chapter-pill" onclick="setVideoChapter('mounting')">2. Module Mounting</button>
-            <button class="video-chapter-pill" onclick="setVideoChapter('inverter')">3. Inverter Wiring</button>
-            <button class="video-chapter-pill" onclick="setVideoChapter('meter')">4. Net-Metering</button>
-          </div>
-        </div>
-        <p class="text-center text-white-50 small mt-2">
-          <i class="bi bi-info-circle me-1"></i>Illustrative stock imagery &bull; No installation video supplied
-        </p>
-      </div>
-
-      <div class="col-lg-5">
-        <h4 class="fw-bold text-white mb-3" id="videoChapterTitle">Precision Rooftop Laser Survey</h4>
-        <p class="text-white-75 small mb-4" id="videoChapterDesc">
-          A qualified operator must measure roof orientation, shading and structural constraints. This software records observations; it does not certify engineering suitability.
-        </p>
-
-        <div class="d-flex flex-column gap-3">
-          <div class="d-flex align-items-start gap-3 p-3 rounded-3" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1)">
-            <i class="bi bi-shield-check text-warning fs-4"></i>
-            <div>
-              <strong class="d-block text-white small">Structural assessment required</strong>
-              <span class="text-white-50" style="font-size:0.75rem">The installer must select mounting details and verify structural and waterproofing requirements.</span>
-            </div>
-          </div>
-          <div class="d-flex align-items-start gap-3 p-3 rounded-3" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1)">
-            <i class="bi bi-cpu text-info fs-4"></i>
-            <div>
-              <strong class="d-block text-white small">Hardware setup required</strong>
-              <span class="text-white-50" style="font-size:0.75rem">Actual telemetry requires compatible hardware, commissioning and verified incoming measurements.</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 11-Step Engineering Process Workflow -->
-    <div class="text-center mb-4 pt-3">
-      <h5 class="fw-bold text-white mb-2">Illustrative installation and service checklist</h5>
-      <p class="text-white-50 small">The operator must verify applicable standards and complete physical work outside this pilot. These stages do not certify compliance.</p>
-    </div>
-
-    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-warning fw-bold small">01</div>
-          <strong class="d-block text-white small mt-1">Request consultation</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Need analysis</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-warning fw-bold small">02</div>
-          <strong class="d-block text-white small mt-1">Bill Analysis</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Tariff sizing</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-warning fw-bold small">03</div>
-          <strong class="d-block text-white small mt-1">Rooftop Survey</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Shadow mapping</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-warning fw-bold small">04</div>
-          <strong class="d-block text-white small mt-1">Solar Design</strong>
-          <span class="text-white-50" style="font-size:0.7rem">External design document</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-warning fw-bold small">05</div>
-          <strong class="d-block text-white small mt-1">Quotation</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Turnkey Pricing</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-warning fw-bold small">06</div>
-          <strong class="d-block text-white small mt-1">Customer Approval</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Agreement &amp; EMI</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-success fw-bold small">07</div>
-          <strong class="d-block text-white small mt-1">Subsidy Filing</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Official portal confirmation</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-success fw-bold small">08</div>
-          <strong class="d-block text-white small mt-1">Installation</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Operator-selected equipment</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-info fw-bold small">09</div>
-          <strong class="d-block text-white small mt-1">Commissioning</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Net Meter Sync</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-info fw-bold small">10</div>
-          <strong class="d-block text-white small mt-1">IoT Monitoring</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Recorded data when available</span>
-        </div>
-      </div>
-      <div class="col text-center p-2">
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1)">
-          <div class="text-warning fw-bold small">11</div>
-          <strong class="d-block text-white small mt-1">Maintenance</strong>
-          <span class="text-white-50" style="font-size:0.7rem">Operator service terms</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     SOLAR PLANS & PRICING
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<section class="solar-pricing-section py-5">
-  <div class="container py-4">
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-5">
+<section class="hv-sec" style="padding-top:12px">
+  <div class="hv-wrap">
+    <div class="hv-calc-banner">
       <div>
-        <span class="section-badge badge-amber">STANDARDIZED PACKAGES</span>
-        <h2 class="section-title mb-2">Transparent Solar System Packages</h2>
-        <p class="text-muted mb-0" style="max-width:640px">Illustrative capacity concepts only. Hardware, installation, taxes, service scope and pricing require an operator’s written quotation.</p>
+        <h3>See your savings before you buy</h3>
+        <p>Use the solar calculator. It shows units, subsidy, EMI and years to pay back.</p>
       </div>
-      <a href="pages/calculator.html" class="btn btn-primary fw-bold px-4 py-2">
-        <i class="bi bi-sliders me-1"></i>Compare Savings in Calculator
-      </a>
-    </div>
-
-    <div class="row g-4">
-      <!-- PLAN 1 -->
-      <div class="col-md-4">
-        <article class="solar-plan-card">
-          <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?w=900&q=85" alt="Starter 1kW rooftop solar setup" class="solar-plan-img" style="height:190px;object-fit:cover" loading="lazy"/>
-          <div class="p-4 d-flex flex-column justify-content-between flex-grow-1">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <h3 class="h5 fw-bold mb-0">Starter Residence</h3>
-                <span class="plan-tag">1 kW Array</span>
-              </div>
-              <p class="text-muted small mb-3">Ideal for 1-2 BHK apartments and homes with basic lighting, refrigeration, and fan load.</p>
-              <div class="plan-price mb-1">Quote required <small class="text-muted fw-normal" style="font-size:0.85rem">from operator</small></div>
-              <div class="text-success small fw-bold mb-3"><i class="bi bi-check-circle-fill me-1"></i>Household CFA subject to eligibility*</div>
-              <ul class="plan-list small mb-4">
-                <li>Mono PERC High-Efficiency PV</li>
-                <li>Single-Phase Smart Grid Inverter</li>
-                <li>Structural design required</li>
-                <li>Telemetry requires verified setup</li>
-              </ul>
-            </div>
-            <a href="pages/booking.html" class="btn btn-outline-success w-100 fw-bold">Select Starter Plan</a>
-          </div>
-        </article>
-      </div>
-
-      <!-- PLAN 2 (FEATURED) -->
-      <div class="col-md-4">
-        <article class="solar-plan-card featured-plan">
-          <div class="featured-ribbon">ILLUSTRATIVE</div>
-          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=85" alt="Family Saver 3kW rooftop solar setup" class="solar-plan-img" style="height:190px;object-fit:cover" loading="lazy"/>
-          <div class="p-4 d-flex flex-column justify-content-between flex-grow-1">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <h3 class="h5 fw-bold mb-0">Family Saver Plus</h3>
-                <span class="plan-tag" style="background:#FEF3C7;color:#92400E;border-color:rgba(245,158,11,0.3)">3 kW Array</span>
-              </div>
-              <p class="text-muted small mb-3">The sweet spot for independent homes and villas running 1-2 ACs and water heating.</p>
-              <div class="plan-price mb-1">Quote required <small class="text-muted fw-normal" style="font-size:0.85rem">from operator</small></div>
-              <div class="text-success small fw-bold mb-3"><i class="bi bi-check-circle-fill me-1"></i>Eligible for Up to Check household eligibility*</div>
-              <ul class="plan-list small mb-4">
-                <li>Panel specification requires site design</li>
-                <li>Dual MPPT Smart Inverter with WiFi</li>
-                <li>Elevated GI Hot-Dip Rooftop Structure</li>
-                <li>Service scope agreed with operator</li>
-              </ul>
-            </div>
-            <a href="pages/booking.html" class="btn btn-warning w-100 fw-bold shadow-sm">
-              <i class="bi bi-lightning-charge-fill me-1"></i>Request Site Survey
-            </a>
-          </div>
-        </article>
-      </div>
-
-      <!-- PLAN 3 -->
-      <div class="col-md-4">
-        <article class="solar-plan-card">
-          <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=900&q=85" alt="Business Pro 5kW solar installation" class="solar-plan-img" style="height:190px;object-fit:cover" loading="lazy"/>
-          <div class="p-4 d-flex flex-column justify-content-between flex-grow-1">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <h3 class="h5 fw-bold mb-0">Commercial Enterprise</h3>
-                <span class="plan-tag">5 kW to 10 kW</span>
-              </div>
-              <p class="text-muted small mb-3">Engineered for clinics, schools, offices, and commercial establishments seeking high day-load offset.</p>
-              <div class="plan-price mb-1">Quote required <small class="text-muted fw-normal" style="font-size:0.85rem">from operator</small></div>
-              <div class="text-primary small fw-bold mb-3"><i class="bi bi-shield-check me-1"></i>Tax treatment requires professional advice</div>
-              <ul class="plan-list small mb-4">
-                <li>High-Wattage Mono Half-Cut Modules</li>
-                <li>Three-Phase Industrial Grade Inverter</li>
-                <li>Remote Power Management & Telemetry</li>
-                <li>Loan and maintenance terms agreed externally</li>
-              </ul>
-            </div>
-            <a href="pages/booking.html" class="btn btn-outline-success w-100 fw-bold">Talk to Energy Consultant</a>
-          </div>
-        </article>
-      </div>
-    </div>
-    
-    <div class="p-3 rounded-3 mt-4" style="background:rgba(5,150,105,0.06);border:1px solid rgba(5,150,105,0.18)">
-      <p class="small text-muted mb-0">
-        <strong class="text-dark"><i class="bi bi-info-circle-fill text-success me-1"></i>Subsidy Notice:</strong> PM Surya Ghar Muft Bijli Yojana provides up to ₹78,000 direct benefit transfer (DBT). Eligibility, capacity, documentation and official approval conditions apply. A visit report is not DISCOM or government approval.
-      </p>
+      <a href="pages/calculator.html" class="hv-btn hv-btn-gold">Open solar calculator &rarr;</a>
     </div>
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     WHY CHOOSE SURYAVAYU — Engineering Standards
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<section class="py-5" style="background:var(--sv-bg)">
-  <div class="container py-4">
-    <div class="row align-items-center gx-lg-5 gy-5">
-      <div class="col-lg-6">
-        <span class="section-badge">THE ENGINEERING STANDARD</span>
-        <h2 class="section-title mb-3">Plan and track work with SuryaVayu</h2>
-        <p class="text-muted mb-4">This pilot supports one company’s customer records, site visits and service tracking. The operator confirms its credentials, service area and installation capabilities.</p>
-
-        <div class="d-flex flex-column gap-3">
-          <div class="d-flex gap-3 align-items-start p-3 rounded-3 bg-white border">
-            <div class="p-2 rounded-3 text-success flex-shrink-0" style="background:var(--sv-green-soft)">
-              <i class="bi bi-shield-check fs-4"></i>
-            </div>
-            <div>
-              <strong class="d-block mb-1">Equipment verification</strong>
-              <span class="text-muted small">Confirm model specifications, certifications and manufacturer warranty directly with the supplier.</span>
-            </div>
-          </div>
-
-          <div class="d-flex gap-3 align-items-start p-3 rounded-3 bg-white border">
-            <div class="p-2 rounded-3 text-warning flex-shrink-0" style="background:var(--sv-gold-soft)">
-              <i class="bi bi-file-earmark-check-fill fs-4"></i>
-            </div>
-            <div>
-              <strong class="d-block mb-1">Local subsidy assistance records</strong>
-              <span class="text-muted small">Staff can record assistance stages. Official submission, approval and disbursal require separate portal evidence.</span>
-            </div>
-          </div>
-
-          <div class="d-flex gap-3 align-items-start p-3 rounded-3 bg-white border">
-            <div class="p-2 rounded-3 text-info flex-shrink-0" style="background:var(--sv-wind-soft)">
-              <i class="bi bi-wrench-adjustable-circle-fill fs-4"></i>
-            </div>
-            <div>
-              <strong class="d-block mb-1">Proactive IoT Telemetry & Field Engineers</strong>
-              <span class="text-muted small">Recorded solar readings can support configured performance alerts. Service requests and dispatch require staff action; dirt detection is not verified.</span>
-            </div>
-          </div>
-        </div>
-
-        <a href="pages/booking.html" class="btn btn-primary mt-4 px-4 py-3 fw-bold">
-          <span>Request a site visit</span>
-          <i class="bi bi-arrow-right"></i>
-        </a>
-      </div>
-
-      <div class="col-lg-6">
-        <div class="row g-3">
-          <div class="col-6">
-            <div class="card p-4 text-center h-100" style="background:#E8F8EF;border:1px solid rgba(16,185,129,0.25)">
-              <div class="stat-num text-success">Not published</div>
-              <div class="fw-bold mt-2 text-dark">Service area</div>
-              <div class="text-muted small mt-1">Operator to confirm</div>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="card p-4 text-center h-100" style="background:#FEF3DC;border:1px solid rgba(245,158,11,0.25)">
-              <div class="stat-num text-warning-emphasis">Not published</div>
-              <div class="fw-bold mt-2 text-dark">Operator experience</div>
-              <div class="text-muted small mt-1">Operator to confirm</div>
-            </div>
-          </div>
-          <div class="col-12">
-            <div class="card p-4 text-center" style="background:linear-gradient(135deg,#062419 0%,#0F3E2B 100%);color:white;border:none">
-              <div class="stat-num" style="color:var(--sv-gold)">Not published</div>
-              <div class="fw-bold text-white mt-1">Verified savings not published</div>
-              <div class="text-white-50 small mt-1">Savings require actual consumption, tariff and generation records</div>
-            </div>
-          </div>
-        </div>
+<section class="hv-audit" id="free-audit">
+  <div class="hv-wrap">
+    <div class="hv-audit-card">
+      <h3>Request a free energy audit</h3>
+      <p>Send an enquiry for the operating company to review. The audit form is public and no payment is needed.</p>
+      <div class="hv-audit-grid">
+        <div><label for="leadName" data-lang="fullName">Full Name *</label><input id="leadName" type="text" maxlength="60" autocomplete="name" placeholder="Enter your full name" data-lang="fullName"/><div class="invalid-feedback d-block text-danger small mt-1" id="err-leadName"></div></div>
+        <div><label for="leadPhone" data-lang="mobileNumber">Mobile Number *</label><input id="leadPhone" type="tel" maxlength="10" minlength="10" inputmode="tel" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="normalizeLeadPhoneInput(this)" data-lang="mobileNumber"/><div class="invalid-feedback d-block text-danger small mt-1" id="err-leadPhone"></div></div>
+        <div><label for="leadEmail" data-lang="email">Email Address (Optional)</label><input id="leadEmail" type="email" maxlength="150" autocomplete="email" placeholder="you@domain.com"/><div class="invalid-feedback d-block text-danger small mt-1" id="err-leadEmail"></div></div>
+        <div><label for="leadState" data-lang="state">State / Region</label><select id="leadState"><option value="Gujarat" selected>Gujarat</option><option value="Maharashtra">Maharashtra</option><option value="Rajasthan">Rajasthan</option><option value="Uttar Pradesh">Uttar Pradesh</option><option value="Karnataka">Karnataka</option><option value="Madhya Pradesh">Madhya Pradesh</option><option value="Delhi NCR">Delhi NCR</option></select></div>
+        <div class="full"><button type="button" class="hv-btn hv-btn-gold" style="width:100%;padding:11px" id="leadSubmitBtn" onclick="submitLead()"><i class="bi bi-send-fill"></i>Send Energy Enquiry &rarr;</button></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     FREE ENERGY AUDIT / LEAD CAPTURE FORM
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<section class="py-5" style="background:linear-gradient(135deg,#071912 0%,#0F2D20 100%);position:relative;overflow:hidden">
-  <div class="container py-4" style="max-width:680px">
-    <div class="text-center mb-4">
-      <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-2">ZERO RISK · ZERO OBLIGATION</span>
-      <h2 class="section-title text-white mb-2">Request an Energy Consultation</h2>
-      <p class="text-white-50 small">Send an enquiry for the operating company to review. Response time, fees and available services must be confirmed by the operator.</p>
-    </div>
-
-    <div class="card p-4 p-md-5" style="border-radius:24px;background:#FFFFFF;box-shadow:0 24px 70px rgba(0,0,0,0.35)">
-      <div class="mb-3">
-        <label class="form-label" data-lang="fullName">Full Name *</label>
-        <div class="input-group">
-          <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person-fill"></i></span>
-          <input class="form-control border-start-0" id="leadName" type="text" maxlength="60" autocomplete="name" placeholder="Enter your full name" data-lang="fullName"/>
-        </div>
-        <div class="invalid-feedback d-block text-danger small mt-1" id="err-leadName"></div>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label" data-lang="mobileNumber">Mobile Number *</label>
-        <div class="input-group">
-          <span class="input-group-text bg-light text-muted border-end-0">🇮🇳 +91</span>
-          <input class="form-control border-start-0" id="leadPhone" type="tel" maxlength="10" minlength="10" inputmode="tel" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="normalizeLeadPhoneInput(this)" data-lang="mobileNumber"/>
-        </div>
-        <div class="invalid-feedback d-block text-danger small mt-1" id="err-leadPhone"></div>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label" data-lang="email">Email Address <span class="text-muted fw-normal">(Optional)</span></label>
-        <div class="input-group">
-          <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope-fill"></i></span>
-          <input class="form-control border-start-0" id="leadEmail" type="email" maxlength="150" autocomplete="email" placeholder="you@domain.com"/>
-        </div>
-        <div class="invalid-feedback d-block text-danger small mt-1" id="err-leadEmail"></div>
-      </div>
-
-      <div class="mb-4">
-        <label class="form-label" data-lang="state">State / Region</label>
-        <div class="input-group">
-          <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-geo-alt-fill"></i></span>
-          <select class="form-select border-start-0" id="leadState">
-            <option value="Gujarat" selected>Gujarat</option>
-            <option value="Maharashtra">Maharashtra</option>
-            <option value="Rajasthan">Rajasthan</option>
-            <option value="Uttar Pradesh">Uttar Pradesh</option>
-            <option value="Karnataka">Karnataka</option>
-            <option value="Madhya Pradesh">Madhya Pradesh</option>
-            <option value="Delhi NCR">Delhi NCR</option>
-          </select>
-        </div>
-      </div>
-
-      <button class="btn btn-warning w-100 py-3 fw-bold fs-6 shadow-sm" id="leadSubmitBtn" onclick="submitLead()">
-        <i class="bi bi-send-fill me-2"></i>Send Energy Enquiry →
-      </button>
-
-      <div class="d-flex align-items-center justify-content-center gap-2 text-muted small mt-3">
-        <i class="bi bi-lock-fill text-success"></i>
-        <span>Your enquiry is stored for authorized company staff. The operator confirms contact and service arrangements.</span>
-      </div>
-    </div>
-  </div>
-</section>
-
+<!-- Hidden compatibility block: keeps existing telemetry IDs and stage/quiz hooks available. -->
+<div id="legacyHome" hidden style="display:none" aria-hidden="true">
+  <span id="iotPower">Not measured</span><span id="iotEnergyToday">Not measured</span><span id="iotConsumption">Not measured</span><span id="iotBattery">Not measured</span><span id="iotExport">Not measured</span><span id="iotSavingsToday">Not calculated</span><span id="iotModeBadge"></span>
+  <span class="stat-num">Not published</span><span class="stat-num">Not published</span><span class="stat-num">Not published</span>
+  <span id="dayGreeting"></span><span id="daySubtitle"></span><span id="dayBadge"></span>
+  <div class="journey-step"></div>
+  <span id="osStageBadge"></span><span id="osStageMeta"></span><span id="osStageTitle"></span><span id="osStageDesc"></span><span id="osStageActions"></span><span id="osStageIcon"></span><span id="osStageIconBox"></span>
+  <select id="quizProperty"><option value="home">home</option></select><select id="quizBill"><option value="5000">5000</option></select><select id="quizPowerCuts"><option value="low">low</option></select><select id="quizBackup"><option value="no">no</option></select><select id="quizRoof"><option value="medium">medium</option></select>
+  <span id="quizTitle"></span><span id="quizBadge"></span><span id="quizReason"></span><span id="quizCap"></span><span id="quizSubBadge"></span>
+  <span id="videoChapterTitle"></span><span id="videoChapterDesc"></span><span id="videoPoster"></span>
+</div>
 </main>
 
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     ENTERPRISE FOOTER
-     ═══════════════════════════════════════════════════════════════════════════ -->
-<footer class="py-5" style="background:#061710;border-top:1px solid rgba(255,255,255,0.08)">
-  <div class="container">
-    <div class="row g-4 mb-4">
-      <div class="col-lg-4">
-        <div class="d-flex align-items-center gap-2 mb-3">
-          <span class="sv-navbar-logo-badge" style="width:34px;height:34px">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-              <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
-              <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
-            </svg>
-          </span>
-          <span class="text-white fw-bold" style="font-family:'Syne',sans-serif;font-size:1.15rem;letter-spacing:-0.02em">SURYAVAYU</span>
-        </div>
-        <p class="text-white-50 small mb-3" style="line-height:1.6">
-          Software for a controlled single-company solar business pilot. Wind operations and physical hardware delivery are not implemented by this application.
-        </p>
-        <div class="d-flex gap-2">
-          <span class="badge text-wrap" style="background:rgba(255,255,255,0.08);color:#A7F3D0;border:1px solid rgba(255,255,255,0.12)">Credentials: operator confirms</span>
-          <span class="badge text-wrap" style="background:rgba(255,255,255,0.08);color:#FDE68A;border:1px solid rgba(255,255,255,0.12)">Certification: operator confirms</span>
-        </div>
+<footer class="hv-footer">
+  <div class="hv-wrap">
+    <div class="hv-footer-top">
+      <div>
+        <a href="index.html" class="hv-brand" style="font-size:1.05rem"><span class="hv-logo" style="width:28px;height:28px"></span>SuryaVayu</a>
+        <p class="fnote">Wind operations are not implemented by this application. Illustrative stock imagery does not show completed SuryaVayu work or verified hardware. Operator credentials, service area and warranty terms require confirmation.</p>
       </div>
-
-      <div class="col-6 col-lg-2">
-        <h6 class="text-white fw-bold text-uppercase mb-3" style="font-size:0.75rem;letter-spacing:0.08em">Solutions</h6>
-        <ul class="list-unstyled">
-          <li><a href="pages/booking.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">Rooftop Solar PV</a></li>
-          <li><a href="pages/booking.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">Micro Wind Turbine</a></li>
-          <li><a href="pages/booking.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">Hybrid Micro-Grid</a></li>
-          <li><a href="pages/service.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">Annual O&M Service</a></li>
-        </ul>
-      </div>
-
-      <div class="col-6 col-lg-2">
-        <h6 class="text-white fw-bold text-uppercase mb-3" style="font-size:0.75rem;letter-spacing:0.08em">Government Schemes</h6>
-        <ul class="list-unstyled">
-          <li><a href="pages/subsidy.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">PM Surya Ghar Yojana</a></li>
-          <li><a href="pages/subsidy.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">GEDA State Subsidy</a></li>
-          <li><a href="pages/subsidy.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">Net Metering Guide</a></li>
-          <li><a href="pages/calculator.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">Tariff & Payback</a></li>
-        </ul>
-      </div>
-
-      <div class="col-6 col-lg-2">
-        <h6 class="text-white fw-bold text-uppercase mb-3" style="font-size:0.75rem;letter-spacing:0.08em">Platform</h6>
-        <ul class="list-unstyled">
-          <li><a href="pages/calculator.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">Solar Calculator</a></li>
-          <li><a href="pages/emi.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">EMI & Loan Options</a></li>
-          <li><a href="pages/login.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">Customer Portal</a></li>
-          <li><a href="pages/login.html" class="text-white-50 small text-decoration-none d-block mb-2 hover-light">Staff Login</a></li>
-        </ul>
-      </div>
-
-      <div class="col-6 col-lg-2">
-        <h6 class="text-white fw-bold text-uppercase mb-3" style="font-size:0.75rem;letter-spacing:0.08em">Helpline</h6>
-        <ul class="list-unstyled text-white-50 small">
-          <li class="mb-2"><i class="bi bi-telephone-fill text-warning me-1"></i>Contact: operator to configure</li>
-          <li class="mb-2"><i class="bi bi-whatsapp text-success me-1"></i>Messaging: operator to configure</li>
-          <li class="mb-2"><i class="bi bi-envelope-fill text-info me-1"></i>Email: operator to configure</li>
-          <li class="mb-1 text-white-50" style="font-size:0.72rem">Support hours: operator to confirm</li>
-        </ul>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <a href="#how">How it works</a><a href="#packages">Packages</a><a href="pages/calculator.html">Calculator</a><a href="pages/booking.html">Book a site visit</a><a href="pages/login.html">Sign in</a><a href="#free-audit">Free audit</a>
       </div>
     </div>
-
-    <hr style="border-color:rgba(255,255,255,0.08)"/>
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 text-white-50 small pt-2">
-      <div>© 2026 SuryaVayu software · All Rights Reserved.</div>
-      <div class="d-flex gap-3">
-        <a href="pages/subsidy.html" class="text-white-50 text-decoration-none">PM Surya Ghar Portal</a>
-        <span>·</span>
-        <a href="pages/service.html" class="text-white-50 text-decoration-none">Engineering Support</a>
-      </div>
+    <div class="hv-footer-bottom">
+      <span>&copy; 2026 SuryaVayu software &middot; All Rights Reserved.</span>
+      <span>Ahmedabad &middot; Gujarat &middot; India</span>
     </div>
   </div>
 </footer>
 
-<!-- Toast Container -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
-</div>
-
+<script>
+function goSolarPlan(event){
+  if(event)event.preventDefault();
+  const billEl=document.getElementById('homeBill');
+  const propEl=document.getElementById('homeProperty');
+  let bill=Math.round(Number(billEl?.value)||0);
+  if(!Number.isFinite(bill)||bill<500){showToast('Enter a valid monthly bill.','warning');billEl?.focus();return false;}
+  bill=Math.min(100000,Math.max(500,bill));
+  const property=propEl?.value||'Home';
+  window.location.href='pages/calculator.html?bill='+encodeURIComponent(bill)+'&property='+encodeURIComponent(property);
+  return false;
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/main.js"></script>
 <script>

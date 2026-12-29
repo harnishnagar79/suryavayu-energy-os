@@ -675,6 +675,20 @@
 
   $('printEstimate')?.addEventListener('click', () => window.print());
 
+  // Prefill from the home page "Check your bill, see your plan" card.
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('bill')) {
+      const bill = Number(params.get('bill'));
+      if (Number.isFinite(bill) && $('calcBill')) $('calcBill').value = Math.min(35000, Math.max(1000, Math.round(bill / 500) * 500));
+    }
+    if (params.has('property') && $('calcProperty')) {
+      const wanted = String(params.get('property') || '').toLowerCase();
+      const match = [...$('calcProperty').options].find(o => o.value.toLowerCase() === wanted || o.textContent.toLowerCase().includes(wanted));
+      if (match) $('calcProperty').value = match.value;
+    }
+  } catch (_) {}
+
   calculate();
 })();
 </script>
