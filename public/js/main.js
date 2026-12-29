@@ -228,7 +228,7 @@ window.addEventListener('error', event => {
 // ── LANGUAGE SYSTEM ───────────────────────────
 const LANG = {
   en: {
-    home:'Home', calculator:'Calculator', subsidy:'Subsidy', booking:'Book Visit', emi:'EMI/Pay', service:'Service', support:'Support',
+    home:'Home', calculator:'Calculator', packages:'Packages', monitoring:'Monitoring', process:'Process', subsidy:'Subsidy', booking:'Book Visit', emi:'EMI/Pay', service:'Service', support:'Support',
     login:'Login', logout:'Logout', admin:'Admin', dashboard:'Dashboard', freeQuote:'Free Quote',
     getFreeAudit:'Get Free Audit', fullName:'Full Name', mobileNumber:'Mobile Number', email:'Email', state:'State',
     submit:'Submit', bookVisit:'Book a Free Visit', bookService:'Book Service', requestType:'Request Type',
@@ -238,7 +238,7 @@ const LANG = {
     required:'Required', enterValidPhone:'Enter a valid 10-digit mobile number', enterValidEmail:'Enter a valid email address'
   },
   hi: {
-    home:'होम', calculator:'कैलकुलेटर', subsidy:'सब्सिडी', booking:'बुकिंग', emi:'EMI', service:'सर्विस', support:'सपोर्ट',
+    home:'होम', calculator:'कैलकुलेटर', packages:'पैकेज', monitoring:'मॉनिटरिंग', process:'प्रक्रिया', subsidy:'सब्सिडी', booking:'बुकिंग', emi:'EMI', service:'सर्विस', support:'सपोर्ट',
     login:'लॉगिन', logout:'लॉगआउट', admin:'एडमिन', dashboard:'डैशबोर्ड', freeQuote:'मुफ्त कोटेशन',
     getFreeAudit:'मुफ्त ऑडिट पाएं', fullName:'पूरा नाम', mobileNumber:'मोबाइल नंबर', email:'ईमेल', state:'राज्य',
     submit:'सबमिट करें', bookVisit:'मुफ्त विज़िट बुक करें', bookService:'सर्विस बुक करें', requestType:'अनुरोध प्रकार',
@@ -248,7 +248,7 @@ const LANG = {
     required:'आवश्यक', enterValidPhone:'एक वैध 10-अंकीय मोबाइल नंबर दर्ज करें', enterValidEmail:'एक वैध ईमेल पता दर्ज करें'
   },
   gu: {
-    home:'હોમ', calculator:'કેલ્ક્યુ.', subsidy:'સબ્સિડી', booking:'બુકિંગ', emi:'EMI', service:'સર્વિસ', support:'સપોર્ટ',
+    home:'હોમ', calculator:'કેલ્ક્યુ.', packages:'પેકેજ', monitoring:'મોનિટરિંગ', process:'પ્રક્રિયા', subsidy:'સબસિડી', booking:'બુકિંગ', emi:'EMI', service:'સર્વિસ', support:'સપોર્ટ',
     login:'લૉગિન', logout:'સાઇન આઉટ', admin:'એડ્મિન', dashboard:'ડેશબોર્ડ', freeQuote:'મફત ભાવ',
     getFreeAudit:'મફત ઓડિટ મેળવો', fullName:'પૂરું નામ', mobileNumber:'મોબાઇલ નંબર', email:'ઇમેઇલ', state:'રાજ્ય',
     submit:'સબમિટ કરો', bookVisit:'મફત મુલાકાત બુક કરો', bookService:'સર્વિસ બુક કરો', requestType:'વિનંતી પ્રકાર',

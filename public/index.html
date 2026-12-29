@@ -3,260 +3,645 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>SuryaVayu Energy — Next-Gen Solar & Wind Power Solutions India</title>
-<meta name="description" content="India's leading clean energy enterprise. High-efficiency solar rooftop, micro wind turbines, and hybrid energy systems with smart remote monitoring."/>
-<meta name="theme-color" content="#071912"/>
+<title>SuryaVayu Energy — Rooftop Solar for Gujarat Homes</title>
+<meta name="description" content="SuryaVayu helps Gujarat homes and businesses plan, install and monitor rooftop solar with PM Surya Ghar subsidy help, clear package prices and live panel monitoring."/>
+<meta name="theme-color" content="#06170f"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="css/style.css" rel="stylesheet"/>
-
 <style>
-  :root{--h-dark:#0b2b20;--h-dark2:#123e2d;--h-green:#0f8a5f;--h-green2:#0a6c4a;--h-gold:#f4a20f;--h-ink:#152019;--h-muted:#65726b;--h-line:#e6eee9;--h-soft:#f4f8f6}
-  body{background:#fff;color:var(--h-ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
-  .hv-wrap{max-width:1240px;margin:0 auto;padding:0 22px}
-  .hv-nav{background:var(--h-dark);color:#fff;padding:14px 0;position:sticky;top:0;z-index:1030;box-shadow:0 6px 24px rgba(0,0,0,.14)}
-  .hv-nav-in{display:flex;align-items:center;justify-content:space-between;gap:18px}
-  .hv-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
-  .hv-logo{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#f4a20f 70%);box-shadow:0 0 0 4px rgba(244,162,15,.18);display:inline-block}
-  .hv-links{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
-  .hv-links a{color:#cfe0d6;text-decoration:none;font-size:.84rem;font-weight:700}
-  .hv-links a:hover,.hv-links a.active{color:#f7b733}
-  .hv-nav-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .hv-nav-actions select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;font-size:.78rem;font-weight:700;padding:7px 8px}
-  .hv-nav-actions select option{color:#152019}
-  .hv-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;font-weight:800;font-size:.84rem;padding:10px 18px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:.15s}
-  .hv-btn-gold{background:var(--h-gold);color:#12241b;border-color:var(--h-gold)}
-  .hv-btn-gold:hover{background:#ffb52e;color:#12241b}
-  .hv-btn-outline{background:rgba(255,255,255,.05);color:#fff;border-color:rgba(255,255,255,.35)}
-  .hv-btn-outline:hover{background:rgba(255,255,255,.12);color:#fff}
-  .hv-btn-green{background:var(--h-green);color:#fff;border-color:var(--h-green)}
-  .hv-btn-green:hover{background:var(--h-green2);color:#fff}
-  .hv-btn-ghost{background:#f8fbf9;color:#0b6b4a;border:1px solid var(--h-line)}
-  .hv-btn-ghost:hover{background:#eaf5ef;color:#0b6b4a}
-  .hv-hero{background:linear-gradient(115deg,#082419 0%,#0e3b2b 62%,#14533a 100%);color:#fff;padding:44px 0 40px;overflow:hidden}
-  .hv-hero-grid{display:grid;grid-template-columns:1.1fr .85fr;gap:38px;align-items:center}
-  .hv-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(244,162,15,.12);border:1px solid rgba(244,162,15,.3);color:#f4b640;border-radius:50rem;padding:6px 13px;font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;margin-bottom:16px}
-  .hv-hero h1{font-size:3.05rem;line-height:1.06;font-weight:800;letter-spacing:-.045em;margin-bottom:16px}
-  .hv-hero h1 .gold{color:#f5b02a}
-  .hv-hero p.lead{color:#c8dbd0;font-size:.98rem;line-height:1.65;max-width:520px;margin-bottom:24px}
-  .hv-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
-  .hv-trust{display:flex;gap:20px;flex-wrap:wrap;color:#d7e8de;font-size:.78rem;font-weight:700}
-  .hv-trust span{display:inline-flex;align-items:center;gap:7px}
-  .hv-trust i{color:#38c28d}
-  .hv-bill-card{background:#fff;color:var(--h-ink);border-radius:18px;padding:24px;box-shadow:0 22px 60px rgba(0,0,0,.3)}
-  .hv-bill-card h3{font-size:1.12rem;font-weight:800;margin-bottom:3px;letter-spacing:-.02em}
-  .hv-bill-card .sub{color:var(--h-muted);font-size:.78rem;margin-bottom:16px}
-  .hv-bill-card label{font-size:.66rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#7a867f;margin-bottom:6px;display:block}
-  .hv-bill-card input,.hv-bill-card select{width:100%;border:1px solid #d9e4de;border-radius:10px;padding:10px 12px;font-size:.86rem;font-weight:600;margin-bottom:14px;background:#fff;color:#152019}
-  .hv-bill-card .hv-btn{width:100%;padding:11px 16px}
-  .hv-bill-card .note{font-size:.7rem;color:#89948e;margin:10px 0 0}
-  .hv-features{background:var(--h-soft);padding:28px 0}
-  .hv-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-  .hv-feature{background:#fff;border:1px solid var(--h-line);border-radius:14px;padding:17px}
-  .hv-feature .ico{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:10px}
-  .hv-feature h4{font-size:.86rem;font-weight:800;margin-bottom:5px}
-  .hv-feature p{font-size:.75rem;color:var(--h-muted);line-height:1.55;margin:0}
-  .hv-sec{padding:54px 0}
-  .hv-sec-head{text-align:center;max-width:680px;margin:0 auto 30px}
-  .hv-kicker{display:inline-block;font-size:.64rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0f8a5f;background:#e8f6ee;border:1px solid #cdebdc;border-radius:50rem;padding:5px 12px;margin-bottom:10px}
-  .hv-sec-head h2{font-size:2rem;font-weight:800;letter-spacing:-.035em;margin-bottom:6px}
-  .hv-sec-head p{color:var(--h-muted);font-size:.86rem;margin:0}
-  .hv-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-  .hv-step{background:var(--h-soft);border:1px solid var(--h-line);border-radius:14px;padding:18px}
-  .hv-step .num{width:27px;height:27px;border-radius:8px;background:#0f8a5f;color:#fff;font-size:.78rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
-  .hv-step h4{font-size:.88rem;font-weight:800;margin-bottom:5px}
-  .hv-step p{font-size:.75rem;color:var(--h-muted);line-height:1.55;margin:0}
-  .hv-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
-  .hv-plan{background:#fff;border:1px solid var(--h-line);border-radius:16px;padding:22px;position:relative;display:flex;flex-direction:column}
-  .hv-plan.popular{border:1.5px solid #13a06e;box-shadow:0 14px 34px rgba(15,138,95,.12)}
-  .hv-pop-tag{position:absolute;top:-11px;left:22px;background:var(--h-gold);color:#1b2b22;font-size:.6rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:50rem;padding:4px 10px}
-  .hv-plan h3{font-size:1rem;font-weight:800;margin-bottom:2px}
-  .hv-plan .kw{font-size:1.65rem;font-weight:800;letter-spacing:-.03em;color:#0d7c57;margin-bottom:12px}
-  .hv-plan .kw small{font-size:.7rem;color:var(--h-muted);font-weight:700;letter-spacing:0;margin-left:4px}
-  .hv-plan ul{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-direction:column;gap:8px;flex:1}
-  .hv-plan li{font-size:.77rem;color:#4d5c54;display:flex;gap:7px;align-items:flex-start;line-height:1.45}
-  .hv-plan li i{color:#12a16e;font-size:.78rem;margin-top:2px}
-  .hv-plan .hv-btn{width:100%}
-  .hv-calc-banner{background:linear-gradient(120deg,#09261b 0%,#12402e 100%);color:#fff;border-radius:16px;padding:24px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:6px}
-  .hv-calc-banner h3{font-size:1.28rem;font-weight:800;margin-bottom:4px;letter-spacing:-.02em}
-  .hv-calc-banner p{color:#b8cec1;font-size:.8rem;margin:0}
-  .hv-audit{padding:42px 0;background:var(--h-soft);border-top:1px solid var(--h-line)}
-  .hv-audit-card{background:#fff;border:1px solid var(--h-line);border-radius:16px;padding:24px;max-width:760px;margin:0 auto}
-  .hv-audit-card h3{font-size:1.1rem;font-weight:800;margin-bottom:4px}
-  .hv-audit-card p{font-size:.78rem;color:var(--h-muted);margin-bottom:16px}
-  .hv-audit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .hv-audit-grid .full{grid-column:1/-1}
-  .hv-audit label{font-size:.72rem;font-weight:800;margin-bottom:5px;display:block}
-  .hv-audit input,.hv-audit select{width:100%;border:1px solid #d9e4de;border-radius:9px;padding:9px 11px;font-size:.84rem}
-  .hv-footer{background:#071c14;color:#c3d4c9;padding:26px 0 18px;font-size:.76rem}
-  .hv-footer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.1)}
-  .hv-footer a{color:#c3d4c9;text-decoration:none}
-  .hv-footer a:hover{color:#fff}
-  .hv-footer .fnote{color:#8fa69a;font-size:.7rem;max-width:720px;line-height:1.55;margin-top:8px}
-  .hv-footer-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;color:#8fa69a;font-size:.7rem}
-  @media(max-width:991.98px){.hv-hero-grid{grid-template-columns:1fr}.hv-hero h1{font-size:2.3rem}.hv-feature-grid,.hv-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-plans{grid-template-columns:1fr}.hv-links{display:none}}
-  @media(max-width:575.98px){.hv-feature-grid,.hv-steps,.hv-audit-grid{grid-template-columns:1fr}.hv-hero h1{font-size:2rem}}
+  :root{
+    --sv-dark:#06170f;--sv-dark2:#0b2b20;--sv-green:#0F8A5F;--sv-green-dark:#0b6b4a;
+    --sv-gold:#F59E0B;--sv-ink:#122019;--sv-muted:#5d6c64;--sv-line:#e3ece7;--sv-soft:#f4f8f6;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{margin:0;background:#fff;color:var(--sv-ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.55;overflow-x:hidden}
+  img{max-width:100%;display:block}
+  a{text-decoration:none}
+  .sv-wrap{width:min(1200px,calc(100% - 40px));margin-inline:auto}
+
+  /* ── Top contact bar ── */
+  .sv-topbar{background:var(--sv-dark);color:#b9cbc1;font-size:.76rem;padding:8px 0;font-weight:600}
+  .sv-topbar-in{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .sv-topbar-left,.sv-topbar-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .sv-topbar a,.sv-topbar-right span{display:inline-flex;align-items:center;gap:6px;color:#d4e3da}
+  .sv-topbar a:hover{color:#fff}
+  .sv-topbar i{color:var(--sv-gold);font-size:.82rem}
+
+  /* ── White nav ── */
+  .sv-header{position:sticky;top:0;z-index:1030;background:#fff;border-bottom:1px solid var(--sv-line);box-shadow:0 4px 18px rgba(6,23,15,.05)}
+  .sv-nav-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0;flex-wrap:wrap}
+  .sv-brand{display:inline-flex;align-items:center;gap:9px;color:var(--sv-dark2);font-weight:800;font-size:1.16rem;letter-spacing:-.03em}
+  .sv-brand svg{width:38px;height:38px;flex:0 0 auto}
+  .sv-brand:hover{color:var(--sv-green)}
+  .sv-links{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .sv-links a{color:#2c3d34;font-size:.86rem;font-weight:700;position:relative;padding:4px 0;white-space:nowrap}
+  .sv-links a:hover,.sv-links a.active{color:var(--sv-green)}
+  .sv-links a.active::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--sv-gold);border-radius:2px}
+  .sv-nav-actions{display:flex;align-items:center;gap:12px}
+  .sv-signin{color:var(--sv-dark2);font-size:.84rem;font-weight:800;background:none;border:0;cursor:pointer;padding:8px 4px}
+  .sv-signin:hover{color:var(--sv-green)}
+
+  /* ── Buttons ── */
+  .sv-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;padding:12px 20px;font-size:.86rem;font-weight:800;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,background .15s ease,box-shadow .15s ease;line-height:1.2;text-align:center}
+  .sv-btn:hover{transform:translateY(-1px)}
+  .sv-btn-gold{background:var(--sv-gold);color:#1b2a22;box-shadow:0 10px 24px rgba(245,158,11,.3)}
+  .sv-btn-gold:hover{background:#fbb037;color:#1b2a22}
+  .sv-btn-green{background:var(--sv-green);color:#fff;box-shadow:0 8px 18px rgba(15,138,95,.22)}
+  .sv-btn-green:hover{background:var(--sv-green-dark);color:#fff}
+  .sv-btn-ghost{background:#f6faf8;color:var(--sv-green-dark);border-color:var(--sv-line)}
+  .sv-btn-ghost:hover{background:#eaf5ef;color:var(--sv-green-dark)}
+  .sv-btn-glass{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.36);backdrop-filter:blur(8px)}
+  .sv-btn-glass:hover{background:rgba(255,255,255,.18);color:#fff}
+  .sv-nav-actions .sv-btn{padding:10px 18px;border-radius:10px}
+  .sv-pill{display:inline-flex;align-items:center;gap:7px;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffd58a;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.42);border-radius:50rem;padding:7px 13px;margin-bottom:18px}
+  .sv-kicker{display:inline-block;font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sv-green);background:#e8f6ee;border:1px solid #cdebdc;border-radius:50rem;padding:5px 12px;margin-bottom:12px}
+
+  /* ── Hero ── */
+  .sv-hero{position:relative;min-height:640px;display:flex;align-items:center;background:#082419;color:#fff;overflow:hidden}
+  .sv-hero-bg{position:absolute;inset:0;background:url('img/home-hero.jpg') center 55%/cover no-repeat}
+  .sv-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,19,12,.96) 0%,rgba(5,24,16,.88) 34%,rgba(5,24,16,.55) 58%,rgba(5,24,16,.06) 100%)}
+  .sv-hero-in{position:relative;z-index:1;padding:74px 0}
+  .sv-hero-copy{max-width:640px}
+  .sv-hero h1{font-size:clamp(2.3rem,5vw,3.85rem);line-height:1.05;font-weight:800;letter-spacing:-.045em;margin:0 0 16px;color:#fff}
+  .sv-hero h1 span{color:var(--sv-gold)}
+  .sv-hero p{color:#c9dcd1;font-size:1rem;line-height:1.7;max-width:540px;margin:0 0 26px}
+  .sv-hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+  .sv-trust{list-style:none;margin:0;padding:0;display:flex;gap:20px;flex-wrap:wrap;color:#dfede5;font-size:.8rem;font-weight:700}
+  .sv-trust li{display:inline-flex;align-items:center;gap:7px}
+  .sv-trust i{color:#39d39a}
+
+  /* ── Stats strip ── */
+  .sv-stats{background:#fff;padding:26px 0 10px}
+  .sv-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .sv-stat{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--sv-line);border-radius:16px;padding:18px;background:#fff;box-shadow:0 10px 30px rgba(6,23,15,.05)}
+  .sv-stat-ico{width:42px;height:42px;border-radius:12px;background:#e9f6ef;color:var(--sv-green);display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;flex:0 0 auto}
+  .sv-stat strong{display:block;font-size:1.22rem;font-weight:800;letter-spacing:-.03em;color:var(--sv-dark2);line-height:1.15}
+  .sv-stat span{display:block;font-size:.76rem;color:var(--sv-muted);line-height:1.4;margin-top:3px}
+
+  /* ── Sections ── */
+  .sv-sec{padding:66px 0}
+  .sv-sec-soft{background:var(--sv-soft)}
+  .sv-sec-head{text-align:center;max-width:700px;margin:0 auto 36px}
+  .sv-sec-head h2{font-size:clamp(1.7rem,3vw,2.3rem);font-weight:800;letter-spacing:-.04em;margin:0 0 8px;color:var(--sv-dark2)}
+  .sv-sec-head p{color:var(--sv-muted);font-size:.9rem;line-height:1.65;margin:0}
+
+  /* ── Gallery ── */
+  .sv-gallery{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:200px 200px;gap:12px}
+  .sv-gal{position:relative;border-radius:16px;overflow:hidden;background:var(--sv-dark2);margin:0}
+  .sv-gal.big{grid-row:1/3;grid-column:1}
+  .sv-gal img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+  .sv-gal:hover img{transform:scale(1.04)}
+  .sv-gal::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(4,19,12,.84) 100%);pointer-events:none}
+  .sv-gal figcaption{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;color:#fff;font-size:.8rem;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+
+  /* ── Feature cards ── */
+  .sv-features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .sv-feature{background:#fff;border:1px solid var(--sv-line);border-radius:16px;padding:22px;box-shadow:0 8px 24px rgba(6,23,15,.04);transition:.2s}
+  .sv-feature:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(6,23,15,.08)}
+  .sv-feature .ico{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:14px}
+  .sv-feature h3{font-size:.98rem;font-weight:800;margin:0 0 6px;color:var(--sv-dark2)}
+  .sv-feature p{font-size:.8rem;color:var(--sv-muted);line-height:1.6;margin:0}
+
+  /* ── How it works ── */
+  .sv-how{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;align-items:center}
+  .sv-how-img{position:relative;border-radius:20px;overflow:hidden;min-height:420px;box-shadow:0 20px 50px rgba(6,23,15,.16);background:var(--sv-dark2)}
+  .sv-how-img img{width:100%;height:100%;min-height:420px;object-fit:cover}
+  .sv-how-tag{position:absolute;left:18px;bottom:18px;display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--sv-dark2);border-radius:12px;padding:11px 15px;font-size:.78rem;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.22)}
+  .sv-how-tag i{color:var(--sv-green);font-size:1rem}
+  .sv-how h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;letter-spacing:-.04em;margin:0 0 8px;color:var(--sv-dark2)}
+  .sv-how-intro{color:var(--sv-muted);font-size:.88rem;margin:0 0 22px}
+  .sv-steps{display:flex;flex-direction:column;gap:16px}
+  .sv-step{display:flex;gap:14px;align-items:flex-start}
+  .sv-step .num{flex:0 0 auto;width:36px;height:36px;border-radius:11px;background:#e9f6ef;color:var(--sv-green);font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:1px solid #cdebdc}
+  .sv-step h3{font-size:.96rem;font-weight:800;margin:0 0 3px;color:var(--sv-dark2)}
+  .sv-step p{font-size:.8rem;color:var(--sv-muted);line-height:1.55;margin:0}
+
+  /* ── Monitoring band + phone mockup ── */
+  .sv-monitor{background:radial-gradient(circle at 15% 20%,#123f2d 0%,#071c14 45%,#05150f 100%);color:#fff;padding:76px 0;overflow:hidden}
+  .sv-monitor-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}
+  .sv-phone-col{display:flex;flex-direction:column;align-items:center}
+  .sv-phone{width:312px;max-width:100%;border-radius:44px;border:8px solid #0a1a12;background:linear-gradient(160deg,#0f3a29 0%,#08251a 60%,#06190f 100%);box-shadow:0 34px 80px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.06);padding:34px 16px 18px;position:relative}
+  .sv-phone::before{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:92px;height:20px;border-radius:50rem;background:#0a1a12;z-index:2}
+  .sv-status{display:flex;justify-content:space-between;align-items:center;font-size:.66rem;font-weight:700;color:#d7e7de;padding:0 6px 12px}
+  .sv-status .icons{display:inline-flex;gap:5px;font-size:.72rem}
+  .sv-phone-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+  .sv-phone-head strong{font-size:.86rem;font-weight:800;color:#fff}
+  .sv-live{display:inline-flex;align-items:center;gap:5px;font-size:.56rem;font-weight:800;letter-spacing:.08em;color:#9df3c9;background:rgba(57,211,154,.14);border:1px solid rgba(57,211,154,.35);border-radius:50rem;padding:4px 9px}
+  .sv-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#39d39a;box-shadow:0 0 0 3px rgba(57,211,154,.18)}
+  .sv-gen-label{font-size:.68rem;color:#9fb9ab;font-weight:600;margin-bottom:2px}
+  .sv-gen-value{font-size:2.3rem;font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-bottom:8px;color:#fff}
+  .sv-gen-value small{font-size:.8rem;font-weight:700;color:#b7cfc0;letter-spacing:0;margin-left:4px}
+  .sv-up{display:inline-flex;align-items:center;gap:5px;font-size:.64rem;font-weight:700;color:#9df3c9;background:rgba(57,211,154,.12);border-radius:50rem;padding:5px 10px;margin-bottom:14px}
+  .sv-week-card{background:#fff;color:#13231b;border-radius:16px;padding:14px 14px 10px;box-shadow:0 10px 26px rgba(0,0,0,.2);margin-bottom:12px}
+  .sv-week-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+  .sv-week-top strong{font-size:.8rem;font-weight:800;display:block;color:#0b2b20}
+  .sv-week-top span{font-size:.62rem;color:#66756d;display:block}
+  .sv-week-total{text-align:right}
+  .sv-week-total strong{font-size:.92rem;font-weight:800;color:#0b2b20}
+  .sv-week-total span{font-size:.58rem;color:#7a8780;font-weight:600}
+  .sv-chart{width:100%;height:92px;display:block}
+  .sv-days{display:flex;justify-content:space-between;font-size:.56rem;color:#7c8a82;font-weight:700;padding:4px 2px 2px}
+  .sv-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .sv-tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 12px}
+  .sv-tile span{display:block;font-size:.6rem;color:#9fb9ab;font-weight:600;margin-bottom:3px}
+  .sv-tile strong{font-size:1rem;font-weight:800;color:#fff}
+  .sv-ok-card{display:flex;align-items:center;gap:10px;background:var(--sv-green);border-radius:14px;padding:12px 13px;color:#fff;box-shadow:0 12px 26px rgba(15,138,95,.35)}
+  .sv-ok-card i{font-size:1.2rem;flex:0 0 auto}
+  .sv-ok-card strong{display:block;font-size:.74rem;font-weight:800}
+  .sv-ok-card span{display:block;font-size:.6rem;color:#dcf5e9}
+  .sv-sample-note{margin:16px 0 0;font-size:.68rem;color:#93ab9e;text-align:center;max-width:312px;line-height:1.5}
+  .sv-monitor h2{font-size:clamp(1.8rem,3.4vw,2.5rem);font-weight:800;letter-spacing:-.04em;line-height:1.12;margin:0 0 12px;color:#fff}
+  .sv-monitor .lead{color:#bcd2c6;font-size:.94rem;line-height:1.7;max-width:520px;margin:0 0 22px}
+  .sv-ticks{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-direction:column;gap:12px}
+  .sv-ticks li{display:flex;gap:10px;align-items:flex-start;font-size:.86rem;font-weight:600;color:#e4f0e9}
+  .sv-ticks i{color:#39d39a;margin-top:2px}
+
+  /* ── Packages ── */
+  .sv-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+  .sv-plan{background:#fff;border:1px solid var(--sv-line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 10px 30px rgba(6,23,15,.05);transition:.2s}
+  .sv-plan:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(6,23,15,.1)}
+  .sv-plan.popular{border:2px solid var(--sv-green);box-shadow:0 18px 44px rgba(15,138,95,.15)}
+  .sv-plan-media{position:relative;height:160px;background:var(--sv-dark2)}
+  .sv-plan-media img{width:100%;height:100%;object-fit:cover}
+  .sv-pop-tag{position:absolute;top:12px;left:12px;background:var(--sv-gold);color:#1b2b22;font-size:.58rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;border-radius:50rem;padding:5px 10px;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+  .sv-plan-body{padding:20px;display:flex;flex-direction:column;flex:1}
+  .sv-plan h3{font-size:1.08rem;font-weight:800;margin:0 0 4px;letter-spacing:-.02em;color:var(--sv-dark2)}
+  .sv-plan h3 .kw{color:var(--sv-green)}
+  .sv-plan .tagline{font-size:.74rem;color:var(--sv-muted);margin:0 0 14px}
+  .sv-plan ul{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .sv-plan li{font-size:.78rem;color:#46564d;display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+  .sv-plan li i{color:var(--sv-green);margin-top:2px}
+  .sv-plan .sv-btn{width:100%}
+
+  /* ── Calculator band ── */
+  .sv-calc-band{position:relative;background:url('img/home-rooftop.jpg') center/cover no-repeat;color:#fff;padding:70px 0;overflow:hidden}
+  .sv-calc-band::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,21,14,.94) 0%,rgba(4,21,14,.78) 55%,rgba(4,21,14,.45) 100%)}
+  .sv-calc-in{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap}
+  .sv-calc-in h2{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800;letter-spacing:-.04em;margin:0 0 6px;color:#fff}
+  .sv-calc-in p{color:#c4d8cc;font-size:.9rem;margin:0;max-width:580px;line-height:1.65}
+
+  /* ── Free energy audit ── */
+  .sv-audit-sec{padding:70px 0;background:#fff}
+  .sv-audit-band{background:linear-gradient(135deg,#0a2d1f 0%,#0e4a33 100%);border-radius:26px;padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;color:#fff;box-shadow:0 24px 60px rgba(6,23,15,.18);position:relative;overflow:hidden}
+  .sv-audit-band::before{content:'';position:absolute;right:-80px;top:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.18),transparent 70%)}
+  .sv-audit-copy{position:relative;z-index:1}
+  .sv-audit-copy h2{font-size:clamp(1.7rem,3vw,2.3rem);font-weight:800;letter-spacing:-.04em;line-height:1.15;margin:0 0 12px;color:#fff}
+  .sv-audit-copy p{color:#c9ded3;font-size:.9rem;line-height:1.7;margin:0 0 20px;max-width:460px}
+  .sv-audit-card{position:relative;z-index:1;background:#fff;color:var(--sv-ink);border-radius:20px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .sv-audit-card h3{font-size:1.15rem;font-weight:800;margin:0 0 4px;color:var(--sv-dark2);letter-spacing:-.02em}
+  .sv-audit-card .sub{font-size:.76rem;color:var(--sv-muted);margin:0 0 16px}
+  .sv-audit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sv-field{display:flex;flex-direction:column}
+  .sv-field.full{grid-column:1/-1}
+  .sv-field label{font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#4c5b53;margin-bottom:5px}
+  .sv-field input,.sv-field select{width:100%;border:1px solid #d7e3dc;border-radius:10px;padding:10px 12px;font-size:.86rem;font-weight:600;color:var(--sv-ink);background:#fff;outline:none;transition:.15s}
+  .sv-field input:focus,.sv-field select:focus{border-color:var(--sv-green);box-shadow:0 0 0 3px rgba(15,138,95,.12)}
+  .sv-field input.is-invalid{border-color:#dc3545}
+  .sv-phone-wrap{display:flex;align-items:stretch;border:1px solid #d7e3dc;border-radius:10px;overflow:hidden;background:#fff}
+  .sv-phone-wrap:focus-within{border-color:var(--sv-green);box-shadow:0 0 0 3px rgba(15,138,95,.12)}
+  .sv-phone-wrap span{display:inline-flex;align-items:center;padding:0 10px;background:#f1f7f4;color:#3d4e45;font-size:.82rem;font-weight:800;border-right:1px solid #d7e3dc}
+  .sv-phone-wrap input{border:0;border-radius:0;box-shadow:none!important;padding-left:10px}
+  .sv-field .invalid-feedback{font-size:.7rem;margin-top:4px;min-height:0}
+  .sv-audit-card .sv-btn{width:100%;padding:13px 18px;margin-top:2px}
+  .sv-lock{display:flex;align-items:center;gap:6px;font-size:.68rem;color:#7c8982;margin:12px 0 0;justify-content:center}
+  .sv-lock i{color:var(--sv-green)}
+
+  /* ── Footer ── */
+  .sv-footer{background:var(--sv-dark);color:#c3d4c9;padding:34px 0 20px;font-size:.78rem}
+  .sv-footer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:26px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .sv-footer .sv-brand{color:#fff;font-size:1.05rem}
+  .sv-footer .sv-brand:hover{color:#ffd58a}
+  .sv-fnote{color:#8fa69a;font-size:.7rem;line-height:1.6;max-width:720px;margin:10px 0 0}
+  .sv-footer-links{display:flex;gap:18px;flex-wrap:wrap}
+  .sv-footer a{color:#c3d4c9}
+  .sv-footer a:hover{color:#fff}
+  .sv-footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px;color:#8fa69a;font-size:.7rem}
+  .sv-lang{display:inline-flex;align-items:center;gap:8px;color:#a9bdb1;font-size:.7rem}
+  .sv-lang-btn{background:none;border:0;padding:0;color:#9fb3a7;font-size:.7rem;font-weight:700;cursor:pointer}
+  .sv-lang-btn:hover,.sv-lang-btn.active{color:var(--sv-gold)}
+
+  @media(max-width:991.98px){
+    .sv-links{order:3;width:100%;justify-content:flex-start;gap:18px;overflow-x:auto;padding:2px 0 6px;flex-wrap:nowrap}
+    .sv-links::-webkit-scrollbar{display:none}
+    .sv-links a{white-space:nowrap}
+    .sv-hero{min-height:560px}
+    .sv-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .sv-gallery{grid-template-columns:1fr 1fr;grid-template-rows:220px 170px 170px}
+    .sv-gal.big{grid-column:1/-1;grid-row:1}
+    .sv-features{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .sv-how,.sv-monitor-grid,.sv-audit-band{grid-template-columns:1fr}
+    .sv-monitor-grid{gap:44px}
+    .sv-how-img,.sv-how-img img{min-height:340px}
+    .sv-plans{grid-template-columns:1fr;max-width:520px;margin:0 auto}
+    .sv-audit-band{padding:32px}
+  }
+  @media(max-width:575.98px){
+    .sv-topbar{font-size:.68rem}
+    .sv-topbar-in{justify-content:flex-start}
+    .sv-topbar-left,.sv-topbar-right{gap:10px;width:100%}
+    .sv-hero{min-height:520px}
+    .sv-hero::after{background:linear-gradient(180deg,rgba(4,19,12,.9) 0%,rgba(5,24,16,.86) 55%,rgba(5,24,16,.64) 100%)}
+    .sv-hero p{font-size:.92rem}
+    .sv-trust{gap:10px;flex-direction:column;align-items:flex-start}
+    .sv-features,.sv-audit-grid{grid-template-columns:1fr}
+    .sv-stat{padding:14px;gap:9px}
+    .sv-stat strong{font-size:1.04rem}
+    .sv-stat-ico{width:34px;height:34px;font-size:.95rem}
+    .sv-gallery{grid-template-columns:1fr 1fr;grid-template-rows:200px 150px 150px}
+    .sv-sec{padding:48px 0}
+    .sv-audit-band{padding:24px;border-radius:20px}
+    .sv-audit-card{padding:20px}
+    .sv-phone{width:290px}
+  }
 </style>
 </head>
 <body>
 
-<nav class="hv-nav">
-  <div class="hv-wrap hv-nav-in">
-    <a href="index.html" class="hv-brand"><span class="hv-logo"></span>SuryaVayu</a>
-    <div class="hv-links">
-      <a href="index.html" class="active" data-lang="home">Home</a>
-      <a href="pages/calculator.html" data-lang="calculator">Calculator</a>
-      <a href="#packages">Packages</a>
-      <a href="#how">Services</a>
-      <a href="pages/booking.html#track">Track</a>
-      <a href="pages/support.html" data-lang="support">Support</a>
+<!-- ── Slim dark contact bar (no language switcher here) ── -->
+<div class="sv-topbar">
+  <div class="sv-wrap sv-topbar-in">
+    <div class="sv-topbar-left">
+      <a href="tel:+919484855042"><i class="bi bi-telephone-fill"></i>+91 94848 55042</a>
+      <a href="mailto:office@suryavayu.com"><i class="bi bi-envelope-fill"></i>office@suryavayu.com</a>
     </div>
-    <div class="hv-nav-actions">
-      <select id="langSel" aria-label="Language" onchange="changeLang(this.value)">
-        <option value="en">English</option><option value="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</option><option value="gu">&#2711;&#2753;&#2716;&#2736;&#2750;&#2724;&#2752;</option>
-      </select>
-      <a href="pages/login.html" id="loginBtn" class="hv-btn hv-btn-outline" data-lang="login">Sign in</a>
-      <button type="button" id="logoutBtn" class="hv-btn hv-btn-outline d-none" onclick="logout()" data-lang="logout">Logout</button>
-      <a href="pages/booking.html" class="hv-btn hv-btn-gold">Book site visit</a>
+    <div class="sv-topbar-right">
+      <span><i class="bi bi-geo-alt-fill"></i>Ahmedabad, Gujarat</span>
+      <span><i class="bi bi-clock-fill"></i>Mon to Sat, 9 AM to 7 PM</span>
     </div>
   </div>
-</nav>
+</div>
+
+<!-- ── White navigation ── -->
+<header class="sv-header">
+  <nav class="sv-nav" aria-label="Main navigation">
+    <div class="sv-wrap sv-nav-in">
+      <a href="index.html" class="sv-brand" aria-label="SuryaVayu home">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="23" fill="#0b2b20"/>
+          <circle cx="24" cy="24" r="10.5" fill="#F59E0B"/>
+          <g stroke="#F59E0B" stroke-width="3" stroke-linecap="round">
+            <path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M37.4 10.6l-4.2 4.2M14.8 33.2l-4.2 4.2"/>
+          </g>
+          <path d="M19.5 24c2-4 7-4 9 0-2 4-7 4-9 0z" fill="#0b2b20"/>
+        </svg>
+        SuryaVayu
+      </a>
+      <div class="sv-links">
+        <a href="index.html" class="active" data-lang="home">Home</a>
+        <a href="pages/calculator.html" data-lang="calculator">Calculator</a>
+        <a href="#packages" data-lang="packages">Packages</a>
+        <a href="#monitoring" data-lang="monitoring">Monitoring</a>
+        <a href="#process" data-lang="process">Process</a>
+        <a href="pages/support.html" data-lang="support">Support</a>
+      </div>
+      <div class="sv-nav-actions">
+        <a href="pages/login.html" id="loginBtn" class="sv-signin" data-lang="login">Sign in</a>
+        <button type="button" id="logoutBtn" class="sv-signin d-none" onclick="logout()" data-lang="logout">Logout</button>
+        <a href="pages/booking.html" class="sv-btn sv-btn-green"><i class="bi bi-calendar2-check"></i>Book site visit</a>
+      </div>
+    </div>
+  </nav>
+</header>
 
 <main id="main-content">
-<section class="hv-hero" id="heroSection">
-  <div class="hv-wrap hv-hero-grid">
+
+<!-- ── Hero ── -->
+<section class="sv-hero" id="heroSection">
+  <div class="sv-hero-bg" role="img" aria-label="Rooftop solar panels at sunset"></div>
+  <div class="sv-wrap sv-hero-in">
+    <div class="sv-hero-copy">
+      <span class="sv-pill">PM SURYA GHAR SUBSIDY HELP UP TO &#8377;78,000</span>
+      <h1>Power your home with <span>clean solar</span> energy</h1>
+      <p>From roof check to installation, net meter and live panel monitoring. We handle your solar journey in one place and help you claim the PM Surya Ghar subsidy.</p>
+      <div class="sv-hero-cta">
+        <a href="pages/calculator.html" class="sv-btn sv-btn-gold" onclick="return goSolarPlan(event)"><i class="bi bi-calculator"></i>Get my free solar plan</a>
+        <a href="pages/booking.html" class="sv-btn sv-btn-glass"><i class="bi bi-calendar2-check"></i>Book a site visit</a>
+      </div>
+      <ul class="sv-trust">
+        <li><i class="bi bi-check-circle-fill"></i>Site visit in 24 hours</li>
+        <li><i class="bi bi-check-circle-fill"></i>Certified engineers</li>
+        <li><i class="bi bi-check-circle-fill"></i>Live panel monitoring</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── White stats strip ── -->
+<section class="sv-stats" aria-label="Key solar facts">
+  <div class="sv-wrap sv-stats-grid">
+    <div class="sv-stat">
+      <span class="sv-stat-ico"><i class="bi bi-cash-coin"></i></span>
+      <div><strong>&#8377;78,000</strong><span>Subsidy help under PM Surya Ghar</span></div>
+    </div>
+    <div class="sv-stat">
+      <span class="sv-stat-ico"><i class="bi bi-calendar2-check"></i></span>
+      <div><strong>24 hours</strong><span>Site visit after you book</span></div>
+    </div>
+    <div class="sv-stat">
+      <span class="sv-stat-ico"><i class="bi bi-shield-check"></i></span>
+      <div><strong>25 years</strong><span>Panel life with normal care</span></div>
+    </div>
+    <div class="sv-stat">
+      <span class="sv-stat-ico"><i class="bi bi-broadcast"></i></span>
+      <div><strong>Live</strong><span>Daily units and savings on your phone</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Gallery: Built for Gujarat roofs ── -->
+<section class="sv-sec" id="gallery">
+  <div class="sv-wrap">
+    <div class="sv-sec-head">
+      <span class="sv-kicker">Rooftop gallery</span>
+      <h2>Built for Gujarat roofs</h2>
+      <p>Homes, shops and apartment roofs across Gujarat can turn unused sunlight into lower power bills.</p>
+    </div>
+    <div class="sv-gallery">
+      <figure class="sv-gal big">
+        <img src="img/home-hero.jpg" alt="Rooftop solar array at sunset"/>
+        <figcaption>Rooftop solar at sunset</figcaption>
+      </figure>
+      <figure class="sv-gal">
+        <img src="img/home-worker.jpg" alt="Technicians installing solar panels on a roof" loading="lazy"/>
+        <figcaption>Installation by trained technicians</figcaption>
+      </figure>
+      <figure class="sv-gal">
+        <img src="img/home-rooftop.jpg" alt="Wide view of a rooftop solar panel array" loading="lazy"/>
+        <figcaption>A full rooftop array</figcaption>
+      </figure>
+      <figure class="sv-gal">
+        <img src="img/home-evening.jpg" alt="Solar panels making power in evening light" loading="lazy"/>
+        <figcaption>Evening output from the roof</figcaption>
+      </figure>
+      <figure class="sv-gal">
+        <img src="img/home-panels.jpg" alt="Close-up of solar panel cells" loading="lazy"/>
+        <figcaption>High-efficiency panel close-up</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ── 4 feature cards ── -->
+<section class="sv-sec sv-sec-soft" style="padding-top:0">
+  <div class="sv-wrap">
+    <div class="sv-features">
+      <div class="sv-feature">
+        <div class="ico" style="background:#e5f6ee;color:#0f8a5f"><i class="bi bi-calendar2-check"></i></div>
+        <h3>Site visit in 24 hours</h3>
+        <p>Pick a slot. Our team comes and checks your roof, shade and wiring.</p>
+      </div>
+      <div class="sv-feature">
+        <div class="ico" style="background:#e8f0ff;color:#2563eb"><i class="bi bi-shield-check"></i></div>
+        <h3>Clear package price</h3>
+        <p>Panel, inverter, structure, wiring and subsidy help in one plan.</p>
+      </div>
+      <div class="sv-feature">
+        <div class="ico" style="background:#fff3dc;color:#d98a08"><i class="bi bi-activity"></i></div>
+        <h3>Live panel monitor</h3>
+        <p>See daily units and savings on your phone. Know early if output drops.</p>
+      </div>
+      <div class="sv-feature">
+        <div class="ico" style="background:#fdeaea;color:#c0392b"><i class="bi bi-tools"></i></div>
+        <h3>Service after install</h3>
+        <p>Panel wash, inverter check and AMC plans with online tickets.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How solar works ── -->
+<section class="sv-sec" id="process">
+  <div class="sv-wrap sv-how">
+    <div class="sv-how-img">
+      <img src="img/home-worker.jpg" alt="SuryaVayu installation team working on a rooftop" loading="lazy"/>
+      <span class="sv-how-tag"><i class="bi bi-patch-check-fill"></i>Certified installation team</span>
+    </div>
     <div>
-      <span class="hv-eyebrow">&#9679; Clean energy OS &middot; Ahmedabad</span>
-      <h1>Power your home with <span class="gold">clean solar</span> energy</h1>
-      <p class="lead">From roof check to installation, PM Surya Ghar subsidy help and live remote monitoring. SuryaVayu handles your full solar journey in one place.</p>
-      <div class="hv-cta">
-        <a href="#billPlan" class="hv-btn hv-btn-gold"><i class="bi bi-calculator"></i>Get my free solar plan</a>
-        <a href="pages/booking.html" class="hv-btn hv-btn-outline"><i class="bi bi-calendar2-check"></i>Book a site visit</a>
-      </div>
-      <div class="hv-trust">
-        <span><i class="bi bi-patch-check-fill"></i>Subsidy help up to &#8377;78,000</span>
-        <span><i class="bi bi-broadcast"></i>Live panel monitoring</span>
-        <span><i class="bi bi-person-check-fill"></i>Certified engineers</span>
-      </div>
-    </div>
-    <form class="hv-bill-card" id="billPlan" onsubmit="return goSolarPlan(event)">
-      <h3>Check your bill, see your plan</h3>
-      <div class="sub">Fill two details. It takes 30 seconds.</div>
-      <label for="homeBill">Your average monthly bill</label>
-      <input id="homeBill" type="number" min="500" max="100000" step="100" value="3500" placeholder="3,500" required/>
-      <label for="homeProperty">Property type</label>
-      <select id="homeProperty">
-        <option value="Home" selected>Residential rooftop</option>
-        <option value="Shop">Shop / retail</option>
-        <option value="Office">Commercial office</option>
-        <option value="Factory">Factory / industrial</option>
-        <option value="Farm">Farm / agricultural</option>
-      </select>
-      <button type="submit" class="hv-btn hv-btn-green">Show my solar plan &rarr;</button>
-      <p class="note">Plan, subsidy and savings will show in the calculator. No payment needed.</p>
-    </form>
-  </div>
-</section>
-
-<section class="hv-features">
-  <div class="hv-wrap hv-feature-grid">
-    <div class="hv-feature"><div class="ico" style="background:#e5f6ee;color:#0f8a5f"><i class="bi bi-calendar2-check"></i></div><h4>Site visit in 24 hours</h4><p>Pick a date. Our team comes and checks your roof and wiring.</p></div>
-    <div class="hv-feature"><div class="ico" style="background:#e8f0ff;color:#2563eb"><i class="bi bi-shield-check"></i></div><h4>Clear package price</h4><p>Panel, inverter, structure, wiring and subsidy help in one plan.</p></div>
-    <div class="hv-feature"><div class="ico" style="background:#fff3dc;color:#d98a08"><i class="bi bi-exclamation-triangle"></i></div><h4>Live panel monitor</h4><p>See units made and saved on your phone. Know early if output drops.</p></div>
-    <div class="hv-feature"><div class="ico" style="background:#fdeaea;color:#c0392b"><i class="bi bi-tools"></i></div><h4>Service after install</h4><p>Panel wash, inverter check and AMC plans with online tickets.</p></div>
-  </div>
-</section>
-
-<section class="hv-sec" id="how">
-  <div class="hv-wrap">
-    <div class="hv-sec-head">
-      <span class="hv-kicker">Simple process</span>
+      <span class="sv-kicker">Simple process</span>
       <h2>How solar works with SuryaVayu</h2>
-      <p>Four steps from your first call to your first unit.</p>
-    </div>
-    <div class="hv-steps">
-      <div class="hv-step"><div class="num">1</div><h4>Free roof check</h4><p>Book a visit. We measure shade, roof area and your past bill.</p></div>
-      <div class="hv-step"><div class="num">2</div><h4>Plan and price</h4><p>Get system size, price and subsidy amount before you pay.</p></div>
-      <div class="hv-step"><div class="num">3</div><h4>Install and net meter</h4><p>Our engineers install, test and apply for your DISCOM net meter.</p></div>
-      <div class="hv-step"><div class="num">4</div><h4>Monitor and save</h4><p>See daily units, savings and service alerts from your phone.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="hv-sec" id="packages" style="padding-top:8px">
-  <div class="hv-wrap">
-    <div class="hv-sec-head">
-      <span class="hv-kicker">Popular packages</span>
-      <h2>Choose your solar system</h2>
-      <p>Subsidy under PM Surya Ghar Yojana is applied with your help. Final price after site visit.</p>
-    </div>
-    <div class="hv-plans">
-      <article class="hv-plan">
-        <h3>Starter Residence</h3>
-        <div class="kw">1 kW <small>rooftop</small></div>
-        <ul>
-          <li><i class="bi bi-check-lg"></i>For homes with small bills and less roof</li>
-          <li><i class="bi bi-check-lg"></i>About 4 to 5 units a day</li>
-          <li><i class="bi bi-check-lg"></i>PM Surya Ghar subsidy help up to &#8377;33,000*</li>
-          <li><i class="bi bi-check-lg"></i>Live app monitoring ready</li>
-        </ul>
-        <a href="pages/booking.html?service=Solar+Panels&amp;req=1+kW+Starter+Residence" class="hv-btn hv-btn-ghost">Get quote</a>
-      </article>
-      <article class="hv-plan popular">
-        <span class="hv-pop-tag">Most popular</span>
-        <h3>Family Saver Plus</h3>
-        <div class="kw">3 kW <small>rooftop</small></div>
-        <ul>
-          <li><i class="bi bi-check-lg"></i>For family homes using 10 to 12 units a day</li>
-          <li><i class="bi bi-check-lg"></i>About 12 to 15 units a day</li>
-          <li><i class="bi bi-check-lg"></i>PM Surya Ghar subsidy help up to &#8377;78,000*</li>
-          <li><i class="bi bi-check-lg"></i>Live app monitoring and alerts</li>
-          <li><i class="bi bi-check-lg"></i>Panel wash and AMC option</li>
-        </ul>
-        <a href="pages/booking.html?service=Solar+Panels&amp;req=3+kW+Family+Saver+Plus" class="hv-btn hv-btn-green">Get quote</a>
-      </article>
-      <article class="hv-plan">
-        <h3>Commercial Enterprise</h3>
-        <div class="kw">5 kW+ <small>rooftop</small></div>
-        <ul>
-          <li><i class="bi bi-check-lg"></i>For shops, offices and factories</li>
-          <li><i class="bi bi-check-lg"></i>Higher units and export credit</li>
-          <li><i class="bi bi-check-lg"></i>Subsidy as per applicable rules*</li>
-          <li><i class="bi bi-check-lg"></i>Service plan with priority tickets</li>
-        </ul>
-        <a href="pages/calculator.html" class="hv-btn hv-btn-ghost">Get quote</a>
-      </article>
-    </div>
-    <p style="font-size:.7rem;color:#7d8a83;margin:12px 0 0">*Subsidy is conditional under PM Surya Ghar Muft Bijli Yojana. Eligibility, capacity, documents and official approval conditions apply. A visit report is not DISCOM or government approval.</p>
-  </div>
-</section>
-
-<section class="hv-sec" style="padding-top:12px">
-  <div class="hv-wrap">
-    <div class="hv-calc-banner">
-      <div>
-        <h3>See your savings before you buy</h3>
-        <p>Use the solar calculator. It shows units, subsidy, EMI and years to pay back.</p>
+      <p class="sv-how-intro">Four clear steps from your first call to your first saved unit.</p>
+      <div class="sv-steps">
+        <div class="sv-step">
+          <span class="num">1</span>
+          <div><h3>Free roof check</h3><p>Book a visit. We measure shade, roof area and check your last bill.</p></div>
+        </div>
+        <div class="sv-step">
+          <span class="num">2</span>
+          <div><h3>Plan and price</h3><p>Get system size, price and subsidy amount before you pay.</p></div>
+        </div>
+        <div class="sv-step">
+          <span class="num">3</span>
+          <div><h3>Install and net meter</h3><p>Our engineers install, test and apply for your DISCOM net meter.</p></div>
+        </div>
+        <div class="sv-step">
+          <span class="num">4</span>
+          <div><h3>Monitor and save</h3><p>See daily units, savings and service alerts from your phone.</p></div>
+        </div>
       </div>
-      <a href="pages/calculator.html" class="hv-btn hv-btn-gold">Open solar calculator &rarr;</a>
     </div>
   </div>
 </section>
 
-<section class="hv-audit" id="free-audit">
-  <div class="hv-wrap">
-    <div class="hv-audit-card">
-      <h3>Request a free energy audit</h3>
-      <p>Send an enquiry for the operating company to review. The audit form is public and no payment is needed.</p>
-      <div class="hv-audit-grid">
-        <div><label for="leadName" data-lang="fullName">Full Name *</label><input id="leadName" type="text" maxlength="60" autocomplete="name" placeholder="Enter your full name" data-lang="fullName"/><div class="invalid-feedback d-block text-danger small mt-1" id="err-leadName"></div></div>
-        <div><label for="leadPhone" data-lang="mobileNumber">Mobile Number *</label><input id="leadPhone" type="tel" maxlength="10" minlength="10" inputmode="tel" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="normalizeLeadPhoneInput(this)" data-lang="mobileNumber"/><div class="invalid-feedback d-block text-danger small mt-1" id="err-leadPhone"></div></div>
-        <div><label for="leadEmail" data-lang="email">Email Address (Optional)</label><input id="leadEmail" type="email" maxlength="150" autocomplete="email" placeholder="you@domain.com"/><div class="invalid-feedback d-block text-danger small mt-1" id="err-leadEmail"></div></div>
-        <div><label for="leadState" data-lang="state">State / Region</label><select id="leadState"><option value="Gujarat" selected>Gujarat</option><option value="Maharashtra">Maharashtra</option><option value="Rajasthan">Rajasthan</option><option value="Uttar Pradesh">Uttar Pradesh</option><option value="Karnataka">Karnataka</option><option value="Madhya Pradesh">Madhya Pradesh</option><option value="Delhi NCR">Delhi NCR</option></select></div>
-        <div class="full"><button type="button" class="hv-btn hv-btn-gold" style="width:100%;padding:11px" id="leadSubmitBtn" onclick="submitLead()"><i class="bi bi-send-fill"></i>Send Energy Enquiry &rarr;</button></div>
+<!-- ── Dark monitoring band with phone mockup ── -->
+<section class="sv-monitor" id="monitoring">
+  <div class="sv-wrap sv-monitor-grid">
+    <div class="sv-phone-col">
+      <div class="sv-phone" aria-label="Sample solar app screen">
+        <div class="sv-status">
+          <span>9:41</span>
+          <span class="icons"><i class="bi bi-reception-4"></i><i class="bi bi-wifi"></i><i class="bi bi-battery-full"></i></span>
+        </div>
+        <div class="sv-phone-head">
+          <strong>Home 3 kW system</strong>
+          <span class="sv-live">LIVE</span>
+        </div>
+        <div class="sv-gen-label">Today's generation</div>
+        <div class="sv-gen-value">12.4<small>units</small></div>
+        <span class="sv-up"><i class="bi bi-graph-up-arrow"></i>18% more than yesterday</span>
+
+        <div class="sv-week-card">
+          <div class="sv-week-top">
+            <div><strong>Last 7 days</strong><span>Daily solar output</span></div>
+            <div class="sv-week-total"><strong>84.6</strong><span>units total</span></div>
+          </div>
+          <svg class="sv-chart" viewBox="0 0 280 96" preserveAspectRatio="none" role="img" aria-label="Sample seven day solar output chart">
+            <defs>
+              <linearGradient id="svChartFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0F8A5F" stop-opacity=".32"/>
+                <stop offset="100%" stop-color="#0F8A5F" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,76 C18,68 28,58 44,55 C60,52 70,67 88,63 C106,59 116,40 136,36 C156,32 166,51 184,46 C202,41 214,24 234,21 C250,19 264,31 280,19 L280,96 L0,96 Z" fill="url(#svChartFill)"/>
+            <path d="M0,76 C18,68 28,58 44,55 C60,52 70,67 88,63 C106,59 116,40 136,36 C156,32 166,51 184,46 C202,41 214,24 234,21 C250,19 264,31 280,19" fill="none" stroke="#0F8A5F" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="280" cy="19" r="4" fill="#0F8A5F" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <div class="sv-days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        </div>
+
+        <div class="sv-tiles">
+          <div class="sv-tile"><span>Saved today</span><strong>&#8377;99</strong></div>
+          <div class="sv-tile"><span>Used today</span><strong>9.1 units</strong></div>
+        </div>
+
+        <div class="sv-ok-card">
+          <i class="bi bi-check-circle-fill"></i>
+          <div><strong>All panels working</strong><span>Last sync 2 minutes ago</span></div>
+        </div>
+      </div>
+      <p class="sv-sample-note"><i class="bi bi-info-circle"></i> Sample reading for illustration only. This is not live data from a real system.</p>
+    </div>
+
+    <div>
+      <span class="sv-pill">SMART MONITORING</span>
+      <h2>See every unit your roof makes</h2>
+      <p class="lead">Your panels report to the SuryaVayu dashboard. Check today's units, savings and panel health from your phone, and call us before a small drop becomes a big bill.</p>
+      <ul class="sv-ticks">
+        <li><i class="bi bi-check-lg"></i>Daily units, savings and export in one place</li>
+        <li><i class="bi bi-check-lg"></i>Alerts when a panel or inverter stops reporting</li>
+        <li><i class="bi bi-check-lg"></i>Simple phone view with no extra app to install</li>
+        <li><i class="bi bi-check-lg"></i>Our service team sees the same reading when you call</li>
+      </ul>
+      <a href="pages/booking.html" class="sv-btn sv-btn-gold"><i class="bi bi-calendar2-check"></i>Book a site visit</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Packages ── -->
+<section class="sv-sec" id="packages">
+  <div class="sv-wrap">
+    <div class="sv-sec-head">
+      <span class="sv-kicker">Popular packages</span>
+      <h2>Choose your solar system</h2>
+      <p>PM Surya Ghar subsidy help is included in your plan. Final price is confirmed after the site visit.</p>
+    </div>
+    <div class="sv-plans">
+      <article class="sv-plan">
+        <div class="sv-plan-media">
+          <img src="img/home-evening.jpg" alt="Solar panels on a home roof" loading="lazy"/>
+        </div>
+        <div class="sv-plan-body">
+          <h3><span class="kw">1 kW</span> Starter Residence</h3>
+          <p class="tagline">For small bills and compact roofs</p>
+          <ul>
+            <li><i class="bi bi-check-lg"></i>For homes with small bills and less roof</li>
+            <li><i class="bi bi-check-lg"></i>About 4 to 5 units a day</li>
+            <li><i class="bi bi-check-lg"></i>PM Surya Ghar subsidy help up to &#8377;33,000*</li>
+            <li><i class="bi bi-check-lg"></i>Live panel monitoring ready</li>
+          </ul>
+          <a href="pages/booking.html?service=Solar+Panels&amp;req=1+kW+Starter+Residence" class="sv-btn sv-btn-ghost">Get quote</a>
+        </div>
+      </article>
+
+      <article class="sv-plan popular">
+        <div class="sv-plan-media">
+          <img src="img/home-rooftop.jpg" alt="Family home rooftop solar array" loading="lazy"/>
+          <span class="sv-pop-tag">MOST POPULAR</span>
+        </div>
+        <div class="sv-plan-body">
+          <h3><span class="kw">3 kW</span> Family Saver Plus</h3>
+          <p class="tagline">Best fit for most family homes</p>
+          <ul>
+            <li><i class="bi bi-check-lg"></i>For family homes using 10 to 12 units a day</li>
+            <li><i class="bi bi-check-lg"></i>About 12 to 15 units a day</li>
+            <li><i class="bi bi-check-lg"></i>PM Surya Ghar subsidy help up to &#8377;78,000*</li>
+            <li><i class="bi bi-check-lg"></i>Live panel monitoring and alerts</li>
+            <li><i class="bi bi-check-lg"></i>Panel wash and AMC option</li>
+          </ul>
+          <a href="pages/booking.html?service=Solar+Panels&amp;req=3+kW+Family+Saver+Plus" class="sv-btn sv-btn-green">Get quote</a>
+        </div>
+      </article>
+
+      <article class="sv-plan">
+        <div class="sv-plan-media">
+          <img src="img/home-worker.jpg" alt="Large rooftop solar installation" loading="lazy"/>
+        </div>
+        <div class="sv-plan-body">
+          <h3><span class="kw">5 kW+</span> Commercial Enterprise</h3>
+          <p class="tagline">For shops, offices and factories</p>
+          <ul>
+            <li><i class="bi bi-check-lg"></i>For shops, offices and factories</li>
+            <li><i class="bi bi-check-lg"></i>Higher units and export credit</li>
+            <li><i class="bi bi-check-lg"></i>Subsidy as per applicable rules*</li>
+            <li><i class="bi bi-check-lg"></i>Service plan with priority tickets</li>
+          </ul>
+          <a href="pages/calculator.html" class="sv-btn sv-btn-ghost">Get quote</a>
+        </div>
+      </article>
+    </div>
+    <p style="font-size:.7rem;color:#7d8a83;margin:14px 0 0">*Subsidy is conditional under PM Surya Ghar Muft Bijli Yojana. Eligibility, capacity, documents and official approval conditions apply. A visit report is not DISCOM or government approval.</p>
+  </div>
+</section>
+
+<!-- ── Photo calculator band ── -->
+<section class="sv-calc-band" aria-label="Solar calculator">
+  <div class="sv-wrap sv-calc-in">
+    <div>
+      <h2>See your savings before you buy</h2>
+      <p>Use the solar calculator. It shows units, subsidy, EMI and years to pay back.</p>
+    </div>
+    <a href="pages/calculator.html" class="sv-btn sv-btn-gold">Open solar calculator <i class="bi bi-arrow-right"></i></a>
+  </div>
+</section>
+
+<!-- ── Free energy audit ── -->
+<section class="sv-audit-sec" id="free-audit">
+  <div class="sv-wrap">
+    <div class="sv-audit-band">
+      <div class="sv-audit-copy">
+        <span class="sv-pill">FREE ENERGY AUDIT</span>
+        <h2>Not sure how much solar your roof needs?</h2>
+        <p>Send your details. Our team will call you, check your roof and share a clear plan with system size, subsidy help and price. No payment needed.</p>
+        <ul class="sv-ticks">
+          <li><i class="bi bi-check-lg"></i>Roof, shade and wiring check</li>
+          <li><i class="bi bi-check-lg"></i>System size and subsidy estimate</li>
+          <li><i class="bi bi-check-lg"></i>Clear price with no obligation</li>
+        </ul>
+      </div>
+
+      <div class="sv-audit-card">
+        <h3>Request a free energy audit</h3>
+        <p class="sub">Fill the form. It takes less than a minute.</p>
+        <div class="sv-audit-grid">
+          <div class="sv-field">
+            <label for="leadName" data-lang="fullName">Full Name *</label>
+            <input id="leadName" type="text" maxlength="60" autocomplete="name" placeholder="Enter your full name"/>
+            <div class="invalid-feedback d-block text-danger small mt-1" id="err-leadName"></div>
+          </div>
+          <div class="sv-field">
+            <label for="leadPhone" data-lang="mobileNumber">Mobile Number *</label>
+            <div class="sv-phone-wrap">
+              <span>+91</span>
+              <input id="leadPhone" type="tel" maxlength="10" inputmode="tel" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="normalizeLeadPhoneInput(this)" data-lang="mobileNumber"/>
+            </div>
+            <div class="invalid-feedback d-block text-danger small mt-1" id="err-leadPhone"></div>
+          </div>
+          <div class="sv-field">
+            <label for="leadEmail" data-lang="email">Email Address (Optional)</label>
+            <input id="leadEmail" type="email" maxlength="150" autocomplete="email" placeholder="you@domain.com"/>
+            <div class="invalid-feedback d-block text-danger small mt-1" id="err-leadEmail"></div>
+          </div>
+          <div class="sv-field">
+            <label for="leadState" data-lang="state">State</label>
+            <select id="leadState">
+              <option value="Gujarat" selected>Gujarat</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Delhi NCR">Delhi NCR</option>
+            </select>
+          </div>
+          <div class="sv-field full">
+            <button type="button" class="sv-btn sv-btn-green" id="leadSubmitBtn" onclick="submitLead()"><i class="bi bi-send-fill"></i>Send my audit request</button>
+          </div>
+        </div>
+        <p class="sv-lock"><i class="bi bi-lock-fill"></i>Your details are used only by SuryaVayu staff.</p>
       </div>
     </div>
   </div>
@@ -272,27 +657,56 @@
   <select id="quizProperty"><option value="home">home</option></select><select id="quizBill"><option value="5000">5000</option></select><select id="quizPowerCuts"><option value="low">low</option></select><select id="quizBackup"><option value="no">no</option></select><select id="quizRoof"><option value="medium">medium</option></select>
   <span id="quizTitle"></span><span id="quizBadge"></span><span id="quizReason"></span><span id="quizCap"></span><span id="quizSubBadge"></span>
   <span id="videoChapterTitle"></span><span id="videoChapterDesc"></span><span id="videoPoster"></span>
+  <span id="billPlan"></span>
+  <input id="homeBill" type="number" min="500" max="100000" step="100" value="3500"/>
+  <select id="homeProperty">
+    <option value="Home" selected>Home</option>
+    <option value="Shop">Shop</option>
+    <option value="Office">Office</option>
+    <option value="Factory">Factory</option>
+    <option value="Farm">Farm</option>
+  </select>
 </div>
+
 </main>
 
-<footer class="hv-footer">
-  <div class="hv-wrap">
-    <div class="hv-footer-top">
+<!-- ── Dark footer with language switch ── -->
+<footer class="sv-footer">
+  <div class="sv-wrap">
+    <div class="sv-footer-top">
       <div>
-        <a href="index.html" class="hv-brand" style="font-size:1.05rem"><span class="hv-logo" style="width:28px;height:28px"></span>SuryaVayu</a>
-        <p class="fnote">Wind operations are not implemented by this application. Illustrative stock imagery does not show completed SuryaVayu work or verified hardware. Operator credentials, service area and warranty terms require confirmation.</p>
+        <a href="index.html" class="sv-brand">
+          <svg viewBox="0 0 48 48" aria-hidden="true" style="width:30px;height:30px">
+            <circle cx="24" cy="24" r="23" fill="#123e2d"/>
+            <circle cx="24" cy="24" r="10.5" fill="#F59E0B"/>
+            <g stroke="#F59E0B" stroke-width="3" stroke-linecap="round">
+              <path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M37.4 10.6l-4.2 4.2M14.8 33.2l-4.2 4.2"/>
+            </g>
+            <path d="M19.5 24c2-4 7-4 9 0-2 4-7 4-9 0z" fill="#123e2d"/>
+          </svg>
+          SuryaVayu
+        </a>
+        <p class="sv-fnote">Wind operations are not implemented by this application. Illustrative stock imagery does not show completed SuryaVayu work or verified hardware. Operator credentials, service area and warranty terms require confirmation.</p>
       </div>
-      <div style="display:flex;gap:18px;flex-wrap:wrap">
-        <a href="#how">How it works</a><a href="#packages">Packages</a><a href="pages/calculator.html">Calculator</a><a href="pages/booking.html">Book a site visit</a><a href="pages/login.html">Sign in</a><a href="#free-audit">Free audit</a>
+      <div class="sv-footer-links">
+        <a href="#process">How it works</a><a href="#packages">Packages</a><a href="pages/calculator.html">Calculator</a><a href="pages/booking.html">Book a site visit</a><a href="pages/login.html">Sign in</a><a href="#free-audit">Free audit</a>
       </div>
     </div>
-    <div class="hv-footer-bottom">
+    <div class="sv-footer-bottom">
       <span>&copy; 2026 SuryaVayu software &middot; All Rights Reserved.</span>
       <span>Ahmedabad &middot; Gujarat &middot; India</span>
+      <div class="sv-lang" aria-label="Language">
+        <span>Language:</span>
+        <button type="button" class="sv-lang-btn active" data-lang-code="en" onclick="changeLang('en')">EN</button>
+        <button type="button" class="sv-lang-btn" data-lang-code="hi" onclick="changeLang('hi')">Hindi</button>
+        <button type="button" class="sv-lang-btn" data-lang-code="gu" onclick="changeLang('gu')">Gujarati</button>
+      </div>
     </div>
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/main.js"></script>
 <script>
 function goSolarPlan(event){
   if(event)event.preventDefault();
@@ -305,10 +719,16 @@ function goSolarPlan(event){
   window.location.href='pages/calculator.html?bill='+encodeURIComponent(bill)+'&property='+encodeURIComponent(property);
   return false;
 }
-</script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/main.js"></script>
-<script>
+
+window.addEventListener('sv:langchange', function(event){
+  const lang = event.detail && event.detail.lang;
+  if (!lang) return;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.sv-lang-btn').forEach(function(btn){
+    btn.classList.toggle('active', btn.getAttribute('data-lang-code') === lang);
+  });
+});
+
 let leadSubmitting = false;
 
 function normalizeLeadPhoneInput(input) {
@@ -366,7 +786,7 @@ async function submitLead() {
   try {
     const d = await api('/api/leads', 'POST', { name, phone: phoneDigits, email, state });
     if (d.success) {
-      showToast('Enquiry recorded. The operator will review availability.', 'success');
+      showToast(d.message || 'Enquiry recorded. The operator will review availability.', 'success');
       ['leadName','leadPhone','leadEmail'].forEach(id => document.getElementById(id).value = '');
     } else if (d.fields) {
       Object.entries(d.fields).forEach(([f, msg]) => {
@@ -381,7 +801,7 @@ async function submitLead() {
       showToast(d.error || 'Something went wrong. Please try again.', 'danger');
     }
   } catch (err) {
-    showToast('Network error. Please try again.', 'danger');
+    showToast(err && err.message ? err.message : 'Network error. Please try again.', 'danger');
   } finally {
     leadSubmitting = false;
     btn.disabled = false;
