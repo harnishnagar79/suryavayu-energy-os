@@ -6,6 +6,9 @@ const {sendSms,sendEmail,isEmailConfigured}=require('./notifications');
 const {constantEqual}=require('../middleware/security');
 const EMAIL_PURPOSE='login_email';
 const EMAIL_PURPOSES={login:EMAIL_PURPOSE,signup:'signup_email',reset:'reset_email'};
+const OTP_TTL_MS=5*60*1000;
+const SIGNUP_OTP_TTL_MS=90*1000;
+function otpTtlMs(purpose){return purpose===EMAIL_PURPOSES.signup?SIGNUP_OTP_TTL_MS:OTP_TTL_MS;}
 const UPSERT_CHALLENGE=sqlDialect(
   'INSERT INTO otp_challenges(phone,purpose,code_hash,expires_at,attempts) VALUES(?,?,?,?,0) ON DUPLICATE KEY UPDATE code_hash=VALUES(code_hash),expires_at=VALUES(expires_at),attempts=0',
   'INSERT INTO otp_challenges(phone,purpose,code_hash,expires_at,attempts) VALUES(?,?,?,?,0) ON CONFLICT(phone,purpose) DO UPDATE SET code_hash=EXCLUDED.code_hash,expires_at=EXCLUDED.expires_at,attempts=0'
@@ -18,7 +21,7 @@ function emailAddress(input) {
   return value;
 }
 function hashCode(target,purpose,code){return crypto.createHmac('sha256',configuration().secret).update(`${target}:${purpose}:${code}`).digest('hex');}
-async function saveCode(target,purpose,code){await db.query(UPSERT_CHALLENGE,[target,purpose,hashCode(target,purpose,code),Date.now()+5*60*1000]);}
+async function saveCode(target,purpose,code){await db.query(UPSERT_CHALLENGE,[target,purpose,hashCode(target,purpose,code),Date.now()+otpTtlMs(purpose)]);}
 async function removeCode(target,purpose,code){await db.query('DELETE FROM otp_challenges WHERE phone=? AND purpose=? AND code_hash=?',[target,purpose,hashCode(target,purpose,code)]);}
 function devOtpAllowed(){return process.env.NODE_ENV==='development' && process.env.ALLOW_DEV_OTP==='true';}
 async function issue(phone,purpose) {
@@ -38,6 +41,8 @@ async function issueEmail(input,purpose=EMAIL_PURPOSE,kind='login') {
   const email=emailAddress(input);
   if(!email){const e=new Error('Enter a valid email address');e.status=400;throw e;}
   const otpPurpose=typeof purpose==='string'&&purpose?purpose:EMAIL_PURPOSE;
+  const isSignup=kind==='signup' || otpPurpose===EMAIL_PURPOSES.signup;
+  const validFor=isSignup?'1 minute 30 seconds':'5 minutes';
   // Email OTP works whenever the selected provider (Resend or Brevo) is configured, even without NOTIFICATION_MODE=live.
   if(!isEmailConfigured()) {
     if(devOtpAllowed()){
@@ -53,8 +58,8 @@ async function issueEmail(input,purpose=EMAIL_PURPOSE,kind='login') {
   const result=await sendEmail({
     to:email,
     subject:kind==='reset'?'Your SuryaVayu password reset code':'Your SuryaVayu verification code',
-    text:`Your SuryaVayu verification code is ${code}. ${instructions} This code is valid for 5 minutes. Do not share this code with anyone.`,
-    html:`<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#0F172A"><h2 style="color:#047857;margin:0 0 12px">${heading}</h2><p style="font-size:16px;line-height:1.5;margin:0 0 16px">${instructions}</p><p style="font-size:32px;font-weight:800;letter-spacing:8px;color:#071912;margin:0 0 16px">${code}</p><p style="font-size:14px;line-height:1.5;color:#52645B;margin:0">This code is valid for 5 minutes. Do not share this code with anyone.</p></div>`,
+    text:`Your SuryaVayu verification code is ${code}. ${instructions} This code is valid for ${validFor}. Do not share this code with anyone.`,
+    html:`<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#0F172A"><h2 style="color:#047857;margin:0 0 12px">${heading}</h2><p style="font-size:16px;line-height:1.5;margin:0 0 16px">${instructions}</p><p style="font-size:32px;font-weight:800;letter-spacing:8px;color:#071912;margin:0 0 16px">${code}</p><p style="font-size:14px;line-height:1.5;color:#52645B;margin:0">This code is valid for ${validFor}. Do not share this code with anyone.</p></div>`,
     allowWithoutLiveMode:true
   });
   if(result.status!=='sent') {await removeCode(email,otpPurpose,code);const e=new Error('Unable to deliver OTP. Try again later.');e.status=503;throw e;}
@@ -70,4 +75,4 @@ async function consume(target,purpose,code) {
 }
 const PASSWORD_MIN_LENGTH=12, PASSWORD_MESSAGE='Password must have at least 12 characters and at most 72 bytes';
 function validPassword(value){return typeof value==='string' && value.length>=PASSWORD_MIN_LENGTH && Buffer.byteLength(value)<=72;}
-module.exports={phoneNumber,emailAddress,issue,issueEmail,consume,EMAIL_PURPOSE,EMAIL_PURPOSES,validPassword,PASSWORD_MIN_LENGTH,PASSWORD_MESSAGE};
+module.exports={phoneNumber,emailAddress,issue,issueEmail,consume,EMAIL_PURPOSE,EMAIL_PURPOSES,OTP_TTL_MS,SIGNUP_OTP_TTL_MS,validPassword,PASSWORD_MIN_LENGTH,PASSWORD_MESSAGE};

@@ -124,13 +124,28 @@ test('Final live HTTP flow: starter accounts, customer signup/OTP/login/reset, s
 
     // Customer signup with email OTP and password, then login with phone and email.
     const signupEmail='friend.customer@example.invalid';
+    const signupPayload={name:'Friend Customer',phone:'9876500001',email:signupEmail,password:'Friend-Pass-2026'};
     const signup=await client();
-    const started=await signup.request('/api/auth/customer-signup','POST',{name:'Friend Customer',phone:'9876500001',email:signupEmail,password:'Friend-Pass-2026'});
+    const started=await signup.request('/api/auth/customer-signup','POST',signupPayload);
     assert.equal(started.status,200);assert.match(started.data.signupToken,/^[a-f0-9]{48}$/);
     assert.equal(brevo.length,1);assert.equal(brevo[0].to,signupEmail);assert.match(brevo[0].subject,/verification/i);
+    assert.match(brevo[0].text,/valid for 1 minute 30 seconds/i);
+    const [[signupChallenge]]=await db.query("SELECT expires_at FROM otp_challenges WHERE phone=? AND purpose='signup_email'",[signupEmail]);
+    const signupTtl=Number(signupChallenge.expires_at)-Date.now();
+    assert.ok(signupTtl>80*1000 && signupTtl<=90*1000,'signup email OTP must expire in 90 seconds, got '+signupTtl);
     const signupCode=brevo[0].text.match(/\b\d{6}\b/)[0];
     assert.equal((await signup.request('/api/auth/customer-signup/verify','POST',{token:started.data.signupToken,otp:signupCode==='000000'?'000001':'000000'})).status,400);
-    const verified=await signup.request('/api/auth/customer-signup/verify','POST',{token:started.data.signupToken,otp:signupCode});
+    await db.query("UPDATE otp_challenges SET expires_at=? WHERE phone=? AND purpose='signup_email'",[Date.now()-1000,signupEmail]);
+    assert.equal((await signup.request('/api/auth/customer-signup/verify','POST',{token:started.data.signupToken,otp:signupCode})).status,400,'expired signup code must be rejected after 90 seconds');
+    const resent=await signup.request('/api/auth/customer-signup','POST',signupPayload);
+    assert.equal(resent.status,200);assert.match(resent.data.signupToken,/^[a-f0-9]{48}$/);
+    assert.equal(brevo.length,2);assert.equal(brevo[1].to,signupEmail);assert.match(brevo[1].subject,/verification/i);
+    assert.match(brevo[1].text,/valid for 1 minute 30 seconds/i);
+    const resentCode=brevo[1].text.match(/\b\d{6}\b/)[0];
+    const [[resentChallenge]]=await db.query("SELECT expires_at FROM otp_challenges WHERE phone=? AND purpose='signup_email'",[signupEmail]);
+    const resentTtl=Number(resentChallenge.expires_at)-Date.now();
+    assert.ok(resentTtl>80*1000 && resentTtl<=90*1000,'resent signup code must also expire in 90 seconds, got '+resentTtl);
+    const verified=await signup.request('/api/auth/customer-signup/verify','POST',{token:resent.data.signupToken,otp:resentCode});
     assert.equal(verified.status,200);assert.equal(verified.data.user.role,'customer');assert.equal(verified.data.user.email,signupEmail);
     assert.equal((await signup.request('/api/auth/customer-signup','POST',{name:'Duplicate',phone:'9876500001',email:signupEmail,password:'Friend-Pass-2026'})).status,409);
     const loginPhone=await client();
@@ -143,8 +158,12 @@ test('Final live HTTP flow: starter accounts, customer signup/OTP/login/reset, s
     // Forgot-password by email OTP and sign in with the new password.
     const forgot=await client();
     assert.equal((await forgot.request('/api/auth/customer-forgot-password','POST',{email:signupEmail})).status,200);
-    assert.equal(brevo.length,2);assert.equal(brevo[1].to,signupEmail);assert.match(brevo[1].subject,/reset/i);
-    const resetCode=brevo[1].text.match(/\b\d{6}\b/)[0];
+    assert.equal(brevo.length,3);assert.equal(brevo[2].to,signupEmail);assert.match(brevo[2].subject,/reset/i);
+    assert.match(brevo[2].text,/valid for 5 minutes/i);
+    const [[resetChallenge]]=await db.query("SELECT expires_at FROM otp_challenges WHERE phone=? AND purpose='reset_email'",[signupEmail]);
+    const resetTtl=Number(resetChallenge.expires_at)-Date.now();
+    assert.ok(resetTtl>290*1000 && resetTtl<=300*1000,'reset email OTP must stay at 5 minutes, got '+resetTtl);
+    const resetCode=brevo[2].text.match(/\b\d{6}\b/)[0];
     assert.equal((await forgot.request('/api/auth/customer-reset-password','POST',{email:signupEmail,otp:resetCode,newPassword:'short'})).status,400);
     assert.equal((await forgot.request('/api/auth/customer-reset-password','POST',{email:signupEmail,otp:resetCode,newPassword:'Friend-New-Pass-2027'})).status,200);
     assert.equal((await (await client()).login('9876500001','Friend-Pass-2026')).status,401);

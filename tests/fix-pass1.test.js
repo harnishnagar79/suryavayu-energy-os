@@ -328,3 +328,66 @@ test('Admin audit count and list share one response, with polling and visibility
     assert.match(w.document.getElementById('leadsTbody').textContent,/Asha Lead/);
   }finally{dom.window.close();}
 });
+
+test('Signup email OTP expiry is 90 seconds while login and reset stay at 5 minutes',()=>{
+  const otp=require('../services/otp');
+  assert.equal(otp.SIGNUP_OTP_TTL_MS,90*1000);
+  assert.equal(otp.OTP_TTL_MS,5*60*1000);
+  const source=read('services/otp.js');
+  assert.match(source,/purpose===EMAIL_PURPOSES\.signup\?SIGNUP_OTP_TTL_MS:OTP_TTL_MS/);
+  assert.match(source,/valid for \$\{validFor\}/);
+  const html=read('public/pages/login.html');
+  assert.match(html,/Code is valid for 1 minute 30 seconds/);
+  assert.match(html,/valid for 5 minutes/,'login OTP hint must stay at 5 minutes');
+  assert.match(html,/id="csResendTimer">1:30</);
+  assert.match(html,/function resendCustomerSignupOtp\(/);
+  assert.match(html,/function setSignupOtpTimer\(seconds = 90\)/);
+});
+
+test('Rebuilt login page keeps approved design, OTP boxes, countdown, resend and current IDs working',async()=>{
+  const html=read('public/pages/login.html');
+  assert.match(html,/url\('\.\.\/img\/panel\.jpg'\)/);
+  assert.match(html,/id="tabSignin"/);assert.match(html,/id="tabSignup"/);
+  assert.match(html,/id="heroPill"/);assert.match(html,/id="rememberMe"/);
+  assert.match(html,/id="csPasswordStrength"/);assert.match(html,/id="csStrengthText"/);
+  assert.match(html,/Your details are private and encrypted\./);
+  assert.match(html,/Did not get the email\? Check Spam, or tap Resend code\./);
+  assert.equal((html.match(/class="cs-otp-box"/g)||[]).length,6,'six separate signup OTP boxes are required');
+  for(const id of ['custIdentifier','custPassword','staffPhoneInput','staffPassword','csName','csPhone','csEmail','csPassword','csConfirm','csSubmitBtn','customerSignupOtpPanel','csOtp','csOtpMask','csVerifyBtn','fpEmail','fpOtp','fpNewPassword','fpConfirm','fpResetBtn','phoneInput','emailInput','nameInput','channelPhone','channelEmail','loginSubtitle','emailHint','timer','phoneMask','accountCard','adminBtn2']) assert.match(html,new RegExp('id="'+id+'"'),'missing existing ID: '+id);
+  const fixtures={'/api/auth/me':{user:null},'/api/auth/customer-signup':{success:true,email:'new.customer@example.invalid',signupToken:'a'.repeat(48),message:'Verification code sent to your email'}};
+  const {w,dom,calls}=await page('login.html',fixtures);
+  try{
+    const d=w.document;
+    assert.equal(d.getElementById('tabSignin').classList.contains('on'),true);
+    assert.equal(d.getElementById('step1').classList.contains('d-none'),false);
+    assert.match(d.getElementById('heroPill').textContent,/Secure sign in/);
+    w.switchAuthTab('signup');
+    assert.equal(d.getElementById('customerSignupPanel').classList.contains('d-none'),false);
+    assert.equal(d.getElementById('tabSignup').classList.contains('on'),true);
+    assert.match(d.getElementById('heroPill').textContent,/Free solar checkup/);
+    assert.equal(d.getElementById('csResendTimer').textContent,'1:30');
+    const pass=d.getElementById('csPassword');
+    pass.value='Customer-Pass-2026';w.updatePasswordStrength();
+    assert.equal(pass.type,'password');
+    assert.equal(d.querySelectorAll('#csPasswordStrength span.on').length,4);
+    assert.match(d.getElementById('csStrengthText').textContent,/Strong password/);
+    w.togglePasswordVisibility('csPassword',d.querySelector('#customerSignupPanel button.eye'));
+    assert.equal(pass.type,'text');
+    d.getElementById('csName').value='New Customer';d.getElementById('csPhone').value='9876500001';d.getElementById('csEmail').value='New.Customer@Example.invalid';d.getElementById('csConfirm').value='Customer-Pass-2026';
+    await w.requestCustomerSignup();
+    assert.equal(d.getElementById('customerSignupOtpPanel').classList.contains('d-none'),false);
+    assert.equal(d.getElementById('csResendTimer').textContent,'1:30');
+    assert.equal(d.getElementById('csResendBtn').disabled,true);
+    const boxes=[...d.querySelectorAll('.cs-otp-box')];
+    boxes.forEach((box,i)=>{box.value=String(i+1);w.onCsOtpInput(box,i);});
+    assert.equal(d.getElementById('csOtp').value,'123456');
+    assert.equal(d.activeElement,boxes[5],'typing must advance to the next OTP box');
+    d.getElementById('csResendBtn').disabled=false;
+    await w.resendCustomerSignupOtp();
+    const signupPosts=calls.filter(c=>c.url==='/api/auth/customer-signup'&&c.opts.method==='POST');
+    assert.equal(signupPosts.length,2,'resend calls the real signup endpoint again');
+    assert.deepEqual(JSON.parse(signupPosts[1].opts.body),{name:'New Customer',phone:'9876500001',email:'new.customer@example.invalid',password:'Customer-Pass-2026'});
+    assert.equal(d.getElementById('csResendTimer').textContent,'1:30');
+    assert.equal(d.getElementById('csResendBtn').disabled,true);
+  }finally{dom.window.close();}
+});

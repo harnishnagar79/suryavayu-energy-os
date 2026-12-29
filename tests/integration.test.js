@@ -26,8 +26,10 @@ test('Email OTP send and verify creates one customer, works without live mode, a
     const mail=emails.get(email);assert.ok(mail,'Resend is called for email OTP without NOTIFICATION_MODE=live');
     assert.equal(mail.from,process.env.NOTIFICATION_FROM_EMAIL);assert.match(mail.subject,/verification code/i);assert.match(mail.text,/valid for 5 minutes/i);
     const code=mail.text.match(/\b\d{6}\b/)[0];
-    const [[challenge]]=await db.query('SELECT phone,purpose,code_hash FROM otp_challenges WHERE phone=? AND purpose=?',[email,'login_email']);
+    const [[challenge]]=await db.query('SELECT phone,purpose,code_hash,expires_at FROM otp_challenges WHERE phone=? AND purpose=?',[email,'login_email']);
     assert.equal(challenge.code_hash.length,64);assert.notEqual(challenge.code_hash,code,'OTP is stored hashed');
+    const loginTtl=Number(challenge.expires_at)-Date.now();
+    assert.ok(loginTtl>290*1000 && loginTtl<=300*1000,'login email OTP must stay at 5 minutes, got '+loginTtl);
     assert.equal((await c.request('/api/auth/verify-otp','POST',{channel:'email',email,otp:'000000',role:'customer'})).status,400);
     const verified=await c.request('/api/auth/verify-otp','POST',{channel:'email',email,otp:code,name:'Email Customer',role:'customer'});
     assert.equal(verified.status,200);assert.equal(verified.data.isNewUser,true);assert.equal(verified.data.user.email,email);assert.equal(verified.data.user.phone,null);assert.equal(verified.data.user.role,'customer');

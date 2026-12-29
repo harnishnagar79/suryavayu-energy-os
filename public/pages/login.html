@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Sign In — SuryaVayu Clean Tech</title>
-<meta name="description" content="Sign in to SuryaVayu with mobile or email OTP. Staff sign in with a password or request staff access."/>
+<meta name="description" content="Sign in to SuryaVayu with mobile or email and password. Create a customer account with email verification. Staff sign in with a password or request staff access."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
@@ -12,482 +12,632 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="../css/style.css" rel="stylesheet"/>
 <style>
+  *{box-sizing:border-box}
   :root{
     --lv-green:#059669;--lv-green-dark:#047857;--lv-dark:#071912;--lv-gold:#F59E0B;
-    --lv-ink:#0F172A;--lv-muted:#52645B;--lv-border:#DCE7E1;--lv-soft:#ECFDF5;
+    --lv-ink:#071912;--lv-muted:#5e6f66;--lv-border:#d7e2dc;--lv-soft:#ECFDF5;
   }
+  html,body{max-width:100%;overflow-x:hidden}
   body.login-page{
-    background:linear-gradient(160deg,#061B12 0%,#0A291D 60%,#0E3827 100%);
-    min-height:100vh;color:var(--lv-ink);font-family:'Plus Jakarta Sans',sans-serif;
+    margin:0;background:#dfe9e2;color:#1b2b24;min-height:100vh;padding:18px;
+    font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;
   }
-  .login-main{min-height:100vh;padding-top:88px;padding-bottom:40px;display:flex;align-items:center;}
-  .login-grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:center;width:100%;max-width:1080px;margin:0 auto;}
-  @media (min-width:992px){
-    .login-grid{grid-template-columns:1.05fr 0.95fr;gap:56px;}
+  .login-wrap{width:100%;max-width:650px;margin:0 auto}
+  .login-topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  .home-link{
+    display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 13px;border-radius:12px;
+    color:#173b2e;background:rgba(255,255,255,.72);border:1px solid #cfdcd5;font-size:13px;font-weight:700;text-decoration:none;
   }
-  .login-hero{color:#FFFFFF;padding-right:8px;}
-  .login-hero .hero-kicker{
-    display:inline-flex;align-items:center;gap:8px;font-size:0.78rem;font-weight:700;letter-spacing:0.08em;
-    text-transform:uppercase;color:#A7F3D0;background:rgba(5,150,105,0.22);
-    border:1px solid rgba(167,243,208,0.25);border-radius:999px;padding:8px 14px;margin-bottom:18px;
-  }
-  .login-hero h1{
-    font-family:'Syne',sans-serif;font-weight:800;line-height:1.06;letter-spacing:-0.02em;
-    color:#FFFFFF;font-size:2.4rem;margin-bottom:16px;
-  }
-  .login-hero h1 .hero-accent{color:#FBBF24;display:block;}
-  @media (min-width:1200px){.login-hero h1{font-size:3.1rem;}}
-  .login-hero p.hero-copy{color:rgba(255,255,255,0.82);font-size:1.02rem;line-height:1.65;max-width:30rem;margin-bottom:24px;}
-  .hero-points{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;max-width:30rem;}
-  .hero-points li{
-    display:flex;align-items:center;gap:12px;color:#E7F5EE;font-size:0.94rem;font-weight:600;
-    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:12px 14px;
-  }
-  .hero-points i{color:#FBBF24;font-size:1.15rem;flex:0 0 auto;}
-  .login-card{
-    border-radius:24px;background:#FFFFFF;border:1px solid rgba(255,255,255,0.25);
-    box-shadow:0 24px 64px rgba(0,0,0,0.42);padding:24px;width:100%;max-width:460px;margin:0 auto;
-  }
-  @media (min-width:768px){.login-card{padding:36px;}}
-  .login-brand-badge{
-    width:52px;height:52px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;
-    background:var(--lv-dark);color:#FFFFFF;margin-bottom:12px;
-  }
-  .login-card h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;margin-bottom:4px;color:var(--lv-ink);}
-  .login-sub{color:var(--lv-muted);font-size:0.92rem;margin-bottom:20px;}
-  .form-label{font-weight:700;font-size:0.86rem;color:#24332C;margin-bottom:6px;}
-  .sv-input{min-height:52px;font-size:16px;border-radius:14px;border:1.5px solid var(--lv-border);padding:12px 14px;}
-  .sv-input:focus{border-color:var(--lv-green);box-shadow:0 0 0 3px rgba(5,150,105,0.16);}
-  .input-group > .input-group-text{border-radius:14px 0 0 14px;border:1.5px solid var(--lv-border);border-right:0;background:#F6FAF7;min-height:52px;font-size:0.9rem;font-weight:600;color:#33463D;}
-  .input-group > .sv-input{border-radius:0 14px 14px 0;border-left:0;}
-  .input-group > .btn-outline-secondary{border-radius:0 14px 14px 0;border:1.5px solid var(--lv-border);border-left:0;min-width:52px;}
-  .sv-tap{min-height:52px;font-size:1rem;font-weight:700;border-radius:14px;padding:12px 18px;touch-action:manipulation;}
-  .btn-primary.sv-tap{background:linear-gradient(135deg,#059669,#047857);border:0;color:#FFFFFF;}
-  .btn-primary.sv-tap:hover,.btn-primary.sv-tap:focus{background:linear-gradient(135deg,#047857,#035F46);color:#FFFFFF;}
-  .btn-dark.sv-tap{background:var(--lv-dark);border:0;color:#FFFFFF;}
-  .btn-outline-secondary.sv-tap{border:1.5px solid var(--lv-border);color:#24332C;background:#FFFFFF;}
-  .link-btn{
-    background:none;border:0;padding:8px 4px;color:var(--lv-green-dark);font-weight:700;font-size:0.92rem;
-    text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer;
-  }
-  .link-btn:hover,.link-btn:focus{color:#035F46;}
-  .login-divider{border:0;border-top:1px solid var(--lv-border);margin:18px 0;}
-  .login-alt{font-size:0.9rem;color:var(--lv-muted);text-align:center;}
-  .form-hint{font-size:0.8rem;color:var(--lv-muted);margin-top:6px;line-height:1.45;}
-  .channel-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#F1F7F4;border:1px solid var(--lv-border);border-radius:14px;padding:5px;margin-bottom:18px;}
-  .channel-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border:0;border-radius:10px;background:transparent;color:#3D5248;font-weight:700;font-size:0.92rem;cursor:pointer;touch-action:manipulation;}
-  .channel-btn.active{background:#FFFFFF;color:var(--lv-green-dark);box-shadow:0 2px 8px rgba(7,25,18,0.1);}
-  .channel-btn:focus-visible{outline:2px solid var(--lv-green);outline-offset:2px;}
-  .otp-row{display:flex;gap:8px;justify-content:center;margin-bottom:18px;}
-  .otp-input{
-    width:46px;height:54px;text-align:center;font-size:1.25rem;font-weight:700;border-radius:12px;
-    border:1.5px solid var(--lv-border);padding:0;
-  }
-  .otp-input:focus{border-color:var(--lv-green);box-shadow:0 0 0 3px rgba(5,150,105,0.16);outline:none;}
-  .wait-icon{
-    width:64px;height:64px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
-    background:#FEF3C7;color:#B45309;font-size:1.7rem;margin-bottom:12px;
-  }
-  .wait-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;margin-bottom:8px;color:var(--lv-ink);}
-  .wait-copy{color:var(--lv-muted);font-size:0.94rem;line-height:1.55;margin-bottom:18px;}
-  details.recovery{margin-top:14px;border:1px solid var(--lv-border);border-radius:14px;padding:4px 14px;background:#FAFDFB;}
-  details.recovery summary{
-    cursor:pointer;font-weight:700;font-size:0.9rem;color:#24332C;padding:10px 0;min-height:44px;display:flex;align-items:center;
-  }
-  details.recovery[open]{padding-bottom:14px;}
-  .sv-navbar .container{flex-wrap:nowrap;gap:10px;}
-  .sv-navbar .navbar-brand{min-width:0;flex:0 1 auto;}
-  .login-nav-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+  .home-link:hover{background:#fff;color:var(--lv-green-dark)}
   .login-lang{
-    width:84px;min-height:38px;font-size:0.8rem;font-weight:600;border-radius:8px;
-    background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.28);color:#FFFFFF;padding:4px 8px;
+    width:96px;min-height:42px;font-size:13px;font-weight:600;border-radius:12px;
+    background:rgba(255,255,255,.82);border:1px solid #cfdcd5;color:#173b2e;padding:6px 10px;
   }
-  .login-lang:focus{border-color:#A7F3D0;box-shadow:0 0 0 3px rgba(167,243,208,0.22);color:#FFFFFF;}
-  .login-lang option{color:#0F172A;background:#FFFFFF;}
-  .navbar .back-link{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;flex:0 0 auto;padding:8px 12px;}
+  .login-lang:focus{border-color:var(--lv-green);box-shadow:0 0 0 3px rgba(5,150,105,.18)}
+  .screen{
+    width:100%;border-radius:30px;overflow:hidden;background:#fff;
+    box-shadow:0 24px 60px rgba(0,20,10,.22);display:flex;flex-direction:column;
+  }
+  .hero{
+    min-height:196px;position:relative;background:url('../img/panel.jpg') center/cover no-repeat;
+    color:#fff;display:flex;align-items:flex-end;padding:22px 34px;flex:0 0 auto;
+  }
+  .hero:before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(160deg,rgba(4,60,42,.86),rgba(4,120,87,.72));
+  }
+  .hero>*{position:relative;z-index:1}
+  .hl{display:flex;align-items:center;gap:14px;min-width:0}
+  .logo{
+    width:50px;height:50px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+    box-shadow:0 6px 16px rgba(0,0,0,.14);
+  }
+  .brand{font-size:25px;font-weight:800;letter-spacing:.3px;line-height:1.1}
+  .sub{font-size:13px;opacity:.92;margin-top:2px}
+  .pill{
+    position:absolute;top:22px;right:34px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+    padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600;backdrop-filter:blur(4px);white-space:nowrap;
+  }
+  .body{padding:26px 34px 30px;flex:1;display:flex;flex-direction:column;min-width:0}
+  .tabs{display:flex;background:#edf3ef;border-radius:14px;padding:5px;margin-bottom:22px}
+  .tab{
+    flex:1;text-align:center;padding:12px;font-weight:700;font-size:15px;color:#6b7a72;border:0;background:transparent;
+    border-radius:10px;cursor:pointer;font-family:inherit;touch-action:manipulation;
+  }
+  .tab.on{background:#fff;color:var(--lv-green-dark);box-shadow:0 2px 8px rgba(0,0,0,.09)}
+  .tab:focus-visible{outline:2px solid var(--lv-green);outline-offset:2px}
+  .login-card h2,.body h2{font-size:25px;color:#071912;margin:0 0 5px;font-weight:800;line-height:1.2}
+  p.hint{font-size:14px;color:var(--lv-muted);margin:0 0 22px;line-height:1.5}
+  .form-label{display:block;font-size:12.5px;font-weight:800;color:#173b2e;margin:0 0 7px;letter-spacing:.2px}
+  .field{margin-bottom:16px}
+  .inp{
+    width:100%;min-height:52px;padding:0 15px;border:1.5px solid var(--lv-border);border-radius:12px;
+    font-size:15px;color:#1b2b24;background:#fbfdfc;display:flex;align-items:center;gap:11px;
+    transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .inp:focus-within{border-color:var(--lv-green);box-shadow:0 0 0 4px rgba(5,150,105,.14);background:#fff}
+  .inp svg{flex:none}
+  .inp input{border:0;background:transparent;outline:none;flex:1;min-width:0;font:inherit;color:#1b2b24;padding:14px 0;width:100%}
+  .inp input::placeholder{color:#9aaaa2}
+  .inp .prefix{font-size:14px;font-weight:700;color:#3d5a4c;flex:none}
+  .inp .eye{border:0;background:transparent;padding:6px;color:#6b7a72;cursor:pointer;flex:none;line-height:1;font-size:1.15rem}
+  .inp .eye:hover{color:var(--lv-green-dark)}
+  .sv-input{min-height:52px;font-size:16px;border-radius:12px;border:1.5px solid var(--lv-border);padding:12px 14px;background:#fbfdfc;width:100%}
+  .sv-input:focus{border-color:var(--lv-green);box-shadow:0 0 0 4px rgba(5,150,105,.14);background:#fff;outline:none}
+  .input-group > .input-group-text{border-radius:12px 0 0 12px;border:1.5px solid var(--lv-border);border-right:0;background:#f6faf7;min-height:52px;font-size:.9rem;font-weight:700;color:#3d5a4c}
+  .input-group > .sv-input{border-radius:0 12px 12px 0;border-left:0}
+  .row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px;font-size:13px;flex-wrap:wrap}
+  .chk{display:flex;align-items:center;gap:7px;color:var(--lv-muted);cursor:pointer;font-size:13px;font-weight:500}
+  .chk input{width:17px;height:17px;accent-color:var(--lv-green);margin:0}
+  .link-btn{
+    background:none;border:0;padding:6px 2px;color:var(--lv-green-dark);font-weight:700;font-size:13px;
+    text-decoration:none;cursor:pointer;font-family:inherit;min-height:36px;touch-action:manipulation;
+  }
+  .link-btn:hover,.link-btn:focus{color:#035F46;text-decoration:underline}
+  .link-btn:disabled{color:#9aaaa2;cursor:not-allowed;text-decoration:none}
+  .btn-main{
+    width:100%;min-height:54px;padding:16px;border:0;border-radius:13px;
+    background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:16px;font-weight:800;
+    box-shadow:0 10px 22px rgba(4,120,87,.32);display:flex;align-items:center;justify-content:center;gap:9px;
+    cursor:pointer;font-family:inherit;touch-action:manipulation;
+  }
+  .btn-main:hover,.btn-main:focus{background:linear-gradient(135deg,#047857,#035F46);color:#fff}
+  .btn-main:disabled{opacity:.65;cursor:not-allowed}
+  .btn-alt{
+    width:100%;min-height:48px;padding:14px;border:1.5px solid #cfdcd5;border-radius:13px;background:#fff;
+    color:#173b2e;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;touch-action:manipulation;
+  }
+  .btn-alt:hover{background:#f7fbf9}
+  .or{display:flex;align-items:center;gap:12px;color:#9aaaa2;font-size:12px;font-weight:700;letter-spacing:.06em;margin:18px 0;text-align:center}
+  .or:before,.or:after{content:"";flex:1;height:1px;background:#e2ebe6}
+  .trust{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:#8b9a92;text-align:center;flex-wrap:wrap}
+  .trust b{color:var(--lv-green-dark)}
+  .steps{display:flex;align-items:center;gap:8px;margin-bottom:18px;font-size:12.5px;font-weight:700;color:#93a29a;flex-wrap:wrap}
+  .steps .s1{color:var(--lv-green-dark)}
+  .steps .dot{width:22px;height:22px;border-radius:50%;background:var(--lv-green-dark);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+  .steps .dot.muted{background:#e3ede8;color:#8b9a92}
+  .steps .ln{flex:0 0 34px;height:2px;background:#dbe6e0}
+  .strength-bars{display:flex;gap:5px;margin-top:8px}
+  .strength-bars span{flex:1;height:5px;border-radius:4px;background:#e2ebe6}
+  .strength-bars span.on{background:#10B981}
+  .strength-text{font-size:11.5px;color:var(--lv-muted);margin-top:6px}
+  .validity-note{font-size:12.5px;color:var(--lv-green-dark);font-weight:600;margin:-4px 0 14px;line-height:1.45}
+  .otp-row{display:flex;gap:8px;justify-content:center;margin:10px 0 18px}
+  .otp-input{
+    width:46px;height:54px;text-align:center;font-size:1.25rem;font-weight:800;border-radius:12px;
+    border:1.5px solid var(--lv-border);padding:0;background:#fbfdfc;color:#071912;min-width:0;
+  }
+  .otp-input:focus{border-color:var(--lv-green);box-shadow:0 0 0 4px rgba(5,150,105,.14);background:#fff;outline:none}
+  .cs-otp-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:10px 0}
+  .cs-otp-box{
+    width:100%;height:56px;text-align:center;font-size:22px;font-weight:800;border-radius:13px;
+    border:1.5px solid var(--lv-border);padding:0;background:#fbfdfc;color:#071912;min-width:0;
+  }
+  .cs-otp-box:focus{border-color:var(--lv-green);box-shadow:0 0 0 4px rgba(5,150,105,.14);background:#fff;outline:none}
+  .resend-line{font-size:13px;color:var(--lv-muted);margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .resend-line b{color:var(--lv-green-dark)}
+  .note{display:flex;gap:10px;align-items:flex-start;background:#f2faf6;border:1px solid #d8ece2;border-radius:12px;padding:12px 14px;font-size:12.5px;color:#3d5a4c;line-height:1.45;margin-top:16px}
+  .note svg{flex:none;margin-top:1px}
+  .staff-link{text-align:center;margin:16px 0 0;font-size:13px}
+  .form-hint{font-size:.8rem;color:var(--lv-muted);margin-top:6px;line-height:1.45}
+  .login-alert{font-size:.88rem;border-radius:12px}
+  .channel-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f7f4;border:1px solid var(--lv-border);border-radius:14px;padding:5px;margin-bottom:18px}
+  .channel-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border:0;border-radius:10px;background:transparent;color:#3d5248;font-weight:700;font-size:0.92rem;cursor:pointer;touch-action:manipulation}
+  .channel-btn.active{background:#fff;color:var(--lv-green-dark);box-shadow:0 2px 8px rgba(7,25,18,.1)}
+  .channel-btn:focus-visible{outline:2px solid var(--lv-green);outline-offset:2px}
+  .wait-icon{width:64px;height:64px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#FEF3C7;color:#B45309;font-size:1.7rem;margin-bottom:12px}
+  .wait-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;margin-bottom:8px;color:var(--lv-ink)}
+  .wait-copy{color:var(--lv-muted);font-size:0.94rem;line-height:1.55;margin-bottom:18px}
+  details.recovery,details.otp-details{margin-top:14px;border:1px solid var(--lv-border);border-radius:12px;padding:4px 14px;background:#fbfdfc}
+  details.recovery summary,details.otp-details summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--lv-green-dark);padding:10px 0;min-height:44px;display:flex;align-items:center}
+  details.recovery[open],details.otp-details[open]{padding-bottom:14px}
+  .account-card .body{min-height:420px}
+  .account-row{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:14px;background:#f6faf7;border:1px solid var(--lv-border);margin:16px 0}
+  .account-actions{display:grid;gap:10px;width:100%}
   @media (max-width:575.98px){
-    .sv-navbar .container{gap:6px;}
-    .sv-navbar .navbar-brand{gap:6px!important;}
-    .sv-navbar .navbar-brand span:last-child{font-size:0.92rem;}
-    .sv-navbar .navbar-brand .sv-navbar-logo-badge{width:30px!important;height:30px!important;}
-    .login-main{padding-top:92px;align-items:flex-start;}
-    .login-card{padding:22px 18px;border-radius:20px;}
-    .otp-input{width:42px;height:50px;}
-    .login-lang{width:66px;padding:4px 4px;font-size:0.74rem;}
-    .login-nav-actions{gap:6px;}
-    .navbar .back-link{padding:8px 10px;font-size:0.85rem;}
-    .navbar .back-link .d-sm-none{display:none!important;}
+    body.login-page{padding:10px}
+    .login-topbar{margin-bottom:10px}
+    .screen{border-radius:22px}
+    .hero{min-height:170px;padding:18px 20px}
+    .pill{top:16px;right:16px;font-size:11px;padding:5px 10px}
+    .logo{width:44px;height:44px}
+    .brand{font-size:21px}
+    .sub{font-size:11.5px}
+    .body{padding:20px 18px 24px}
+    .tabs{margin-bottom:18px}
+    .tab{padding:11px 8px;font-size:14px}
+    .login-card h2,.body h2{font-size:22px}
+    .cs-otp-row{gap:6px}
+    .cs-otp-box{height:48px;font-size:20px;border-radius:11px}
+    .otp-row{gap:6px}
+    .otp-input{width:42px;height:48px}
+    .row-between{font-size:12.5px}
+    .trust{font-size:11.5px}
+    .login-lang{width:86px;min-height:40px;font-size:12px}
+    .home-link{min-height:40px;font-size:12px;padding:7px 10px}
   }
   @media (max-width:359.98px){
-    .sv-navbar .container{gap:4px;}
-    .sv-navbar .navbar-brand{gap:4px!important;}
-    .sv-navbar .navbar-brand span:last-child{font-size:0.74rem;}
-    .login-lang{width:58px;font-size:0.68rem;padding:4px 2px;}
-    .navbar .back-link{padding:8px 8px;}
+    .body{padding:18px 12px 22px}
+    .cs-otp-row{gap:4px}
+    .cs-otp-box{height:44px;font-size:18px}
+    .otp-input{width:38px;height:44px}
+    .tab{font-size:13px}
+    .login-lang{width:76px;font-size:11px}
   }
-  .login-alert{font-size:0.88rem;border-radius:12px;}
 </style>
 </head>
 <body class="login-page">
 
-<nav class="navbar sv-navbar fixed-top px-3 px-md-4">
-  <div class="container">
-    <a class="navbar-brand text-white d-flex align-items-center gap-2" href="../index.html">
-      <span class="sv-navbar-logo-badge" style="width:34px;height:34px">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
-          <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
-          <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
-        </svg>
-      </span>
-      <span style="font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-0.02em">SURYAVAYU</span>
+<div class="login-wrap">
+  <div class="login-topbar">
+    <a href="../index.html" class="home-link" aria-label="Home" data-i18n-aria="homeShort">
+      <i class="bi bi-arrow-left"></i><span data-i18n="backHome">Back to Home</span>
     </a>
-    <div class="login-nav-actions">
-      <select id="langSel" class="form-select form-select-sm login-lang" onchange="changeLang(this.value)" aria-label="Language">
-        <option value="en">🇮🇳 EN</option>
-        <option value="hi">हिंदी</option>
-        <option value="gu">ગુજ</option>
-      </select>
-      <a href="../index.html" class="btn btn-outline-light btn-sm px-3 back-link" aria-label="Home" data-i18n-aria="homeShort">
-        <i class="bi bi-house-door-fill me-1"></i><span class="d-none d-sm-inline" data-i18n="backHome">Back to Home</span><span class="d-sm-none" data-i18n="homeShort">Home</span>
-      </a>
-    </div>
+    <select id="langSel" class="form-select form-select-sm login-lang" onchange="changeLang(this.value)" aria-label="Language" data-i18n-aria="langLabel">
+      <option value="en">🇮🇳 EN</option>
+      <option value="hi">हिंदी</option>
+      <option value="gu">ગુજ</option>
+    </select>
   </div>
-</nav>
 
-<main class="login-main container">
-  <div class="login-grid">
-
-    <!-- Desktop brand panel -->
-    <section class="login-hero d-none d-lg-block" aria-label="SuryaVayu overview">
-      <span class="hero-kicker"><i class="bi bi-shield-lock-fill"></i><span data-i18n="heroKicker">Clean energy access</span></span>
-      <h1><span data-i18n="heroTitle1">Intelligent Power.</span><span class="hero-accent" data-i18n="heroTitle2">Complete Control.</span></h1>
-      <p class="hero-copy" data-i18n="heroCopy">Track your solar generation, manage service visits, and follow your subsidy status — all in one place.</p>
-      <ul class="hero-points">
-        <li><i class="bi bi-speedometer2"></i><span data-i18n="heroPoint1">Live solar generation and savings</span></li>
-        <li><i class="bi bi-calendar-check-fill"></i><span data-i18n="heroPoint2">Site survey and engineer dispatch</span></li>
-        <li><i class="bi bi-bank"></i><span data-i18n="heroPoint3">PM Surya Ghar subsidy tracking</span></li>
-      </ul>
-    </section>
-
-    <!-- Single auth card -->
-    <section class="login-card-wrap">
-      <div class="card login-card" id="loginCard">
-        <div class="text-center mb-3">
-          <span class="login-brand-badge" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-              <circle cx="12" cy="12" r="4.5" fill="#FFE58F" stroke="#FFE58F"></circle>
-              <path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77"></path>
-            </svg>
-          </span>
-          <h2 data-i18n="welcome">Welcome to SuryaVayu</h2>
-          <p class="login-sub mb-0" id="loginSubtitle">Sign in with your mobile number and OTP</p>
+  <section class="screen login-card" id="loginCard">
+    <div class="hero">
+      <span class="pill" id="heroPill" data-i18n="heroPillSignin">Secure sign in</span>
+      <div class="hl">
+        <div class="logo" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="4.6" fill="#059669"/>
+            <g stroke="#059669" stroke-width="2" stroke-linecap="round">
+              <path d="M12 2.4v2.6M12 19v2.6M2.4 12H5M19 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/>
+            </g>
+          </svg>
         </div>
+        <div>
+          <div class="brand">SuryaVayu</div>
+          <div class="sub">Energy OS · Solar for every home</div>
+        </div>
+      </div>
+    </div>
 
-        <!-- CUSTOMER SIGN IN / SIGN UP -->
-        <div id="step1">
-          <div id="customerPasswordBox" class="mb-3">
-            <div class="mb-3">
-              <label class="form-label" for="custIdentifier">Mobile number or email <span class="text-danger">*</span></label>
-              <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-person"></i></span>
-                <input class="form-control sv-input" id="custIdentifier" type="text" placeholder="10-digit mobile or you@example.com" autocomplete="username" maxlength="150"/>
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="custPassword">Password <span class="text-danger">*</span></label>
-              <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
-                <input class="form-control sv-input" id="custPassword" type="password" placeholder="Your password" autocomplete="current-password"/>
-                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('custPassword', this)" aria-label="Show or hide password"><i class="bi bi-eye"></i></button>
-              </div>
-            </div>
-            <button id="custLoginBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="customerPasswordLogin()">
-              <i class="bi bi-box-arrow-in-right me-2"></i>Sign in with password
-            </button>
-            <div id="customerLoginAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
-            <p class="text-center small mt-3 mb-0">
-              <button type="button" class="link-btn" onclick="showView('customerSignup')">Create new account</button>
-              <span class="text-muted"> · </span>
-              <button type="button" class="link-btn" onclick="showView('customerForgot')">Forgot password?</button>
-            </p>
-          </div>
-          <details id="otpLoginDetails" class="mb-3">
-            <summary class="small fw-semibold" style="cursor:pointer;color:var(--lv-green-dark)">Sign in with a one-time code instead</summary>
-            <div class="pt-3">
-          <div class="channel-toggle" role="tablist" aria-label="Sign in with" data-i18n-aria="channelLabel">
-            <button type="button" id="channelPhone" class="channel-btn active" role="tab" aria-selected="true" onclick="setLoginChannel('phone')">
-              <i class="bi bi-phone-fill"></i><span data-i18n="mobileTab">Mobile</span>
-            </button>
-            <button type="button" id="channelEmail" class="channel-btn" role="tab" aria-selected="false" onclick="setLoginChannel('email')">
-              <i class="bi bi-envelope-fill"></i><span data-i18n="emailTab">Email</span>
-            </button>
-          </div>
+    <div class="body">
+      <div class="tabs" role="tablist" aria-label="Account access">
+        <button type="button" class="tab on" id="tabSignin" role="tab" aria-selected="true" onclick="switchAuthTab('signin')">
+          <span data-i18n="signInTab">Sign in</span>
+        </button>
+        <button type="button" class="tab" id="tabSignup" role="tab" aria-selected="false" onclick="switchAuthTab('signup')">
+          <span data-i18n="signupTab">Create account</span>
+        </button>
+      </div>
 
-          <div id="signupName" class="d-none mb-3">
-            <label class="form-label" for="nameInput"><span data-i18n="fullName">Full Name</span> <span class="text-danger">*</span></label>
-            <div class="input-group">
-              <span class="input-group-text"><i class="bi bi-person"></i></span>
-              <input class="form-control sv-input" id="nameInput" type="text" placeholder="Your full name" autocomplete="name" oninput="validateSignupName()" data-i18n-placeholder="namePlaceholder"/>
-            </div>
-            <div class="text-danger small mt-1 d-none" id="nameFeedback" data-i18n="nameFeedback">Please enter your full name (at least 2 characters).</div>
-          </div>
+      <!-- CUSTOMER PASSWORD SIGN IN -->
+      <div id="step1">
+        <h2 data-i18n="welcomeBack">Welcome back</h2>
+        <p class="hint" id="loginSubtitle">Sign in with your mobile number or email and password.</p>
 
-          <div class="mb-3" id="phoneField">
-            <label class="form-label" for="phoneInput"><span data-i18n="mobileNumber">Mobile Number</span> <span class="text-danger">*</span></label>
-            <div class="input-group">
-              <span class="input-group-text">+91</span>
-              <input class="form-control sv-input" id="phoneInput" type="tel" placeholder="10-digit mobile number" inputmode="tel" maxlength="10" autocomplete="tel" oninput="validatePhoneInput()" data-i18n-placeholder="phonePlaceholder"/>
+        <div id="customerPasswordBox">
+          <div class="field">
+            <label class="form-label" for="custIdentifier">Mobile number or email *</label>
+            <div class="inp">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input id="custIdentifier" type="text" placeholder="10-digit mobile or you@example.com" autocomplete="username" maxlength="150"/>
             </div>
-            <div class="text-danger small mt-1 d-none" id="phoneFeedback" data-i18n="phoneFeedback">Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.</div>
           </div>
-
-          <div class="mb-3 d-none" id="emailField">
-            <label class="form-label" for="emailInput"><span data-i18n="emailAddress">Email Address</span> <span class="text-danger">*</span></label>
-            <div class="input-group">
-              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-              <input class="form-control sv-input" id="emailInput" type="email" placeholder="you@example.com" inputmode="email" maxlength="150" autocomplete="email" autocapitalize="none" spellcheck="false" oninput="validateEmailInput()" data-i18n-placeholder="emailPlaceholder"/>
+          <div class="field">
+            <label class="form-label" for="custPassword">Password *</label>
+            <div class="inp">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              <input id="custPassword" type="password" placeholder="Your password" autocomplete="current-password"/>
+              <button class="eye" type="button" onclick="togglePasswordVisibility('custPassword', this)" aria-label="Show or hide password" data-i18n-aria="showHidePassword"><i class="bi bi-eye"></i></button>
             </div>
-            <div class="form-hint" id="emailHint" data-i18n="emailHint">We send a 6-digit code by email. The code is valid for 5 minutes. A new email address creates a customer account.</div>
-            <div class="text-danger small mt-1 d-none" id="emailFeedback" data-i18n="emailFeedback">Enter a valid email address.</div>
           </div>
-
-          <button id="authActionBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="sendOTP()">
-            <span id="authActionBtnText"><i class="bi bi-send-fill me-2"></i>Send verification code</span>
+          <div class="row-between">
+            <label class="chk" for="rememberMe">
+              <input type="checkbox" id="rememberMe"/><span data-i18n="rememberMe">Remember me</span>
+            </label>
+            <button type="button" class="link-btn" onclick="showView('customerForgot')" data-i18n="forgotPassword">Forgot password?</button>
+          </div>
+          <div id="customerLoginAlert" class="alert alert-danger py-2 login-alert d-none" role="alert"></div>
+          <button id="custLoginBtn" type="button" class="btn-main" onclick="customerPasswordLogin()">
+            <span data-i18n="signInBtn">Sign in</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
-          <div id="customerAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
+          <div class="or" data-i18n="orLabel">OR</div>
+          <button type="button" class="btn-alt" onclick="showView('customerSignup')"><span data-i18n="newCustomerCreate">New customer? Create an account</span></button>
+
+          <details id="otpLoginDetails" class="otp-details">
+            <summary><span data-i18n="otpCodeInstead">Sign in with a one-time code instead</span></summary>
+            <div class="pt-2">
+              <div class="channel-toggle" role="tablist" aria-label="Sign in with" data-i18n-aria="channelLabel">
+                <button type="button" id="channelPhone" class="channel-btn active" role="tab" aria-selected="true" onclick="setLoginChannel('phone')">
+                  <i class="bi bi-phone-fill"></i><span data-i18n="mobileTab">Mobile</span>
+                </button>
+                <button type="button" id="channelEmail" class="channel-btn" role="tab" aria-selected="false" onclick="setLoginChannel('email')">
+                  <i class="bi bi-envelope-fill"></i><span data-i18n="emailTab">Email</span>
+                </button>
+              </div>
+
+              <div id="signupName" class="d-none field">
+                <label class="form-label" for="nameInput"><span data-i18n="fullName">Full Name</span> *</label>
+                <div class="inp">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <input id="nameInput" type="text" placeholder="Your full name" autocomplete="name" oninput="validateSignupName()" data-i18n-placeholder="namePlaceholder"/>
+                </div>
+                <div class="text-danger small mt-1 d-none" id="nameFeedback" data-i18n="nameFeedback">Please enter your full name (at least 2 characters).</div>
+              </div>
+
+              <div class="field" id="phoneField">
+                <label class="form-label" for="phoneInput"><span data-i18n="mobileNumber">Mobile Number</span> *</label>
+                <div class="inp">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+                  <span class="prefix">+91</span>
+                  <input id="phoneInput" type="tel" placeholder="10-digit mobile number" inputmode="tel" maxlength="10" autocomplete="tel" oninput="validatePhoneInput()" data-i18n-placeholder="phonePlaceholder"/>
+                </div>
+                <div class="text-danger small mt-1 d-none" id="phoneFeedback" data-i18n="phoneFeedback">Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.</div>
+              </div>
+
+              <div class="field d-none" id="emailField">
+                <label class="form-label" for="emailInput"><span data-i18n="emailAddress">Email Address</span> *</label>
+                <div class="inp">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+                  <input id="emailInput" type="email" placeholder="you@example.com" inputmode="email" maxlength="150" autocomplete="email" autocapitalize="none" spellcheck="false" oninput="validateEmailInput()" data-i18n-placeholder="emailPlaceholder"/>
+                </div>
+                <div class="form-hint" id="emailHint" data-i18n="emailHint">We send a 6-digit code by email. The code is valid for 5 minutes. A new email address creates a customer account.</div>
+                <div class="text-danger small mt-1 d-none" id="emailFeedback" data-i18n="emailFeedback">Enter a valid email address.</div>
+              </div>
+
+              <button id="authActionBtn" type="button" class="btn-main" onclick="sendOTP()">
+                <span id="authActionBtnText"><i class="bi bi-send-fill me-2"></i>Send verification code</span>
+              </button>
+              <div id="customerAlert" class="alert alert-danger py-2 mt-3 login-alert d-none" role="alert"></div>
             </div>
           </details>
 
-          <hr class="login-divider"/>
-          <p class="text-center mb-0 mt-1">
+          <p class="staff-link">
             <button type="button" class="link-btn" onclick="showView('staffLogin')"><i class="bi bi-person-badge me-1"></i><span data-i18n="staffSignInLink">SuryaVayu staff sign in →</span></button>
           </p>
         </div>
 
-        <!-- OTP VERIFICATION -->
-        <div id="step2" class="d-none">
-          <p class="text-center small mb-3" style="color:var(--lv-muted)"><span data-i18n="otpSentTo">Enter the 6-digit code sent to</span> <strong id="phoneMask" class="text-dark"></strong></p>
-          <div class="otp-row">
-            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,0)" inputmode="numeric" aria-label="One-time password digit 1 of 6" autocomplete="one-time-code"/>
-            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,1)" inputmode="numeric" aria-label="One-time password digit 2 of 6"/>
-            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,2)" inputmode="numeric" aria-label="One-time password digit 3 of 6"/>
-            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,3)" inputmode="numeric" aria-label="One-time password digit 4 of 6"/>
-            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,4)" inputmode="numeric" aria-label="One-time password digit 5 of 6"/>
-            <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,5)" inputmode="numeric" aria-label="One-time password digit 6 of 6"/>
-          </div>
-
-          <button type="button" class="btn btn-primary sv-tap w-100 mb-2" onclick="verifyOTP()">
-            <i class="bi bi-check-circle-fill me-2"></i><span data-i18n="verifyContinue">Verify and continue</span>
-          </button>
-          <p class="text-center small mb-2" style="color:var(--lv-muted)"><span data-i18n="resendIn">Resend code in</span> <span id="timer" style="color:var(--lv-green-dark);font-weight:700">30s</span></p>
-          <button type="button" class="btn btn-outline-secondary sv-tap w-100" onclick="goBack()">
-            <i class="bi bi-arrow-left me-1"></i><span id="changeTargetLabel">Change mobile number</span>
-          </button>
-        </div>
-
-        <!-- STAFF SIGN IN -->
-        <div id="staffLoginPanel" class="d-none">
-          <div class="mb-3">
-            <label class="form-label" for="staffPhoneInput"><span data-i18n="staffMobile">Staff mobile number</span> <span class="text-danger">*</span></label>
-            <div class="input-group">
-              <span class="input-group-text">+91</span>
-              <input class="form-control sv-input" id="staffPhoneInput" type="tel" placeholder="10-digit mobile number" inputmode="tel" maxlength="10" autocomplete="username" oninput="validateStaffPhoneInput()" data-i18n-placeholder="staffPhonePlaceholder"/>
-            </div>
-            <div class="text-danger small mt-1 d-none" id="staffPhoneFeedback" data-i18n="staffPhoneFeedback">Enter a valid 10-digit Indian mobile number.</div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="staffPassword"><span data-i18n="passwordLabel">Password</span> <span class="text-danger">*</span></label>
-            <div class="input-group">
-              <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
-              <input class="form-control sv-input" id="staffPassword" type="password" placeholder="Enter your password" autocomplete="current-password" oninput="validateStaffPassword()" data-i18n-placeholder="passwordPlaceholder"/>
-              <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('staffPassword', this)" aria-label="Show or hide password" data-i18n-aria="showHidePassword">
-                <i class="bi bi-eye"></i>
-              </button>
-            </div>
-            <div class="form-hint" data-i18n="passwordHint">Passwords have at least 12 characters (maximum 72 bytes).</div>
-            <div class="text-danger small mt-1 d-none" id="passwordFeedback" data-i18n="passwordFeedback">Password must have at least 12 characters and at most 72 bytes.</div>
-          </div>
-
-          <button id="staffLoginBtn" type="button" class="btn btn-dark sv-tap w-100" onclick="loginWithPassword()">
-            <i class="bi bi-box-arrow-in-right me-2"></i><span data-i18n="staffSignInBtn">Staff sign in</span>
-          </button>
-          <div id="staffLoginAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
-
-          <details class="recovery" id="staffRecoveryPanel">
-            <summary><i class="bi bi-life-preserver me-2"></i><span data-i18n="forgotPassword">Forgot password?</span></summary>
-            <p class="small mb-2" style="color:var(--lv-muted)" data-i18n="recoveryHint">Recovery needs an active staff account and a code sent by SMS. No code is shown on this page.</p>
-            <form id="staffRecoveryForm">
-              <label class="form-label" for="recoveryPhone" data-i18n="registeredMobile">Registered mobile number</label>
-              <input id="recoveryPhone" class="form-control sv-input mb-2" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" required>
-              <button id="requestRecovery" type="button" class="btn btn-outline-secondary sv-tap w-100 mb-3" data-i18n="requestRecoveryBtn">Request recovery code</button>
-              <label class="form-label d-block" for="recoveryOtp" data-i18n="recoveryCode">Recovery code</label>
-              <input id="recoveryOtp" class="form-control sv-input mb-2" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
-              <label class="form-label" for="recoveryPassword" data-i18n="newPasswordMin">New password (12 characters minimum)</label>
-              <input id="recoveryPassword" class="form-control sv-input mb-3" type="password" autocomplete="new-password" minlength="12" required>
-              <button type="submit" class="btn btn-dark sv-tap w-100" data-i18n="resetPasswordBtn">Reset staff password</button>
-              <p id="recoveryStatus" class="small mt-2 mb-0" role="status"></p>
-            </form>
-          </details>
-
-          <hr class="login-divider"/>
-          <p class="login-alt mb-1">
-            <span data-i18n="newStaff">New staff member?</span>
-            <button type="button" class="link-btn" onclick="showView('staffSignup')" data-i18n="requestStaffAccess">Request staff access</button>
-          </p>
-          <p class="text-center mb-0">
-            <button type="button" class="link-btn" onclick="showView('customer')" data-i18n="backToCustomer">← Customer sign in</button>
-          </p>
-        </div>
-
-        <!-- STAFF ACCESS REQUEST -->
-        <div id="staffSignupPanel" class="d-none">
-          <p class="login-sub" data-i18n="staffRequestTitle">Request a staff account. The boss must approve it before you can sign in.</p>
-          <div class="mb-3">
-            <label class="form-label" for="staffName"><span data-i18n="staffFullName">Full name</span> <span class="text-danger">*</span></label>
-            <input class="form-control sv-input" id="staffName" type="text" placeholder="Your full name" autocomplete="name" maxlength="100" data-i18n-placeholder="namePlaceholder"/>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="staffPhoneSignup"><span data-i18n="staffPhone">Mobile number</span> <span class="text-danger">*</span></label>
-            <div class="input-group">
-              <span class="input-group-text">+91</span>
-              <input class="form-control sv-input" id="staffPhoneSignup" type="tel" placeholder="10-digit mobile number" inputmode="tel" maxlength="10" autocomplete="tel" data-i18n-placeholder="staffPhonePlaceholder"/>
-            </div>
-          </div>
-          <div class="row g-2 mb-3">
-            <div class="col-12 col-sm-6">
-              <label class="form-label" for="staffEmail" data-i18n="staffEmailOpt">Email (optional)</label>
-              <input class="form-control sv-input" id="staffEmail" type="email" placeholder="you@example.com" autocomplete="email" maxlength="150" data-i18n-placeholder="staffEmailPlaceholder"/>
-            </div>
-            <div class="col-12 col-sm-6">
-              <label class="form-label" for="staffCity" data-i18n="staffCityOpt">City (optional)</label>
-              <input class="form-control sv-input" id="staffCity" type="text" placeholder="Ahmedabad" autocomplete="address-level2" maxlength="50" data-i18n-placeholder="staffCityPlaceholder"/>
-            </div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="staffDesig" data-i18n="staffDesigOpt">Role you need (optional)</label>
-            <input class="form-control sv-input" id="staffDesig" type="text" placeholder="Field Engineer / Office Staff" maxlength="100" data-i18n-placeholder="staffDesigPlaceholder"/>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="staffNewPassword"><span data-i18n="createPassword">Create password</span> <span class="text-danger">*</span></label>
-            <input class="form-control sv-input" id="staffNewPassword" type="password" placeholder="At least 12 characters" autocomplete="new-password" oninput="validateNewStaffPassword()" data-i18n-placeholder="createPasswordPlaceholder"/>
-            <div class="form-hint" data-i18n="passwordHintShort">Use at least 12 characters (maximum 72 bytes).</div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="staffConfirmPassword"><span data-i18n="confirmPassword">Confirm password</span> <span class="text-danger">*</span></label>
-            <input class="form-control sv-input" id="staffConfirmPassword" type="password" placeholder="Type the password again" autocomplete="new-password" data-i18n-placeholder="confirmPasswordPlaceholder"/>
-          </div>
-          <button id="staffSignupBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="submitStaffSignup()">
-            <i class="bi bi-person-plus-fill me-2"></i><span data-i18n="sendRequestBtn">Send request to boss</span>
-          </button>
-          <div id="staffSignupAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
-          <p class="text-center mb-0 mt-3">
-            <button type="button" class="link-btn" onclick="showView('staffLogin')" data-i18n="backToStaff">← Back to staff sign in</button>
-          </p>
-        </div>
-
-        <!-- WAITING FOR APPROVAL -->
-        <div id="staffWaitingPanel" class="d-none text-center">
-          <div class="wait-icon"><i class="bi bi-hourglass-split"></i></div>
-          <h3 class="wait-title" data-i18n="waitingTitle">Waiting for approval</h3>
-          <p class="wait-copy" data-i18n="waitingCopy">Your request was sent to the boss. You cannot sign in yet. The boss must approve your request and choose your role.</p>
-          <button type="button" class="btn btn-outline-secondary sv-tap w-100" onclick="showView('staffLogin')" data-i18n="backToStaffSignIn">Back to staff sign in</button>
+        <div class="trust">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8b9a92" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span data-i18n="privacyNote">Your details are private and encrypted.</span>
         </div>
       </div>
 
-              <!-- CUSTOMER SIGNUP (email OTP verification) -->
-        <div id="customerSignupPanel" class="d-none">
-          <h5 class="fw-bold mb-1">Create customer account</h5>
-          <p class="small text-muted mb-3">Enter your name, mobile, email and a password. We send a 6-digit code to your email to verify it.</p>
-          <div class="mb-2">
-            <label class="form-label" for="csName">Full name <span class="text-danger">*</span></label>
-            <input class="form-control sv-input" id="csName" type="text" maxlength="100" autocomplete="name" placeholder="Your full name"/>
-          </div>
-          <div class="mb-2">
-            <label class="form-label" for="csPhone">Mobile number <span class="text-danger">*</span></label>
-            <div class="input-group"><span class="input-group-text">+91</span><input class="form-control sv-input" id="csPhone" type="tel" maxlength="10" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"/></div>
-          </div>
-          <div class="mb-2">
-            <label class="form-label" for="csEmail">Email <span class="text-danger">*</span></label>
-            <input class="form-control sv-input" id="csEmail" type="email" maxlength="150" autocomplete="email" autocapitalize="none" placeholder="you@example.com"/>
-          </div>
-          <div class="mb-2">
-            <label class="form-label" for="csPassword">Password <span class="text-danger">*</span></label>
-            <input class="form-control sv-input" id="csPassword" type="password" autocomplete="new-password" placeholder="At least 12 characters"/>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="csConfirm">Confirm password <span class="text-danger">*</span></label>
-            <input class="form-control sv-input" id="csConfirm" type="password" autocomplete="new-password" placeholder="Type the password again"/>
-          </div>
-          <button id="csSubmitBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="requestCustomerSignup()"><i class="bi bi-envelope-fill me-2"></i>Send email verification code</button>
-          <div id="customerSignupAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
-          <p class="text-center mb-0 mt-3"><button type="button" class="link-btn" onclick="showView('customer')">← Back to customer sign in</button></p>
+      <!-- ONE-TIME CODE SIGN IN VERIFICATION -->
+      <div id="step2" class="d-none">
+        <h2 data-i18n="otpCodeInstead">Sign in with a one-time code instead</h2>
+        <p class="hint" style="margin-bottom:12px"><span data-i18n="otpSentTo">Enter the 6-digit code sent to</span> <strong id="phoneMask" class="text-dark"></strong></p>
+        <div class="otp-row">
+          <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,0)" inputmode="numeric" aria-label="One-time password digit 1 of 6" autocomplete="one-time-code"/>
+          <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,1)" inputmode="numeric" aria-label="One-time password digit 2 of 6"/>
+          <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,2)" inputmode="numeric" aria-label="One-time password digit 3 of 6"/>
+          <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,3)" inputmode="numeric" aria-label="One-time password digit 4 of 6"/>
+          <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,4)" inputmode="numeric" aria-label="One-time password digit 5 of 6"/>
+          <input type="text" maxlength="1" class="otp-input" onkeyup="otpMove(this,5)" inputmode="numeric" aria-label="One-time password digit 6 of 6"/>
         </div>
+        <button type="button" class="btn-main mb-2" onclick="verifyOTP()">
+          <i class="bi bi-check-circle-fill me-2"></i><span data-i18n="verifyContinue">Verify and continue</span>
+        </button>
+        <p class="text-center small mb-2" style="color:var(--lv-muted)"><span data-i18n="resendIn">Resend code in</span> <span id="timer" style="color:var(--lv-green-dark);font-weight:700">30s</span></p>
+        <button type="button" class="btn-alt" onclick="goBack()">
+          <i class="bi bi-arrow-left me-1"></i><span id="changeTargetLabel">Change mobile number</span>
+        </button>
+      </div>
 
-        <!-- CUSTOMER SIGNUP OTP -->
-        <div id="customerSignupOtpPanel" class="d-none">
-          <h5 class="fw-bold mb-1">Verify your email</h5>
-          <p class="small text-muted mb-3">Enter the 6-digit code sent to <strong id="csOtpMask"></strong>.</p>
-          <div class="mb-3">
-            <label class="form-label" for="csOtp">Verification code</label>
-            <input class="form-control sv-input" id="csOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"/>
-          </div>
-          <button id="csVerifyBtn" type="button" class="btn btn-primary sv-tap w-100" onclick="verifyCustomerSignup()"><i class="bi bi-check-circle-fill me-2"></i>Verify email and create account</button>
-          <div id="customerSignupOtpAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
-          <p class="text-center mb-0 mt-3"><button type="button" class="link-btn" onclick="showView('customerSignup')">← Change signup details</button></p>
+      <!-- CUSTOMER SIGNUP DETAILS -->
+      <div id="customerSignupPanel" class="d-none">
+        <div class="steps">
+          <span class="dot">1</span><span class="s1" data-i18n="signupStepDetails">Your details</span>
+          <span class="ln"></span>
+          <span class="dot muted">2</span><span data-i18n="signupStepVerify">Verify email</span>
         </div>
+        <h2 data-i18n="createYourAccount">Create your account</h2>
+        <p class="hint" data-i18n="createAccountHint">Enter your details. We send a 6-digit code to your email.</p>
 
-        <!-- CUSTOMER FORGOT PASSWORD -->
-        <div id="customerForgotPanel" class="d-none">
-          <h5 class="fw-bold mb-1">Forgot customer password</h5>
-          <p class="small text-muted mb-3">We send a 6-digit reset code to your registered email.</p>
-          <div class="mb-2">
-            <label class="form-label" for="fpEmail">Registered email <span class="text-danger">*</span></label>
-            <input class="form-control sv-input" id="fpEmail" type="email" maxlength="150" autocomplete="email" placeholder="you@example.com"/>
+        <div class="field">
+          <label class="form-label" for="csName">Full name *</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input id="csName" type="text" maxlength="100" autocomplete="name" placeholder="Your full name"/>
           </div>
-          <button id="fpRequestBtn" type="button" class="btn btn-outline-secondary sv-tap w-100 mb-3" onclick="requestCustomerForgot()">Send reset code</button>
-          <div id="fpStatus" class="small mb-3" role="status"></div>
-          <div class="mb-2">
-            <label class="form-label" for="fpOtp">Reset code</label>
-            <input class="form-control sv-input" id="fpOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"/>
-          </div>
-          <div class="mb-2">
-            <label class="form-label" for="fpNewPassword">New password</label>
-            <input class="form-control sv-input" id="fpNewPassword" type="password" autocomplete="new-password" placeholder="At least 12 characters"/>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="fpConfirm">Confirm new password</label>
-            <input class="form-control sv-input" id="fpConfirm" type="password" autocomplete="new-password" placeholder="Type the new password again"/>
-          </div>
-          <button id="fpResetBtn" type="button" class="btn btn-dark sv-tap w-100" onclick="resetCustomerPassword()">Reset password</button>
-          <div id="customerForgotAlert" class="alert alert-danger py-2 mt-3 mb-0 login-alert d-none" role="alert"></div>
-          <p class="text-center mb-0 mt-3"><button type="button" class="link-btn" onclick="showView('customer')">← Back to customer sign in</button></p>
         </div>
-
-        <!-- Authenticated profile card -->
-      <div class="card login-card d-none" id="accountCard">
-        <div class="text-center mb-4">
-          <div id="accAvatar" class="p-3 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:var(--lv-soft);width:70px;height:70px;font-size:2rem">👤</div>
-          <h2 class="mb-1" id="accName" data-i18n="myAccount">My Account</h2>
-          <p class="login-sub mb-0" id="accPhone"></p>
-        </div>
-        <div class="p-3 rounded-3 bg-light border mb-4 d-flex justify-content-between align-items-center">
-          <div>
-            <small class="text-muted d-block" style="font-size:0.72rem" data-i18n="accountRoleLabel">AUTHENTICATED ROLE</small>
-            <p class="fw-bold mb-0 text-dark" id="accRole">Customer</p>
+        <div class="field">
+          <label class="form-label" for="csPhone">Mobile number *</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+            <span class="prefix">+91</span>
+            <input id="csPhone" type="tel" maxlength="10" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"/>
           </div>
-          <span class="badge bg-success"><i class="bi bi-check2-circle me-1"></i><span data-i18n="active">Active</span></span>
         </div>
-        <div class="d-grid gap-2">
-          <a href="dashboard.html" class="btn btn-primary sv-tap"><i class="bi bi-speedometer2 me-2"></i><span data-i18n="openDashboard">Open my dashboard</span></a>
-          <a href="booking.html" class="btn btn-warning sv-tap fw-bold" style="color:#3B2600"><i class="bi bi-calendar-plus me-2"></i><span data-i18n="bookSurvey">Book site survey</span></a>
-          <a href="admin.html" id="adminBtn2" class="btn btn-dark sv-tap d-none"><i class="bi bi-shield-lock-fill me-2"></i><span data-i18n="adminCenter">Admin Command Center</span></a>
-          <button type="button" class="btn btn-outline-secondary sv-tap" onclick="doLogout()"><i class="bi bi-box-arrow-right me-1"></i><span data-i18n="signOut">Sign out</span></button>
+        <div class="field">
+          <label class="form-label" for="csEmail">Email *</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+            <input id="csEmail" type="email" maxlength="150" autocomplete="email" autocapitalize="none" placeholder="you@example.com"/>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="form-label" for="csPassword">Password *</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input id="csPassword" type="password" autocomplete="new-password" placeholder="At least 12 characters" oninput="updatePasswordStrength()"/>
+            <button class="eye" type="button" onclick="togglePasswordVisibility('csPassword', this)" aria-label="Show or hide password" data-i18n-aria="showHidePassword"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="strength-bars" id="csPasswordStrength" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="strength-text" id="csStrengthText">Use 12+ characters</div>
+        </div>
+        <div class="field">
+          <label class="form-label" for="csConfirm">Confirm password *</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input id="csConfirm" type="password" autocomplete="new-password" placeholder="Type the password again"/>
+            <button class="eye" type="button" onclick="togglePasswordVisibility('csConfirm', this)" aria-label="Show or hide password" data-i18n-aria="showHidePassword"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+        <p class="validity-note" id="csSignupValidity" data-i18n="signupCodeValidity">Code is valid for 1 minute 30 seconds</p>
+        <button id="csSubmitBtn" type="button" class="btn-main" onclick="requestCustomerSignup()">
+          <span data-i18n="sendCodeCta">Send code</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <div id="customerSignupAlert" class="alert alert-danger py-2 mt-3 login-alert d-none" role="alert"></div>
+        <div class="or" data-i18n="thenEnterCode">THEN ENTER THE CODE</div>
+        <div class="trust">
+          <span data-i18n="alreadyHaveAccount">Already have an account?</span>
+          <button type="button" class="link-btn" onclick="showView('customer')" data-i18n="signInLink">Sign in</button>
         </div>
       </div>
-    </section>
 
-  </div>
-</main>
+      <!-- CUSTOMER SIGNUP EMAIL OTP -->
+      <div id="customerSignupOtpPanel" class="d-none">
+        <div class="steps">
+          <span class="dot">1</span><span class="s1" data-i18n="signupStepDetails">Your details</span>
+          <span class="ln"></span>
+          <span class="dot">2</span><span class="s1" data-i18n="signupStepVerify">Verify email</span>
+        </div>
+        <h2 data-i18n="verifyYourEmail">Verify your email</h2>
+        <p class="hint" style="margin-bottom:8px"><span data-i18n="verifyEmailHint">Enter the 6-digit code sent to</span> <strong id="csOtpMask"></strong>.</p>
+        <p class="validity-note" data-i18n="signupCodeValidity">Code is valid for 1 minute 30 seconds</p>
+        <input type="hidden" id="csOtp" value=""/>
+        <div class="cs-otp-row" aria-label="6-digit email verification code">
+          <input type="text" class="cs-otp-box" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Email verification code digit 1 of 6" oninput="onCsOtpInput(this,0)" onkeydown="onCsOtpKeydown(event,0)"/>
+          <input type="text" class="cs-otp-box" maxlength="1" inputmode="numeric" aria-label="Email verification code digit 2 of 6" oninput="onCsOtpInput(this,1)" onkeydown="onCsOtpKeydown(event,1)"/>
+          <input type="text" class="cs-otp-box" maxlength="1" inputmode="numeric" aria-label="Email verification code digit 3 of 6" oninput="onCsOtpInput(this,2)" onkeydown="onCsOtpKeydown(event,2)"/>
+          <input type="text" class="cs-otp-box" maxlength="1" inputmode="numeric" aria-label="Email verification code digit 4 of 6" oninput="onCsOtpInput(this,3)" onkeydown="onCsOtpKeydown(event,3)"/>
+          <input type="text" class="cs-otp-box" maxlength="1" inputmode="numeric" aria-label="Email verification code digit 5 of 6" oninput="onCsOtpInput(this,4)" onkeydown="onCsOtpKeydown(event,4)"/>
+          <input type="text" class="cs-otp-box" maxlength="1" inputmode="numeric" aria-label="Email verification code digit 6 of 6" oninput="onCsOtpInput(this,5)" onkeydown="onCsOtpKeydown(event,5)"/>
+        </div>
+        <div id="customerSignupOtpAlert" class="alert alert-danger py-2 login-alert d-none" role="alert"></div>
+        <button id="csVerifyBtn" type="button" class="btn-main" onclick="verifyCustomerSignup()">
+          <i class="bi bi-check-circle-fill"></i><span data-i18n="verifyEmailBtn">Verify email and create account</span>
+        </button>
+        <div class="resend-line">
+          <span><span data-i18n="codeSentToEmail">Code sent to your email.</span> <span data-i18n="resendInLabel">Resend in</span> <b id="csResendTimer">1:30</b></span>
+          <button type="button" id="csResendBtn" class="link-btn" onclick="resendCustomerSignupOtp()" disabled data-i18n="resendCode">Resend code</button>
+        </div>
+        <div class="note">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.2"/></svg>
+          <span data-i18n="didNotGetEmail">Did not get the email? Check Spam, or tap Resend code.</span>
+        </div>
+        <div class="trust">
+          <span data-i18n="alreadyHaveAccount">Already have an account?</span>
+          <button type="button" class="link-btn" onclick="showView('customer')" data-i18n="signInLink">Sign in</button>
+        </div>
+        <p class="text-center mb-0 mt-2"><button type="button" class="link-btn" onclick="showView('customerSignup')" data-i18n="changeSignupDetails">Change signup details</button></p>
+      </div>
+
+      <!-- CUSTOMER FORGOT PASSWORD -->
+      <div id="customerForgotPanel" class="d-none">
+        <h2 data-i18n="forgotPassword">Forgot password?</h2>
+        <p class="hint">We send a 6-digit reset code to your registered email.</p>
+        <div class="field">
+          <label class="form-label" for="fpEmail">Registered email *</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+            <input id="fpEmail" type="email" maxlength="150" autocomplete="email" placeholder="you@example.com"/>
+          </div>
+        </div>
+        <button id="fpRequestBtn" type="button" class="btn-alt mb-3" onclick="requestCustomerForgot()">Send reset code</button>
+        <div id="fpStatus" class="small mb-3" role="status"></div>
+        <div class="field">
+          <label class="form-label" for="fpOtp">Reset code</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input id="fpOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"/>
+          </div>
+        </div>
+        <div class="field">
+          <label class="form-label" for="fpNewPassword">New password</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input id="fpNewPassword" type="password" autocomplete="new-password" placeholder="At least 12 characters"/>
+          </div>
+        </div>
+        <div class="field">
+          <label class="form-label" for="fpConfirm">Confirm new password</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input id="fpConfirm" type="password" autocomplete="new-password" placeholder="Type the new password again"/>
+          </div>
+        </div>
+        <button id="fpResetBtn" type="button" class="btn-main" onclick="resetCustomerPassword()">Reset password</button>
+        <div id="customerForgotAlert" class="alert alert-danger py-2 mt-3 login-alert d-none" role="alert"></div>
+        <div class="trust">
+          <button type="button" class="link-btn" onclick="showView('customer')" data-i18n="backToCustomer">← Customer sign in</button>
+        </div>
+      </div>
+
+      <!-- STAFF SIGN IN -->
+      <div id="staffLoginPanel" class="d-none">
+        <h2 data-i18n="staffSignInBtn">Staff sign in</h2>
+        <p class="hint" data-i18n="staffSubtitle">Staff access for SuryaVayu team members</p>
+        <div class="field">
+          <label class="form-label" for="staffPhoneInput"><span data-i18n="staffMobile">Staff mobile number</span> *</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+            <span class="prefix">+91</span>
+            <input id="staffPhoneInput" type="tel" placeholder="10-digit mobile number" inputmode="tel" maxlength="10" autocomplete="username" oninput="validateStaffPhoneInput()" data-i18n-placeholder="staffPhonePlaceholder"/>
+          </div>
+          <div class="text-danger small mt-1 d-none" id="staffPhoneFeedback" data-i18n="staffPhoneFeedback">Enter a valid 10-digit Indian mobile number.</div>
+        </div>
+        <div class="field">
+          <label class="form-label" for="staffPassword"><span data-i18n="passwordLabel">Password</span> *</label>
+          <div class="inp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7d9187" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input id="staffPassword" type="password" placeholder="Enter your password" autocomplete="current-password" oninput="validateStaffPassword()" data-i18n-placeholder="passwordPlaceholder"/>
+            <button class="eye" type="button" onclick="togglePasswordVisibility('staffPassword', this)" aria-label="Show or hide password" data-i18n-aria="showHidePassword"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="form-hint" data-i18n="passwordHint">Passwords have at least 12 characters (maximum 72 bytes).</div>
+          <div class="text-danger small mt-1 d-none" id="passwordFeedback" data-i18n="passwordFeedback">Password must have at least 12 characters and at most 72 bytes.</div>
+        </div>
+        <button id="staffLoginBtn" type="button" class="btn-main" onclick="loginWithPassword()">
+          <i class="bi bi-box-arrow-in-right"></i><span data-i18n="staffSignInBtn">Staff sign in</span>
+        </button>
+        <div id="staffLoginAlert" class="alert alert-danger py-2 mt-3 login-alert d-none" role="alert"></div>
+
+        <details class="recovery" id="staffRecoveryPanel">
+          <summary><i class="bi bi-life-preserver me-2"></i><span data-i18n="forgotPassword">Forgot password?</span></summary>
+          <p class="small mb-2" style="color:var(--lv-muted)" data-i18n="recoveryHint">Recovery needs an active staff account and a code sent by SMS. No code is shown on this page.</p>
+          <form id="staffRecoveryForm">
+            <label class="form-label" for="recoveryPhone" data-i18n="registeredMobile">Registered mobile number</label>
+            <input id="recoveryPhone" class="form-control sv-input mb-2" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" required>
+            <button id="requestRecovery" type="button" class="btn-alt w-100 mb-3" data-i18n="requestRecoveryBtn">Request recovery code</button>
+            <label class="form-label d-block" for="recoveryOtp" data-i18n="recoveryCode">Recovery code</label>
+            <input id="recoveryOtp" class="form-control sv-input mb-2" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            <label class="form-label" for="recoveryPassword" data-i18n="newPasswordMin">New password (12 characters minimum)</label>
+            <input id="recoveryPassword" class="form-control sv-input mb-3" type="password" autocomplete="new-password" minlength="12" required>
+            <button type="submit" class="btn-main" data-i18n="resetPasswordBtn">Reset staff password</button>
+            <p id="recoveryStatus" class="small mt-2 mb-0" role="status"></p>
+          </form>
+        </details>
+
+        <div class="or" data-i18n="orLabel">OR</div>
+        <div class="trust">
+          <span data-i18n="newStaff">New staff member?</span>
+          <button type="button" class="link-btn" onclick="showView('staffSignup')" data-i18n="requestStaffAccess">Request staff access</button>
+        </div>
+        <p class="text-center mb-0 mt-2">
+          <button type="button" class="link-btn" onclick="showView('customer')" data-i18n="backToCustomer">← Customer sign in</button>
+        </p>
+      </div>
+
+      <!-- STAFF ACCESS REQUEST -->
+      <div id="staffSignupPanel" class="d-none">
+        <h2 data-i18n="staffFullName">Staff access request</h2>
+        <p class="hint" data-i18n="staffRequestTitle">Request a staff account. The boss must approve it before you can sign in.</p>
+        <div class="field">
+          <label class="form-label" for="staffName"><span data-i18n="staffFullName">Full name</span> *</label>
+          <input class="form-control sv-input" id="staffName" type="text" placeholder="Your full name" autocomplete="name" maxlength="100" data-i18n-placeholder="namePlaceholder"/>
+        </div>
+        <div class="field">
+          <label class="form-label" for="staffPhoneSignup"><span data-i18n="staffPhone">Mobile number</span> *</label>
+          <div class="inp">
+            <span class="prefix">+91</span>
+            <input id="staffPhoneSignup" type="tel" placeholder="10-digit mobile number" inputmode="tel" maxlength="10" autocomplete="tel" data-i18n-placeholder="staffPhonePlaceholder"/>
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-sm-6">
+            <label class="form-label" for="staffEmail" data-i18n="staffEmailOpt">Email (optional)</label>
+            <input class="form-control sv-input" id="staffEmail" type="email" placeholder="you@example.com" autocomplete="email" maxlength="150" data-i18n-placeholder="staffEmailPlaceholder"/>
+          </div>
+          <div class="col-12 col-sm-6">
+            <label class="form-label" for="staffCity" data-i18n="staffCityOpt">City (optional)</label>
+            <input class="form-control sv-input" id="staffCity" type="text" placeholder="Ahmedabad" autocomplete="address-level2" maxlength="50" data-i18n-placeholder="staffCityPlaceholder"/>
+          </div>
+        </div>
+        <div class="field">
+          <label class="form-label" for="staffDesig" data-i18n="staffDesigOpt">Role you need (optional)</label>
+          <input class="form-control sv-input" id="staffDesig" type="text" placeholder="Field Engineer / Office Staff" maxlength="100" data-i18n-placeholder="staffDesigPlaceholder"/>
+        </div>
+        <div class="field">
+          <label class="form-label" for="staffNewPassword"><span data-i18n="createPassword">Create password</span> *</label>
+          <input class="form-control sv-input" id="staffNewPassword" type="password" placeholder="At least 12 characters" autocomplete="new-password" oninput="validateNewStaffPassword()" data-i18n-placeholder="createPasswordPlaceholder"/>
+          <div class="form-hint" data-i18n="passwordHintShort">Use at least 12 characters (maximum 72 bytes).</div>
+        </div>
+        <div class="field">
+          <label class="form-label" for="staffConfirmPassword"><span data-i18n="confirmPassword">Confirm password</span> *</label>
+          <input class="form-control sv-input" id="staffConfirmPassword" type="password" placeholder="Type the password again" autocomplete="new-password" data-i18n-placeholder="confirmPasswordPlaceholder"/>
+        </div>
+        <button id="staffSignupBtn" type="button" class="btn-main" onclick="submitStaffSignup()">
+          <i class="bi bi-person-plus-fill"></i><span data-i18n="sendRequestBtn">Send request to boss</span>
+        </button>
+        <div id="staffSignupAlert" class="alert alert-danger py-2 mt-3 login-alert d-none" role="alert"></div>
+        <p class="text-center mb-0 mt-3">
+          <button type="button" class="link-btn" onclick="showView('staffLogin')" data-i18n="backToStaff">← Back to staff sign in</button>
+        </p>
+      </div>
+
+      <!-- WAITING FOR APPROVAL -->
+      <div id="staffWaitingPanel" class="d-none text-center">
+        <div class="wait-icon"><i class="bi bi-hourglass-split"></i></div>
+        <h3 class="wait-title" data-i18n="waitingTitle">Waiting for approval</h3>
+        <p class="wait-copy" data-i18n="waitingCopy">Your request was sent to the boss. You cannot sign in yet. The boss must approve your request and choose your role.</p>
+        <button type="button" class="btn-alt" onclick="showView('staffLogin')" data-i18n="backToStaffSignIn">Back to staff sign in</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTHENTICATED PROFILE CARD -->
+  <section class="screen login-card account-card d-none" id="accountCard">
+    <div class="hero">
+      <span class="pill" data-i18n="active">Active</span>
+      <div class="hl">
+        <div class="logo" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="4.6" fill="#059669"/>
+            <g stroke="#059669" stroke-width="2" stroke-linecap="round">
+              <path d="M12 2.4v2.6M12 19v2.6M2.4 12H5M19 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="brand">SuryaVayu</div>
+          <div class="sub">Energy OS · Solar for every home</div>
+        </div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="text-center mb-3">
+        <div id="accAvatar" class="p-3 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="background:var(--lv-soft);width:70px;height:70px;font-size:2rem">👤</div>
+        <h2 class="mb-1" id="accName" data-i18n="myAccount">My Account</h2>
+        <p class="hint mb-0" id="accPhone"></p>
+      </div>
+      <div class="account-row">
+        <div>
+          <small class="text-muted d-block" style="font-size:0.72rem;font-weight:700" data-i18n="accountRoleLabel">AUTHENTICATED ROLE</small>
+          <p class="fw-bold mb-0 text-dark" id="accRole">Customer</p>
+        </div>
+        <span class="badge bg-success"><i class="bi bi-check2-circle me-1"></i><span data-i18n="active">Active</span></span>
+      </div>
+      <div class="account-actions">
+        <a href="dashboard.html" class="btn-main text-decoration-none"><i class="bi bi-speedometer2"></i><span data-i18n="openDashboard">Open my dashboard</span></a>
+        <a href="booking.html" class="btn-alt text-decoration-none text-center fw-bold" style="color:#3B2600"><i class="bi bi-calendar-plus me-2"></i><span data-i18n="bookSurvey">Book site survey</span></a>
+        <a href="admin.html" id="adminBtn2" class="btn-alt text-decoration-none text-center d-none"><i class="bi bi-shield-lock-fill me-2"></i><span data-i18n="adminCenter">Admin Command Center</span></a>
+        <button type="button" class="btn-alt" onclick="doLogout()"><i class="bi bi-box-arrow-right me-1"></i><span data-i18n="signOut">Sign out</span></button>
+      </div>
+    </div>
+  </section>
+</div>
 
 <div class="toast-container position-fixed bottom-0 end-0 p-3">
   <div id="liveToast" class="toast"><div class="toast-body" id="toastBody"></div></div>
@@ -502,6 +652,8 @@ let loginChannel = 'phone';
 let currentView = 'customer';
 let loginCurrentLang = 'en';
 let timerInterval = null;
+let signupTimerInterval = null;
+let signupTimerRemaining = 0;
 const PASSWORD_MESSAGE = 'Password must have at least 12 characters and at most 72 bytes.';
 
 const LOGIN_TEXT = {
@@ -657,6 +809,70 @@ const LOGIN_TEXT = {
   }
 };
 
+const LOGIN_EXTRA_TEXT = {
+  en: {
+    signInTab: 'Sign in', signupTab: 'Create account', heroPillSignin: 'Secure sign in', heroPillSignup: 'Free solar checkup',
+    welcomeBack: 'Welcome back',
+    subtitleMobile: 'Sign in with your mobile number and password.',
+    subtitleEmail: 'Sign in with your email address and password.',
+    rememberMe: 'Remember me', signInBtn: 'Sign in', orLabel: 'OR',
+    newCustomerCreate: 'New customer? Create an account', privacyNote: 'Your details are private and encrypted.',
+    otpCodeInstead: 'Sign in with a one-time code instead',
+    signupStepDetails: 'Your details', signupStepVerify: 'Verify email',
+    createYourAccount: 'Create your account', createAccountHint: 'Enter your details. We send a 6-digit code to your email.',
+    signupCodeValidity: 'Code is valid for 1 minute 30 seconds',
+    sendCodeCta: 'Send code', thenEnterCode: 'THEN ENTER THE CODE',
+    codeSentToEmail: 'Code sent to your email.', resendInLabel: 'Resend in', resendCode: 'Resend code',
+    didNotGetEmail: 'Did not get the email? Check Spam, or tap Resend code.',
+    alreadyHaveAccount: 'Already have an account?', signInLink: 'Sign in',
+    verifyYourEmail: 'Verify your email', verifyEmailHint: 'Enter the 6-digit code sent to',
+    verifyEmailBtn: 'Verify email and create account', changeSignupDetails: 'Change signup details',
+    passwordStrength0: 'Use 12+ characters', passwordStrength1: 'Weak password', passwordStrength2: 'Fair password',
+    passwordStrength3: 'Good password', passwordStrength4: 'Strong password'
+  },
+  hi: {
+    signInTab: 'साइन इन', signupTab: 'खाता बनाएं', heroPillSignin: 'सुरक्षित साइन इन', heroPillSignup: 'मुफ्त सोलर जांच',
+    welcomeBack: 'फिर से स्वागत है',
+    subtitleMobile: 'अपने मोबाइल नंबर और पासवर्ड से साइन इन करें।',
+    subtitleEmail: 'अपने ईमेल पता और पासवर्ड से साइन इन करें।',
+    rememberMe: 'मुझे याद रखें', signInBtn: 'साइन इन करें', orLabel: 'या',
+    newCustomerCreate: 'नए ग्राहक हैं? खाता बनाएं', privacyNote: 'आपकी जानकारी निजी और एन्क्रिप्टेड है।',
+    otpCodeInstead: 'इसके बजाय वन-टाइम कोड से साइन इन करें',
+    signupStepDetails: 'आपकी जानकारी', signupStepVerify: 'ईमेल सत्यापित करें',
+    createYourAccount: 'अपना खाता बनाएं', createAccountHint: 'अपनी जानकारी दर्ज करें। हम आपके ईमेल पर 6 अंकों का कोड भेजते हैं।',
+    signupCodeValidity: 'कोड 1 मिनट 30 सेकंड के लिए मान्य है',
+    sendCodeCta: 'कोड भेजें', thenEnterCode: 'फिर कोड दर्ज करें',
+    codeSentToEmail: 'कोड आपके ईमेल पर भेजा गया।', resendInLabel: 'फिर भेजें', resendCode: 'कोड फिर भेजें',
+    didNotGetEmail: 'ईमेल नहीं मिला? स्पैम देखें या कोड फिर भेजें दबाएं।',
+    alreadyHaveAccount: 'पहले से खाता है?', signInLink: 'साइन इन करें',
+    verifyYourEmail: 'अपना ईमेल सत्यापित करें', verifyEmailHint: 'इस पते पर भेजा गया 6 अंकों का कोड दर्ज करें:',
+    verifyEmailBtn: 'ईमेल सत्यापित करें और खाता बनाएं', changeSignupDetails: 'साइनअप विवरण बदलें',
+    passwordStrength0: '12+ अक्षर इस्तेमाल करें', passwordStrength1: 'कमजोर पासवर्ड', passwordStrength2: 'ठीक पासवर्ड',
+    passwordStrength3: 'अच्छा पासवर्ड', passwordStrength4: 'मजबूत पासवर्ड'
+  },
+  gu: {
+    signInTab: 'સાઇન ઇન', signupTab: 'ખાતું બનાવો', heroPillSignin: 'સુરક્ષિત સાઇન ઇન', heroPillSignup: 'મફત સોલર ચેકઅપ',
+    welcomeBack: 'ફરી સ્વાગત છે',
+    subtitleMobile: 'તમારા મોબાઇલ નંબર અને પાસવર્ડથી સાઇન ઇન કરો.',
+    subtitleEmail: 'તમારા ઇમેઇલ સરનામા અને પાસવર્ડથી સાઇન ઇન કરો.',
+    rememberMe: 'મને યાદ રાખો', signInBtn: 'સાઇન ઇન કરો', orLabel: 'અથવા',
+    newCustomerCreate: 'નવા ગ્રાહક છો? ખાતું બનાવો', privacyNote: 'તમારી વિગતો ખાનગી અને એન્ક્રિપ્ટેડ છે.',
+    otpCodeInstead: 'તેના બદલે વન-ટાઇમ કોડથી સાઇન ઇન કરો',
+    signupStepDetails: 'તમારી વિગતો', signupStepVerify: 'ઇમેઇલ ચકાસો',
+    createYourAccount: 'તમારું ખાતું બનાવો', createAccountHint: 'તમારી વિગતો દાખલ કરો. અમે તમારા ઇમેઇલ પર 6 અંકનો કોડ મોકલીએ છીએ.',
+    signupCodeValidity: 'કોડ 1 મિનિટ 30 સેકન્ડ સુધી માન્ય છે',
+    sendCodeCta: 'કોડ મોકલો', thenEnterCode: 'પછી કોડ દાખલ કરો',
+    codeSentToEmail: 'કોડ તમારા ઇમેઇલ પર મોકલ્યો છે.', resendInLabel: 'ફરી મોકલો', resendCode: 'કોડ ફરી મોકલો',
+    didNotGetEmail: 'ઇમેઇલ મળ્યો નથી? સ્પામ જુઓ અથવા કોડ ફરી મોકલો દબાવો.',
+    alreadyHaveAccount: 'પહેલેથી ખાતું છે?', signInLink: 'સાઇન ઇન કરો',
+    verifyYourEmail: 'તમારું ઇમેઇલ ચકાસો', verifyEmailHint: 'આ સરનામે મોકલેલો 6 અંકનો કોડ દાખલ કરો:',
+    verifyEmailBtn: 'ઇમેઇલ ચકાસો અને ખાતું બનાવો', changeSignupDetails: 'સાઇનઅપ વિગતો બદલો',
+    passwordStrength0: '12+ અક્ષર વાપરો', passwordStrength1: 'નબળો પાસવર્ડ', passwordStrength2: 'સાધારણ પાસવર્ડ',
+    passwordStrength3: 'સારો પાસવર્ડ', passwordStrength4: 'મજબૂત પાસવર્ડ'
+  }
+};
+for (const lang of Object.keys(LOGIN_EXTRA_TEXT)) Object.assign(LOGIN_TEXT[lang], LOGIN_EXTRA_TEXT[lang]);
+
 const SERVER_MESSAGE_KEYS = {
   'Enter a valid 10-digit Indian mobile number': 'phoneInvalid',
   'Enter a valid email address': 'emailInvalid',
@@ -709,6 +925,7 @@ function refreshCustomerCopy() {
   }
   const changeLabel = document.getElementById('changeTargetLabel');
   if (changeLabel) changeLabel.textContent = loginT(loginChannel === 'email' ? 'changeEmail' : 'changeMobile');
+  syncAuthChrome();
 }
 function applyLoginLang(lang) {
   const code = LOGIN_TEXT[lang] ? lang : 'en';
@@ -753,6 +970,11 @@ function showView(view) {
     const el = document.getElementById(id);
     if (el) el.classList.toggle('d-none', key !== view);
   });
+  if (view !== 'customerSignupOtp' && signupTimerInterval) {
+    clearInterval(signupTimerInterval);
+    signupTimerInterval = null;
+    signupTimerRemaining = 0;
+  }
   refreshCustomerCopy();
   showAlert('customerAlert', '');
   showAlert('customerLoginAlert', '');
@@ -765,6 +987,7 @@ function showView(view) {
     const reco = document.getElementById('staffRecoveryPanel');
     if (reco && view === 'staffSignup') reco.open = false;
   }
+  syncAuthChrome();
 }
 
 function setLoginChannel(channel) {
@@ -898,6 +1121,134 @@ function setOtpTimer(targetMask) {
     if (timerEl) timerEl.textContent = cd > 0 ? cd + 's' : loginT('resend');
     if (cd <= 0) { clearInterval(timerInterval); timerInterval = null; }
   }, 1000);
+}
+
+function switchAuthTab(tab) {
+  showView(tab === 'signup' ? 'customerSignup' : 'customer');
+}
+
+function syncAuthChrome() {
+  const isCreate = currentView === 'customerSignup' || currentView === 'customerSignupOtp';
+  const signin = document.getElementById('tabSignin');
+  const signup = document.getElementById('tabSignup');
+  if (signin) { signin.classList.toggle('on', !isCreate); signin.setAttribute('aria-selected', String(!isCreate)); }
+  if (signup) { signup.classList.toggle('on', isCreate); signup.setAttribute('aria-selected', String(isCreate)); }
+  const pill = document.getElementById('heroPill');
+  if (pill) pill.textContent = loginT(isCreate ? 'heroPillSignup' : 'heroPillSignin');
+  updatePasswordStrength();
+}
+
+function updatePasswordStrength() {
+  const input = document.getElementById('csPassword');
+  const value = input ? input.value : '';
+  let score = 0;
+  if (value.length >= 12) score += 1;
+  if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score += 1;
+  if (/\d/.test(value)) score += 1;
+  if (/[^A-Za-z0-9]/.test(value) || value.length >= 16) score += 1;
+  if (!value) score = 0;
+  else if (score === 0) score = 1;
+  const bars = document.querySelectorAll('#csPasswordStrength span');
+  bars.forEach((bar, index) => bar.classList.toggle('on', index < score));
+  const text = document.getElementById('csStrengthText');
+  if (text) text.textContent = loginT('passwordStrength' + score);
+}
+
+function formatCountdown(seconds) {
+  const safe = Math.max(0, Number(seconds) || 0);
+  return Math.floor(safe / 60) + ':' + String(safe % 60).padStart(2, '0');
+}
+
+function clearSignupOtpTimer() {
+  if (signupTimerInterval) { clearInterval(signupTimerInterval); signupTimerInterval = null; }
+  signupTimerRemaining = 0;
+}
+
+function setSignupOtpTimer(seconds = 90) {
+  clearSignupOtpTimer();
+  let cd = Number(seconds) || 0;
+  signupTimerRemaining = cd;
+  const timerEl = document.getElementById('csResendTimer');
+  const btn = document.getElementById('csResendBtn');
+  const render = () => {
+    signupTimerRemaining = Math.max(cd, 0);
+    if (timerEl) timerEl.textContent = formatCountdown(signupTimerRemaining);
+    if (btn) {
+      btn.disabled = signupTimerRemaining > 0;
+      btn.setAttribute('aria-disabled', String(signupTimerRemaining > 0));
+    }
+  };
+  render();
+  signupTimerInterval = setInterval(() => {
+    cd -= 1;
+    render();
+    if (cd <= 0) { clearInterval(signupTimerInterval); signupTimerInterval = null; }
+  }, 1000);
+}
+
+function resetSignupOtpInputs() {
+  document.querySelectorAll('.cs-otp-box').forEach(box => { box.value = ''; });
+  const hidden = document.getElementById('csOtp');
+  if (hidden) hidden.value = '';
+}
+
+function syncCustomerSignupOtp() {
+  const boxes = Array.from(document.querySelectorAll('.cs-otp-box'));
+  const code = boxes.map(box => (box.value || '').replace(/\D/g, '').slice(-1)).join('');
+  const hidden = document.getElementById('csOtp');
+  if (hidden) hidden.value = code;
+}
+
+function onCsOtpInput(el, idx) {
+  const digits = (el.value || '').replace(/\D/g, '');
+  el.value = digits.slice(-1);
+  syncCustomerSignupOtp();
+  const boxes = Array.from(document.querySelectorAll('.cs-otp-box'));
+  if (el.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+  showAlert('customerSignupOtpAlert', '');
+}
+
+function onCsOtpKeydown(event, idx) {
+  const boxes = Array.from(document.querySelectorAll('.cs-otp-box'));
+  if (event.key === 'Backspace' && !boxes[idx]?.value && idx > 0) {
+    event.preventDefault();
+    boxes[idx - 1].focus();
+  } else if (event.key === 'ArrowLeft' && idx > 0) {
+    event.preventDefault();
+    boxes[idx - 1].focus();
+  } else if (event.key === 'ArrowRight' && idx < boxes.length - 1) {
+    event.preventDefault();
+    boxes[idx + 1].focus();
+  }
+}
+
+async function resendCustomerSignupOtp() {
+  if (!pendingCustomerSignup || !pendingCustomerSignup.payload) {
+    showAlert('customerSignupOtpAlert', 'Start signup again.');
+    showView('customerSignup');
+    return;
+  }
+  const btn = document.getElementById('csResendBtn');
+  if (btn) btn.disabled = true;
+  showAlert('customerSignupOtpAlert', '');
+  try {
+    const data = await api('/api/auth/customer-signup', 'POST', pendingCustomerSignup.payload);
+    pendingCustomerSignup = {
+      token: data.signupToken,
+      email: data.email || pendingCustomerSignup.payload.email,
+      payload: pendingCustomerSignup.payload
+    };
+    const mask = document.getElementById('csOtpMask');
+    if (mask) mask.textContent = maskEmail(pendingCustomerSignup.email);
+    resetSignupOtpInputs();
+    setSignupOtpTimer();
+    showToast(data.message || loginT('codeSentEmail'), 'success');
+  } catch (err) {
+    const message = loginErrorMessage(err.message || 'Could not send verification code');
+    showAlert('customerSignupOtpAlert', message);
+    if (btn) btn.disabled = signupTimerRemaining > 0;
+    showToast(message, 'danger');
+  }
 }
 
 async function sendOTP() {
@@ -1071,6 +1422,10 @@ async function customerPasswordLogin() {
   showAlert('customerLoginAlert', '');
   try {
     const data = await api('/api/auth/customer-login', 'POST', { identifier, password });
+    try {
+      if (document.getElementById('rememberMe')?.checked) localStorage.setItem('sv_login_identifier', identifier);
+      else localStorage.removeItem('sv_login_identifier');
+    } catch (e) {}
     CU = data.user;
     clearCustomerPasswordInputs();
     showToast(loginT('welcomePrefix') + ' ' + CU.name + '!', 'success');
@@ -1092,12 +1447,15 @@ async function requestCustomerSignup() {
   if (!isValidPassword(password)) { showAlert('customerSignupAlert', loginT('passwordRule')); return; }
   if (password !== confirm) { showAlert('customerSignupAlert', loginT('passwordsMismatch')); return; }
   showAlert('customerSignupAlert', '');
+  const payload = { name, phone, email, password };
   try {
-    const data = await api('/api/auth/customer-signup', 'POST', { name, phone, email, password });
-    pendingCustomerSignup = { token: data.signupToken, email: data.email || email };
+    const data = await api('/api/auth/customer-signup', 'POST', payload);
+    pendingCustomerSignup = { token: data.signupToken, email: data.email || email, payload };
     const mask = document.getElementById('csOtpMask');
     if (mask) mask.textContent = maskEmail(pendingCustomerSignup.email);
+    resetSignupOtpInputs();
     showView('customerSignupOtp');
+    setSignupOtpTimer();
     showToast(data.message || 'Verification code sent to your email', 'success');
   } catch (err) {
     showAlert('customerSignupAlert', loginErrorMessage(err.message || 'Could not send verification code'));
@@ -1113,6 +1471,8 @@ async function verifyCustomerSignup() {
     const data = await api('/api/auth/customer-signup/verify', 'POST', { token: pendingCustomerSignup.token, otp });
     CU = data.user;
     pendingCustomerSignup = null;
+    clearSignupOtpTimer();
+    resetSignupOtpInputs();
     clearCustomerPasswordInputs();
     showToast(loginT('welcomePrefix') + ' ' + CU.name + '! Account created.', 'success');
     setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
@@ -1261,7 +1621,33 @@ window.addEventListener('sv:langchange', event => {
 });
 document.getElementById('requestRecovery').addEventListener('click', requestStaffRecovery);
 document.getElementById('staffRecoveryForm').addEventListener('submit', resetStaffPassword);
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    const remembered = localStorage.getItem('sv_login_identifier');
+    if (remembered) {
+      const idEl = document.getElementById('custIdentifier');
+      if (idEl) idEl.value = remembered;
+      const chk = document.getElementById('rememberMe');
+      if (chk) chk.checked = true;
+    }
+  } catch (e) {}
+  updatePasswordStrength();
+  document.querySelectorAll('.cs-otp-box').forEach(box => {
+    box.addEventListener('paste', event => {
+      const text = (event.clipboardData || window.clipboardData)?.getData('text') || '';
+      const digits = text.replace(/\D/g, '').slice(0, 6);
+      if (!digits) return;
+      event.preventDefault();
+      const boxes = Array.from(document.querySelectorAll('.cs-otp-box'));
+      boxes.forEach((item, index) => { item.value = digits[index] || ''; });
+      syncCustomerSignupOtp();
+      boxes[Math.min(digits.length, boxes.length - 1)]?.focus();
+    });
+  });
+});
+
 applyLoginLang(savedLoginLang());
+
 </script>
 </body>
 </html>
