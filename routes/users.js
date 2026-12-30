@@ -82,6 +82,7 @@ router.get('/profiles', requireBoss, async (req, res) => {
         (SELECT COUNT(*) FROM bookings b WHERE b.user_id = u.id) AS booking_count,
         (SELECT COUNT(*) FROM field_visits fv WHERE fv.user_id = u.id) AS visit_count,
         (SELECT capacity_kw FROM solar_systems ss WHERE ss.customer_id = u.id LIMIT 1) AS solar_capacity_kw,
+        (SELECT city FROM customer_properties cp WHERE cp.user_id = u.id AND cp.archived_at IS NULL ORDER BY cp.created_at DESC LIMIT 1) AS city,
         (SELECT stage FROM subsidy_applications sa WHERE sa.user_id = u.id ORDER BY sa.id DESC LIMIT 1) AS subsidy_stage
       FROM users u
       WHERE u.role = 'customer'

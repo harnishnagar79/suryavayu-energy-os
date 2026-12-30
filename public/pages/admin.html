@@ -924,60 +924,151 @@
     </div>
 
 <div id="sec-profiles" class="admin-section">
-      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <div>
+      <div class="c360-head">
+        <div class="c360-head-copy">
           <span class="section-badge"><i class="bi bi-person-badge-fill me-1"></i>CUSTOMER INTELLIGENCE</span>
-          <h4 class="fw-bold mb-0">Customer 360° Profiles &amp; Asset Management</h4>
+          <h4 class="fw-bold mb-1 c360-title">Customer 360&deg;</h4>
+          <p class="c360-sub mb-0">Every customer, their system, savings, bookings and service in one place.</p>
         </div>
-        <div class="d-flex gap-2">
-          <button class="btn btn-sm btn-outline-secondary" onclick="loadProfiles()">
-            <i class="bi bi-arrow-clockwise me-1"></i>Refresh Profiles
+        <div class="c360-head-tools">
+          <div class="c360-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input aria-label="Search customer profiles" type="text" class="form-control" id="profSearchInput" placeholder="Search name, phone, city..." oninput="debounceProfiles()"/>
+          </div>
+          <select aria-label="Sort customer profiles" class="form-select c360-sort" id="profSortSelect" onchange="loadProfiles()">
+            <option value="newest" selected>Newest registered</option>
+            <option value="oldest">Oldest customer</option>
+            <option value="name">Name (A-Z)</option>
+          </select>
+          <button class="btn btn-sm c360-refresh" type="button" onclick="loadProfiles()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
           </button>
         </div>
       </div>
 
-      <!-- Search & Filter Controls -->
-      <div class="card p-3 mb-4">
-        <div class="row g-3 align-items-center">
-          <div class="col-md-6">
-            <div class="input-group">
-              <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
-              <input aria-label="Search customer profiles" type="text" class="form-control border-start-0" id="profSearchInput" placeholder="Search by customer name, phone, email, state..." oninput="debounceProfiles()"/>
+      <div class="c360-layout">
+        <!-- LEFT: real customer list -->
+        <section class="c360-list-card" aria-label="Customer list">
+          <div class="c360-chips" role="group" aria-label="Filter customers">
+            <button type="button" class="c360-chip active" data-c360-filter="all" onclick="setC360Filter('all',this)">All</button>
+            <button type="button" class="c360-chip" data-c360-filter="system" onclick="setC360Filter('system',this)">With system</button>
+            <button type="button" class="c360-chip" data-c360-filter="pending" onclick="setC360Filter('pending',this)">Pending</button>
+            <button type="button" class="c360-chip" data-c360-filter="new" onclick="setC360Filter('new',this)">New</button>
+          </div>
+          <div class="c360-list" id="profilesTbody">
+            <div class="c360-list-state">Loading customer profiles...</div>
+          </div>
+          <div class="c360-list-foot">Total client profiles: <strong id="profTotalCount">&mdash;</strong></div>
+        </section>
+
+        <!-- RIGHT: selected customer detail -->
+        <section class="c360-detail" id="c360Detail" aria-live="polite">
+          <div class="c360-empty" id="c360Empty">
+            <div class="c360-empty-ico"><i class="bi bi-person-bounding-box"></i></div>
+            <h6 class="fw-bold mb-1">Select a customer</h6>
+            <p class="small mb-0">Pick a customer from the list to see their system, savings, bookings, subsidy and support in one place.</p>
+          </div>
+
+          <div id="c360DetailBody" class="d-none">
+            <div class="c360-hero" id="c360Hero">
+              <div class="c360-hero-main">
+                <div class="c360-hero-avatar" id="c360DetailAvatar" aria-hidden="true">--</div>
+                <div class="c360-hero-info">
+                  <h5 class="c360-hero-name mb-1" id="c360DetailName">Customer</h5>
+                  <div class="c360-hero-contact" id="c360DetailContact"></div>
+                  <div class="c360-hero-tags" id="c360DetailTags"></div>
+                </div>
+              </div>
+              <div class="c360-hero-actions" id="c360HeroActions">
+                <a class="c360-act c360-act-glass" id="c360CallBtn" href="#"><i class="bi bi-telephone"></i>Call</a>
+                <a class="c360-act c360-act-glass" id="c360WaBtn" href="#" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i>WhatsApp</a>
+                <button type="button" class="c360-act c360-act-gold" onclick="c360GoBookings()"><i class="bi bi-calendar2-plus"></i>New booking</button>
+              </div>
+            </div>
+
+            <div class="c360-stats" id="c360Stats">
+              <div class="c360-stat"><span class="c360-stat-lbl">System size</span><strong id="c360StatSystem">&mdash;</strong><small id="c360StatSystemSub"></small></div>
+              <div class="c360-stat"><span class="c360-stat-lbl">Saving this month</span><strong id="c360StatSaving" class="text-success">&mdash;</strong><small id="c360StatSavingSub"></small></div>
+              <div class="c360-stat"><span class="c360-stat-lbl">Subsidy</span><strong id="c360StatSubsidy">&mdash;</strong><small id="c360StatSubsidySub"></small></div>
+              <div class="c360-stat"><span class="c360-stat-lbl">Open tickets</span><strong id="c360StatOpen">&mdash;</strong><small id="c360StatOpenSub"></small></div>
+            </div>
+
+            <div class="c360-tabs" role="tablist" aria-label="Customer 360 sections">
+              <button type="button" class="c360-tab active" role="tab" aria-selected="true" data-c360-tab="overview" onclick="setC360Tab('overview')">Overview</button>
+              <button type="button" class="c360-tab" role="tab" aria-selected="false" data-c360-tab="solar" onclick="setC360Tab('solar')">Solar system</button>
+              <button type="button" class="c360-tab" role="tab" aria-selected="false" data-c360-tab="readings" onclick="setC360Tab('readings')">Readings &amp; savings</button>
+              <button type="button" class="c360-tab" role="tab" aria-selected="false" data-c360-tab="bookings" onclick="setC360Tab('bookings')">Bookings</button>
+              <button type="button" class="c360-tab" role="tab" aria-selected="false" data-c360-tab="subsidy" onclick="setC360Tab('subsidy')">Subsidy</button>
+              <button type="button" class="c360-tab" role="tab" aria-selected="false" data-c360-tab="support" onclick="setC360Tab('support')">Support</button>
+            </div>
+
+            <div class="c360-panes">
+              <div class="c360-pane active" id="c360PaneOverview" role="tabpanel">
+                <div class="row g-3">
+                  <div class="col-lg-6">
+                    <div class="c360-card h-100">
+                      <div class="c360-card-title"><i class="bi bi-person-vcard"></i><span>Personal details</span></div>
+                      <div id="c360Personal"></div>
+                      <div class="c360-manage-actions" id="c360ExistingActions">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="c360OpenFullRecord()"><i class="bi bi-window-stack me-1"></i>Full 360 record</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="c360AddProperty()"><i class="bi bi-plus-lg me-1"></i>Add Property</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="c360-card h-100">
+                      <div class="c360-card-title"><i class="bi bi-clock-history"></i><span>Recent activity</span></div>
+                      <div id="c360Activity"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="c360-pane" id="c360PaneSolar" role="tabpanel">
+                <div class="c360-card">
+                  <div class="c360-card-title"><i class="bi bi-sun"></i><span>Solar system</span></div>
+                  <div id="c360SolarSystem"></div>
+                </div>
+              </div>
+
+              <div class="c360-pane" id="c360PaneReadings" role="tabpanel">
+                <div class="c360-card">
+                  <div class="c360-card-title c360-card-title-row">
+                    <span><i class="bi bi-graph-up-arrow"></i>Readings &amp; savings</span>
+                    <span class="c360-range">
+                      <input type="date" id="c360ReadingFrom" aria-label="Readings from date"/>
+                      <span class="small text-muted">to</span>
+                      <input type="date" id="c360ReadingTo" aria-label="Readings to date"/>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="c360ReloadSolar()">Apply</button>
+                    </span>
+                  </div>
+                  <div id="c360Readings"></div>
+                </div>
+              </div>
+
+              <div class="c360-pane" id="c360PaneBookings" role="tabpanel">
+                <div class="c360-card">
+                  <div class="c360-card-title"><i class="bi bi-calendar-check"></i><span>Site bookings</span></div>
+                  <div id="c360BookingsList"></div>
+                </div>
+              </div>
+
+              <div class="c360-pane" id="c360PaneSubsidy" role="tabpanel">
+                <div class="c360-card">
+                  <div class="c360-card-title"><i class="bi bi-patch-check"></i><span>Subsidy applications</span></div>
+                  <div id="c360SubsidyList"></div>
+                </div>
+              </div>
+
+              <div class="c360-pane" id="c360PaneSupport" role="tabpanel">
+                <div class="c360-card">
+                  <div class="c360-card-title"><i class="bi bi-life-preserver"></i><span>Support &amp; service tickets</span></div>
+                  <div id="c360SupportList"></div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="col-md-3">
-            <select aria-label="Sort customer profiles" class="form-select" id="profSortSelect" onchange="loadProfiles()">
-              <option value="newest" selected>Sort by: Newest Registered</option>
-              <option value="oldest">Sort by: Oldest Customer</option>
-              <option value="name">Sort by: Name (A-Z)</option>
-            </select>
-          </div>
-          <div class="col-md-3 text-md-end text-muted small">
-            Total Client Profiles: <strong id="profTotalCount" class="text-dark">—</strong>
-          </div>
-        </div>
-      </div>
-
-      <!-- Profiles Grid/Table -->
-      <div class="card">
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th>Customer ID &amp; Name</th>
-                <th>Contact Details</th>
-                <th>Properties</th>
-                <th>Audit Bookings</th>
-                <th>Solar System</th>
-                <th>Govt. Subsidy</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="profilesTbody">
-              <tr><td colspan="7" class="text-center py-4 text-muted">Loading Customer 360 Profiles...</td></tr>
-            </tbody>
-          </table>
-        </div>
+        </section>
       </div>
     </div>
 <div id="sec-fieldops" class="admin-section">
@@ -3108,7 +3199,358 @@ const phase3CrmStages=['lead_captured','site_audit_scheduled','site_audit_comple
 function phase3Message(error){showToast(error?.message||'The operation could not be completed.','danger');}
 function phase3Empty(host,message){host.replaceChildren(svNode('p','text-muted small p-3',message));}
 function debounceProfiles(){clearTimeout(_profDebounce);_profDebounce=setTimeout(loadProfiles,300);}
-async function loadProfiles(){const host=document.getElementById('profilesTbody');try{const q=document.getElementById('profSearchInput').value.trim(),sort=document.getElementById('profSortSelect').value;const d=await api('/api/users/profiles?'+new URLSearchParams({q,sort}));host.replaceChildren();document.getElementById('profTotalCount').textContent=(d.profiles||[]).length;for(const p of d.profiles||[]){const actions=svNode('div','d-flex gap-1 flex-wrap');actions.append(svButton('360° Profile',()=>openCustomer360(p.id)),svButton('Add Property',()=>openAddPropertyModal(p.id)));svTableRow(host,[`${p.name||'Customer'} · #${p.id}`,`${p.phone||''} ${p.email||''} ${p.state||''}`,Number(p.property_count)||0,Number(p.booking_count)||0,p.solar_capacity_kw==null?'Not installed':p.solar_capacity_kw+' kW',p.subsidy_stage||'No local record',actions]);}if(!host.children.length)svTableRow(host,['No profiles match this search.']);}catch(e){phase3Empty(host,e.message);}}
+const C360_COLORS=['#0b7a52','#0f766e','#2563eb','#7c3aed','#b45309','#be123c','#0369a1','#4d7c0f'];
+let _c360Profiles=[],_c360Filter='all',_c360SelectedId=null,_c360Data=null,_c360Solar=null,_c360Support=[];
+function c360Val(value,fallback='—'){const text=value==null?'':String(value).trim();return text||fallback;}
+function c360Money(value){if(value==null||value==='')return '—';const n=Number(value);if(!Number.isFinite(n))return '—';return '₹'+n.toLocaleString('en-IN',{maximumFractionDigits:0});}
+function c360Date(value){if(!value)return '—';const d=new Date(value);if(Number.isNaN(d.getTime()))return String(value);return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+function c360MonthYear(value){if(!value)return '—';const d=new Date(value);if(Number.isNaN(d.getTime()))return String(value);return d.toLocaleDateString('en-IN',{month:'short',year:'numeric'});}
+function c360Initials(name){
+  const parts=String(name||'Customer').trim().split(/\s+/).filter(Boolean);
+  if(!parts.length)return 'C';
+  return (parts[0][0]+(parts.length>1?parts[parts.length-1][0]:'')).toUpperCase();
+}
+function c360Color(name){let h=0;for(const ch of String(name||'Customer'))h=(h*31+ch.charCodeAt(0))>>>0;return C360_COLORS[h%C360_COLORS.length];}
+function c360StageLabel(stage){return String(stage||'').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());}
+function c360Status(p){
+  if(p.solar_capacity_kw!=null&&p.solar_capacity_kw!=='')return {key:'active',label:'Active'};
+  const stage=String(p.subsidy_stage||'').toLowerCase();
+  const terminal=['disbursed','subsidy_received','received','rejected','not_eligible','completed'];
+  if(stage&&!terminal.includes(stage))return {key:'pending',label:'Pending'};
+  if((Number(p.booking_count)||0)>0||(Number(p.property_count)||0)>0||(Number(p.visit_count)||0)>0)return {key:'lead',label:'Lead'};
+  return {key:'new',label:'New'};
+}
+function c360MatchesFilter(p){
+  if(_c360Filter==='system')return p.solar_capacity_kw!=null&&p.solar_capacity_kw!=='';
+  if(_c360Filter==='pending')return c360Status(p).key==='pending';
+  if(_c360Filter==='new'){
+    const created=Date.parse(p.created_at);
+    return (Number.isFinite(created)&&Date.now()-created<=30*86400000)||c360Status(p).key==='new';
+  }
+  return true;
+}
+function c360EmptyNode(host,message){host.replaceChildren(svNode('p','c360-empty-msg',message));}
+function setC360Filter(filter,el){
+  _c360Filter=filter||'all';
+  document.querySelectorAll('.c360-chip').forEach(c=>c.classList.toggle('active',c===el||c.dataset.c360Filter===_c360Filter));
+  renderC360List();
+}
+function renderC360List(){
+  const host=document.getElementById('profilesTbody');
+  if(!host)return;
+  host.replaceChildren();
+  const rows=_c360Profiles.filter(c360MatchesFilter);
+  if(!rows.length){
+    const state=svNode('div','c360-list-state',_c360Profiles.length?'No customers match this search or filter.':'No customer profiles found.');
+    host.append(state);
+    return;
+  }
+  for(const p of rows){
+    const status=c360Status(p);
+    const btn=svNode('button','c360-row'+(Number(p.id)===Number(_c360SelectedId)?' selected':''));
+    btn.type='button';
+    btn.setAttribute('aria-pressed',Number(p.id)===Number(_c360SelectedId)?'true':'false');
+    const avatar=svNode('span','c360-row-avatar',c360Initials(p.name));
+    avatar.style.background=c360Color(p.name);
+    const main=svNode('span','c360-row-main');
+    main.append(svNode('strong','c360-row-name',c360Val(p.name,'Customer')));
+    const city=c360Val(p.city||p.state,'');
+    const meta=p.solar_capacity_kw!=null&&p.solar_capacity_kw!==''?`${p.solar_capacity_kw} kW${city?' · '+city:''}`:(city||status.label);
+    main.append(svNode('span','c360-row-meta',meta));
+    const pill=svNode('span','c360-pill c360-pill-'+status.key,status.label);
+    btn.append(avatar,main,pill);
+    btn.addEventListener('click',()=>selectCustomer360(p.id));
+    host.append(btn);
+  }
+}
+async function loadProfiles(){
+  const host=document.getElementById('profilesTbody');
+  if(!host)return;
+  try{
+    const q=document.getElementById('profSearchInput').value.trim();
+    const sort=document.getElementById('profSortSelect').value;
+    const d=await api('/api/users/profiles?'+new URLSearchParams({q,sort}));
+    _c360Profiles=Array.isArray(d.profiles)?d.profiles:[];
+    const total=document.getElementById('profTotalCount');
+    if(total)total.textContent=_c360Profiles.length;
+    renderC360List();
+    if(_c360SelectedId!=null){
+      const still=_c360Profiles.some(p=>Number(p.id)===Number(_c360SelectedId));
+      if(still)await selectCustomer360(_c360SelectedId,{quiet:true});
+      else clearC360Selection();
+    }
+  }catch(e){phase3Empty(host,e.message);}
+}
+function clearC360Selection(){
+  _c360SelectedId=null;_c360Data=null;_c360Solar=null;_c360Support=[];
+  const empty=document.getElementById('c360Empty'),body=document.getElementById('c360DetailBody');
+  if(empty){empty.classList.remove('d-none');const h=empty.querySelector('h6'),p=empty.querySelector('p');if(h)h.textContent='Select a customer';if(p)p.textContent='Pick a customer from the list to see their system, savings, bookings, subsidy and support in one place.';}
+  if(body)body.classList.add('d-none');
+  renderC360List();
+}
+function setC360Tab(tab){
+  document.querySelectorAll('.c360-tab').forEach(b=>{const on=b.dataset.c360Tab===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');});
+  const panes={overview:'c360PaneOverview',solar:'c360PaneSolar',readings:'c360PaneReadings',bookings:'c360PaneBookings',subsidy:'c360PaneSubsidy',support:'c360PaneSupport'};
+  for(const [key,id] of Object.entries(panes)){const el=document.getElementById(id);if(el)el.classList.toggle('active',key===tab);}
+}
+function c360InfoRow(label,value){
+  const row=svNode('div','c360-info-row');
+  row.append(svNode('span','c360-info-lbl',label));
+  row.append(svNode('span','c360-info-val',c360Val(value)));
+  return row;
+}
+function c360Stat(id,value,sub){const el=document.getElementById(id);if(el)el.textContent=value;const subEl=document.getElementById(id+'Sub');if(subEl)subEl.textContent=sub||'';}
+async function selectCustomer360(id,opts={}){
+  _c360SelectedId=Number(id);
+  for(const inputId of ['c360ReadingFrom','c360ReadingTo']){const input=document.getElementById(inputId);if(input)input.value='';}
+  renderC360List();
+  const empty=document.getElementById('c360Empty'),body=document.getElementById('c360DetailBody');
+  if(empty)empty.classList.add('d-none');
+  if(body)body.classList.remove('d-none');
+  if(!opts.quiet)setC360Tab('overview');
+  const nameEl=document.getElementById('c360DetailName');if(nameEl)nameEl.textContent='Loading...';
+  const contactEl=document.getElementById('c360DetailContact');if(contactEl)contactEl.replaceChildren();
+  const tagsEl=document.getElementById('c360DetailTags');if(tagsEl)tagsEl.replaceChildren();
+  for(const target of ['c360Personal','c360Activity','c360SolarSystem','c360Readings','c360BookingsList','c360SubsidyList','c360SupportList'])document.getElementById(target)?.replaceChildren();
+  try{
+    const [profRes,solarRes,supportRes]=await Promise.allSettled([
+      api('/api/users/profile/'+Number(id)),
+      api('/api/solar/customers/'+Number(id)),
+      api('/api/support')
+    ]);
+    if(Number(_c360SelectedId)!==Number(id))return;
+    if(profRes.status!=='fulfilled'||!profRes.value.profile)throw new Error(profRes.reason?.message||'Customer profile unavailable');
+    _c360Data=profRes.value.profile;
+    _c360Solar=(solarRes.status==='fulfilled'&&solarRes.value&&solarRes.value.system)?solarRes.value:null;
+    const allSupport=(supportRes.status==='fulfilled'&&Array.isArray(supportRes.value.tickets))?supportRes.value.tickets:[];
+    const c=_c360Data.customer||{};
+    const phoneDigits=String(c.phone||'').replace(/\D/g,'').slice(-10);
+    _c360Support=allSupport.filter(t=>Number(t.user_id)===Number(c.id)||(phoneDigits&&String(t.phone||'').replace(/\D/g,'').slice(-10)===phoneDigits));
+    renderC360Detail();
+  }catch(e){
+    _c360Data=null;_c360Solar=null;
+    if(empty){empty.classList.remove('d-none');const h=empty.querySelector('h6'),p=empty.querySelector('p');if(h)h.textContent='Customer unavailable';if(p)p.textContent=e.message||'Could not load this customer.';}
+    if(body)body.classList.add('d-none');
+  }
+}
+function renderC360Detail(){
+  if(!_c360Data)return;
+  const p=_c360Data,c=p.customer||{},props=p.properties||[],bookings=p.bookings||[],visits=p.visits||[],subsidy=p.subsidy||[],services=p.serviceTickets||[];
+  const system=p.solarSystem||_c360Solar?.system||null;
+  const prop=props[0]||{};
+  const city=prop.city||c.city||'';
+  const state=prop.state||c.state||'';
+  const color=c360Color(c.name);
+  const nameEl=document.getElementById('c360DetailName');if(nameEl)nameEl.textContent=c360Val(c.name,'Customer');
+  const avatar=document.getElementById('c360DetailAvatar');
+  if(avatar){avatar.textContent=c360Initials(c.name);avatar.style.background=color;}
+  const contactEl=document.getElementById('c360DetailContact');
+  if(contactEl){
+    contactEl.replaceChildren();
+    if(c.phone){const a=svNode('a','c360-contact-link');a.href='tel:'+String(c.phone).replace(/[^\d+]/g,'');a.append(svNode('i','bi bi-telephone'),svNode('span','',String(c.phone)));contactEl.append(a);}
+    else contactEl.append(svNode('span','c360-contact-link','Phone —'));
+    if(c.email){const a=svNode('a','c360-contact-link');a.href='mailto:'+String(c.email);a.append(svNode('i','bi bi-envelope'),svNode('span','',String(c.email)));contactEl.append(a);}
+    else contactEl.append(svNode('span','c360-contact-link','Email —'));
+  }
+  const tagsEl=document.getElementById('c360DetailTags');
+  if(tagsEl){
+    tagsEl.replaceChildren();
+    if(c.created_at)tagsEl.append(svNode('span','c360-hero-tag c360-hero-tag-gold','Customer since '+c360MonthYear(c.created_at)));
+    const loc=[city,state].filter(Boolean).join(', ');
+    if(loc)tagsEl.append(svNode('span','c360-hero-tag',loc));
+    if(system&&system.capacity_kw!=null)tagsEl.append(svNode('span','c360-hero-tag',system.capacity_kw+' kW system'));
+  }
+  const phoneDigits=String(c.phone||'').replace(/\D/g,'');
+  const callBtn=document.getElementById('c360CallBtn'),waBtn=document.getElementById('c360WaBtn');
+  if(callBtn){if(phoneDigits){callBtn.href='tel:'+phoneDigits;callBtn.classList.remove('disabled');}else{callBtn.removeAttribute('href');callBtn.classList.add('disabled');}}
+  if(waBtn){if(phoneDigits.length>=10){waBtn.href='https://wa.me/91'+phoneDigits.slice(-10);waBtn.classList.remove('disabled');}else{waBtn.removeAttribute('href');waBtn.classList.add('disabled');}}
+
+  const rowMeta=_c360Profiles.find(x=>Number(x.id)===Number(c.id))||{};
+  const capacity=system?.capacity_kw??rowMeta.solar_capacity_kw??null;
+  const solarSummary=_c360Solar?.summary||{};
+  const solarPeriod=_c360Solar?.period||{};
+  const hasReadings=!!_c360Solar&&Array.isArray(_c360Solar.readings)&&_c360Solar.readings.length>0;
+  c360Stat('c360StatSystem',capacity!=null&&capacity!==''?(capacity+' kW'):'—',capacity!=null&&capacity!==''?(system?.install_date?'Installed '+c360Date(system.install_date):'On record'):'No system on record');
+  c360Stat('c360StatSaving',hasReadings?c360Money(solarSummary.savingPeriod??solarPeriod.savingPeriod):'—',hasReadings?`${Number(solarPeriod.periodProd??solarSummary.periodProd??0).toLocaleString('en-IN',{maximumFractionDigits:1})} units generated`:system?'No readings this month':'No solar system');
+  const latestSub=subsidy[0]||null;
+  const subAmt=latestSub?(latestSub.estimated_subsidy??latestSub.subsidy_amount??latestSub.approved_amount??null):null;
+  c360Stat('c360StatSubsidy',subAmt!=null?c360Money(subAmt):'—',latestSub?c360StageLabel(latestSub.stage):'No subsidy record');
+  const openService=services.filter(t=>['pending','assigned','in_progress','open'].includes(String(t.status||'').toLowerCase())).length;
+  const openSupport=_c360Support.filter(t=>['open','in_progress'].includes(String(t.status||'').toLowerCase())).length;
+  c360Stat('c360StatOpen',String(openService+openSupport),services[0]?'Last service: '+c360Date(services[0].created_at):'No service tickets');
+
+  const personal=document.getElementById('c360Personal');
+  if(personal){
+    personal.replaceChildren();
+    const address=[prop.address,prop.city,prop.pincode].filter(Boolean).join(', ');
+    personal.append(
+      c360InfoRow('Customer ID',c.id!=null?'CUS-'+String(c.id).padStart(4,'0'):'—'),
+      c360InfoRow('Phone',c.phone||'—'),
+      c360InfoRow('Email',c.email||'—'),
+      c360InfoRow('Address',address||'—'),
+      c360InfoRow('City / State',[prop.city||c.city,state].filter(Boolean).join(', ')||'—'),
+      c360InfoRow('Joined on',c360Date(c.created_at))
+    );
+  }
+
+  const activity=document.getElementById('c360Activity');
+  if(activity){
+    activity.replaceChildren();
+    const events=[];
+    for(const b of bookings)events.push({date:b.created_at||b.visit_date,icon:'bi-calendar2-check',tone:'green',title:`Site booking #${b.id}`,sub:`${c360Val(b.service,'Site visit')} · ${c360StageLabel(b.status||'pending')}${b.assigned_engineer_name?' · '+b.assigned_engineer_name:''}`});
+    for(const a of subsidy)events.push({date:a.created_at,icon:'bi-patch-check',tone:'gold',title:`Subsidy ${a.application_no||'application'}`,sub:c360StageLabel(a.stage||'recorded')});
+    for(const t of services)events.push({date:t.created_at,icon:'bi-tools',tone:'blue',title:`Service ticket ${t.ticket_number||'#'+t.id}`,sub:`${c360Val(t.type||t.category,'Service')} · ${c360StageLabel(t.status||'open')}`});
+    for(const t of _c360Support)events.push({date:t.created_at,icon:'bi-headset',tone:'blue',title:`Support ticket ${t.ticket_ref||'#'+t.id}`,sub:`${c360Val(t.subject||t.category,'Support')} · ${c360StageLabel(t.status||'open')}`});
+    for(const v of visits)events.push({date:v.scheduled_date||v.created_at,icon:'bi-geo-alt',tone:'green',title:`Field visit #${v.id}`,sub:`${c360Val(v.visit_purpose,'Site visit')} · ${c360StageLabel(v.status||'')}`});
+    for(const pr of props)events.push({date:pr.created_at,icon:'bi-house-check',tone:'gold',title:'Property added',sub:c360Val(pr.property_name||pr.address,'Saved property')});
+    if(system&&(system.install_date||system.created_at))events.push({date:system.install_date||system.created_at,icon:'bi-sun',tone:'green',title:'Solar system on record',sub:system.capacity_kw!=null?system.capacity_kw+' kW connected':''});
+    events.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+    if(!events.length)c360EmptyNode(activity,'No activity recorded for this customer yet.');
+    else for(const ev of events.slice(0,12)){
+      const item=svNode('div','c360-timeline-item');
+      const ico=svNode('span','c360-timeline-ico c360-tone-'+ev.tone);ico.append(svNode('i','bi '+ev.icon));
+      const text=svNode('div','c360-timeline-text');text.append(svNode('strong','',ev.title),svNode('span','',ev.sub));
+      item.append(ico,text,svNode('time','c360-timeline-date',c360Date(ev.date)));activity.append(item);
+    }
+  }
+
+  const solarHost=document.getElementById('c360SolarSystem');
+  if(solarHost){
+    solarHost.replaceChildren();
+    if(!system)c360EmptyNode(solarHost,'No solar system recorded for this customer.');
+    else{
+      const grid=svNode('div','c360-info-grid');
+      const rows=[
+        ['System ID',system.id!=null?'#'+system.id:'—'],
+        ['Capacity',system.capacity_kw!=null?system.capacity_kw+' kW':'—'],
+        ['Expected daily output',system.expected_daily_kwh!=null?system.expected_daily_kwh+' kWh':'—'],
+        ['Install date',c360Date(system.install_date)],
+        ['Recorded on',c360Date(system.created_at)],
+        ['Health',_c360Solar?.health?c360StageLabel(_c360Solar.health):'—'],
+        ['Performance',_c360Solar?.performancePct!=null?_c360Solar.performancePct+'%':'—'],
+        ['Trend',_c360Solar?.trend?c360StageLabel(_c360Solar.trend):'—']
+      ];
+      for(const [label,value] of rows){const cell=svNode('div','c360-mini-cell');cell.append(svNode('span','c360-stat-lbl',label),svNode('strong','',value));grid.append(cell);}
+      solarHost.append(grid);
+      const alerts=_c360Solar?.alerts||[];
+      if(alerts.length){
+        solarHost.append(svNode('h6','c360-subhead','Performance alerts'));
+        for(const a of alerts){
+          const line=svNode('div','c360-record');
+          line.append(svNode('strong','',c360Val(a.alert_type||a.title||'Alert')),svNode('span','',`${c360StageLabel(a.status||'open')}${a.created_at?' · '+c360Date(a.created_at):''}`));
+          solarHost.append(line);
+        }
+      }
+    }
+  }
+
+  const fromEl=document.getElementById('c360ReadingFrom'),toEl=document.getElementById('c360ReadingTo');
+  if(fromEl&&toEl&&_c360Solar?.period){
+    if(!fromEl.value)fromEl.value=_c360Solar.period.from||'';
+    if(!toEl.value)toEl.value=_c360Solar.period.to||'';
+  }
+  renderC360Readings();
+  renderC360Records();
+}
+function renderC360Readings(){
+  const host=document.getElementById('c360Readings');
+  if(!host||!_c360Data)return;
+  host.replaceChildren();
+  if(!_c360Solar||!_c360Solar.system){c360EmptyNode(host,'No solar system or readings are recorded for this customer.');return;}
+  const r=_c360Solar.readings||[],summary=_c360Solar.summary||{},period=_c360Solar.period||{};
+  if(!r.length){c360EmptyNode(host,'No readings recorded for this date range.');return;}
+  const tiles=svNode('div','c360-read-tiles');
+  const addTile=(label,value,cls='')=>{const t=svNode('div','c360-read-tile '+cls);t.append(svNode('span','c360-stat-lbl',label),svNode('strong','',value));tiles.append(t);};
+  addTile('Units generated',Number(period.periodProd??summary.periodProd??0).toLocaleString('en-IN',{maximumFractionDigits:1})+' kWh');
+  addTile('Saving',c360Money(period.savingPeriod??summary.savingPeriod),'text-success');
+  addTile('Profit',c360Money(period.profitPeriod??summary.profitPeriod),'text-success');
+  addTile('Bill rate','₹'+(period.billRate??summary.billRate??'—')+'/unit');
+  host.append(tiles);
+  const table=svNode('div','c360-table-wrap'),tbl=svNode('table','c360-table'),thead=svNode('thead'),tbody=svNode('tbody');
+  const hr=svNode('tr');for(const h of ['Date','Generated (kWh)','Consumed (kWh)','Saving']){hr.append(svNode('th','',h));}thead.append(hr);
+  for(const reading of r){
+    const tr=svNode('tr');
+    tr.append(svNode('td','',c360Date(reading.reading_date)),svNode('td','',Number(reading.production_kwh||0).toLocaleString('en-IN',{maximumFractionDigits:2})),svNode('td','',Number(reading.consumption_kwh||0).toLocaleString('en-IN',{maximumFractionDigits:2})),svNode('td','text-success fw-semibold',c360Money(reading.saving)));
+    tbody.append(tr);
+  }
+  tbl.append(thead,tbody);table.append(tbl);host.append(table);
+}
+function renderC360Records(){
+  if(!_c360Data)return;
+  const p=_c360Data;
+  const bookingsHost=document.getElementById('c360BookingsList');
+  if(bookingsHost){
+    bookingsHost.replaceChildren();
+    const bookings=p.bookings||[];
+    if(!bookings.length)c360EmptyNode(bookingsHost,'No site bookings for this customer yet.');
+    else for(const b of bookings){
+      const rec=svNode('div','c360-record');
+      const left=svNode('div','c360-record-main');
+      left.append(svNode('strong','',`Booking #${b.id} · ${c360Val(b.service,'Site visit')}`),svNode('span','',[b.visit_date,c360Val(b.visit_time,'')].filter(Boolean).join(' ')));
+      if(b.address)left.append(svNode('span','c360-record-note',b.address));
+      const right=svNode('div','c360-record-side');
+      right.append(svNode('span','c360-pill c360-pill-soft',c360StageLabel(b.status||'pending')));
+      if(b.assigned_engineer_name)right.append(svNode('small','text-muted',b.assigned_engineer_name));
+      rec.append(left,right);bookingsHost.append(rec);
+    }
+  }
+  const subsidyHost=document.getElementById('c360SubsidyList');
+  if(subsidyHost){
+    subsidyHost.replaceChildren();
+    const subsidy=p.subsidy||[];
+    if(!subsidy.length)c360EmptyNode(subsidyHost,'No subsidy application recorded for this customer.');
+    else for(const a of subsidy){
+      const rec=svNode('div','c360-record');
+      const left=svNode('div','c360-record-main');
+      left.append(svNode('strong','',`${c360Val(a.application_no,'Application')} · ${c360Val(a.discom,'DISCOM')}`),svNode('span','',[a.proposed_kw!=null?a.proposed_kw+' kW':'',a.consumer_no?'Consumer '+a.consumer_no:''].filter(Boolean).join(' · ')));
+      const right=svNode('div','c360-record-side');
+      right.append(svNode('span','c360-pill c360-pill-soft',c360StageLabel(a.stage||'recorded')));
+      const amt=a.estimated_subsidy??a.subsidy_amount??a.approved_amount??null;
+      if(amt!=null)right.append(svNode('strong','',c360Money(amt)));
+      rec.append(left,right);subsidyHost.append(rec);
+    }
+  }
+  const supportHost=document.getElementById('c360SupportList');
+  if(supportHost){
+    supportHost.replaceChildren();
+    const services=p.serviceTickets||[];
+    const all=[...services.map(t=>({...t,_kind:'Service'})),..._c360Support.map(t=>({...t,_kind:'Support'}))];
+    if(!all.length)c360EmptyNode(supportHost,'No support or service tickets for this customer.');
+    else{
+      all.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      for(const t of all){
+        const rec=svNode('div','c360-record');
+        const left=svNode('div','c360-record-main');
+        const ref=t._kind==='Service'?(t.ticket_number||'#'+t.id):(t.ticket_ref||'#'+t.id);
+        left.append(svNode('strong','',`${t._kind} · ${ref}`),svNode('span','',c360Val(t.type||t.category||t.subject,'Ticket')));
+        if(t.description||t.message)left.append(svNode('span','c360-record-note',String(t.description||t.message).slice(0,180)));
+        const right=svNode('div','c360-record-side');
+        right.append(svNode('span','c360-pill c360-pill-soft',c360StageLabel(t.status||'open')));
+        if(t.created_at)right.append(svNode('small','text-muted',c360Date(t.created_at)));
+        rec.append(left,right);supportHost.append(rec);
+      }
+    }
+  }
+}
+async function c360ReloadSolar(){
+  if(!_c360SelectedId)return;
+  const from=document.getElementById('c360ReadingFrom')?.value||'';
+  const to=document.getElementById('c360ReadingTo')?.value||'';
+  if(from&&to&&from>to){showToast('From date cannot be after to date.','danger');return;}
+  try{
+    const params=new URLSearchParams();
+    if(from)params.set('from',from);if(to)params.set('to',to);
+    const d=await api('/api/solar/customers/'+Number(_c360SelectedId)+(params.toString()?'?'+params.toString():''));
+    _c360Solar=d&&d.system?d:null;
+    renderC360Readings();
+  }catch(e){phase3Message(e);}
+}
+function c360OpenFullRecord(){if(_c360SelectedId)openCustomer360(_c360SelectedId);}
+function c360AddProperty(){if(_c360SelectedId)openAddPropertyModal(_c360SelectedId);}
+function c360GoBookings(){
+  const tab=[...document.querySelectorAll('.admin-sidebar .nav-link, .mob-tab')].find(el=>String(el.getAttribute('onclick')||'').includes("showSec('bookings'"));
+  showSec('bookings',tab||null);
+}
 async function openCustomer360(id){_activeProfileUserId=Number(id);document.getElementById('c360Name').textContent='Loading...';document.getElementById('c360Meta').textContent='';for(const target of ['c360Overview','c360Properties','c360Bookings','c360Visits','c360Notes'])document.getElementById(target).replaceChildren();new bootstrap.Modal(document.getElementById('customer360Modal')).show();try{const d=await api('/api/users/profile/'+_activeProfileUserId);if(!d.profile)throw Error('Customer profile unavailable');const p=d.profile,c=p.customer||{},properties=p.properties||[],bookings=p.bookings||[],visits=p.visits||[],tickets=p.serviceTickets||[],notes=p.notes||[];document.getElementById('c360Name').textContent=c.name||'Customer';document.getElementById('c360Meta').textContent=`Customer #${c.id} · ${c.phone||''} · ${c.email||''}`;const overview=document.getElementById('c360Overview');for(const [label,value] of [['Role',String(c.role||'customer').toUpperCase()],['Region',c.state||'Not recorded'],['Properties',properties.length],['Site audits',bookings.length],['Service requests',tickets.length],['Installed capacity',p.solarSystem?.capacity_kw==null?'Not recorded':p.solarSystem.capacity_kw+' kW']])overview.append(svNode('p','small',label+': '+value));
  for(const record of properties)svRecordCard(document.getElementById('c360Properties'),record.property_name,[record.property_type,record.address,`${record.city||''} ${record.pincode||''}`,'Consumer: '+(record.consumer_no||'Not recorded'),'Roof: '+(record.roof_area_sqft??'Not recorded')+' sqft']);
  for(const b of bookings)svRecordCard(document.getElementById('c360Bookings'),'Booking #'+b.id,[b.service,b.visit_date+' '+b.visit_time,b.status,b.address,b.audit_type||'new_audit',b.admin_review_reason||'']);
