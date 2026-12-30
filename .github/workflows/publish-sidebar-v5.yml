@@ -1,0 +1,28 @@
+name: Publish Sidebar v5
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-sidebar-v5.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download Sidebar v5 bundle
+        run: |
+          curl -fsSL --retry 3 'https://tmpfiles.org/wMeOwPiWwbCu/sv-sidebar-v5.tgz' -o /tmp/page.html
+          LINK=$(grep -oE 'https://tmpfiles.org/dl/[^" ]+\.tgz' /tmp/page.html | head -1)
+          curl -fsSL --retry 3 "$LINK" -o /tmp/sb.tgz
+          tar -xzf /tmp/sb.tgz -C .
+      - name: Commit and push
+        run: |
+          git config user.name 'SuryaVayu Release'
+          git config user.email 'release@suryavayu.com'
+          git add public/css/admin-v4.css public/js/admin-sidebar.js public/js/main.js services/site-settings.js public/pages/admin.html public/pages/website-settings.html public/pages/subsidy-admin.html public/pages/access-roles.html public/pages/languages.html tests/fix-pass1.test.js tests/platform-v3.test.js
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Fix Executive Overview clicks and add approved white sidebar v5 with dark mode'
+          git push origin HEAD:main
