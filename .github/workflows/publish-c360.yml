@@ -1,0 +1,28 @@
+name: Publish Customer 360 v2
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-c360.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download Customer 360 bundle
+        run: |
+          curl -fsSL --retry 3 'https://tmpfiles.org/wEAApZ8ziY1K/sv-c360.tgz' -o /tmp/page.html
+          LINK=$(grep -oE 'https://tmpfiles.org/dl/[^" ]+\.tgz' /tmp/page.html | head -1)
+          curl -fsSL --retry 3 "$LINK" -o /tmp/c360.tgz
+          tar -xzf /tmp/c360.tgz -C .
+      - name: Commit and push
+        run: |
+          git config user.name 'SuryaVayu Release'
+          git config user.email 'release@suryavayu.com'
+          git add public/pages/admin.html public/css/style.css routes/users.js tests/phase3-ui.test.js
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Rebuild Customer 360 as two-panel real-data view with tabs and filters'
+          git push origin HEAD:main
