@@ -1,14 +1,13 @@
 name: Publish Sidebar v5
-run-name: Publish Sidebar v5 bundle
 on:
   push:
     paths:
-      - '.github/workflows/publish-sidebar-v5.yml'
+      - '.github/workflows/publish-sidebar-v5b.yml'
 permissions:
   contents: write
 jobs:
   publish:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
