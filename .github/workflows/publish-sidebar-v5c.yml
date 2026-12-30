@@ -2,12 +2,12 @@ name: Publish Sidebar v5
 on:
   push:
     paths:
-      - '.github/workflows/publish-sidebar-v5b.yml'
+      - '.github/workflows/publish-sidebar-v5c.yml'
 permissions:
   contents: write
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
