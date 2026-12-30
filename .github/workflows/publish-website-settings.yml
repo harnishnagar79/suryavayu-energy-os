@@ -1,0 +1,28 @@
+name: Publish Website Settings
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-website-settings.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download Website Settings bundle
+        run: |
+          curl -fsSL --retry 3 'https://tmpfiles.org/wvevwVwHzCP9/sv-website-settings.tgz' -o /tmp/page.html
+          LINK=$(grep -oE 'https://tmpfiles.org/dl/[^" ]+\.tgz' /tmp/page.html | head -1)
+          curl -fsSL --retry 3 "$LINK" -o /tmp/ws.tgz
+          tar -xzf /tmp/ws.tgz -C .
+      - name: Commit and push
+        run: |
+          git config user.name 'SuryaVayu Release'
+          git config user.email 'release@suryavayu.com'
+          git add app.js services/site-settings.js routes/site-settings.js database/migrations/011_site_settings.sql supabase/migrations/20261230000001_site_settings.sql public/pages/website-settings.html public/pages/admin.html public/pages/languages.html public/js/main.js public/index.html public/pages/calculator.html public/pages/emi.html public/pages/service.html public/pages/booking.html public/pages/support.html public/pages/subsidy.html tests/platform-v3.test.js tests/phase3-ui.test.js tests/fix-pass1.test.js scripts/verify.js
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Add Website Settings admin page, site_settings API and public page bindings'
+          git push origin HEAD:main
