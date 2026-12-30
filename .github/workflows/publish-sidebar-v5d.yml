@@ -1,13 +1,11 @@
-name: Publish Sidebar v5
+name: Publish Sidebar v5 Dispatch
 on:
-  push:
-    paths:
-      - '.github/workflows/publish-sidebar-v5c.yml'
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   publish:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
