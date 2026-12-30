@@ -214,7 +214,7 @@ test('Admin sidebar has the grouped v2 menu, profile and clean sign out',()=>{
       'Site Bookings','Support Tickets','Service Tickets','Free Audit Leads','Customer Database','Customer 360',
       'Sales CRM','Field Visits & Expenses','Solar Telemetry',
       'Field Engineers','Payroll & Salary',
-      'Subsidy Applications','Roles & Access','Languages',
+      'Website Settings','Subsidy Applications','Roles & Access','Languages',
       'Field Engineer','Sales Executive','Service Technician','Operations Manager','Accountant & Finance','Subsidy Officer'
     ]);
     for(const el of items){
@@ -223,7 +223,7 @@ test('Admin sidebar has the grouped v2 menu, profile and clean sign out',()=>{
       const href=el.getAttribute('href');
       if(href)assert.ok(fs.existsSync(path.join(__dirname,'..','public','pages',href)),'menu link exists: '+href);
     }
-    for(const label of ['Free Audit Leads','Field Engineers','Customer Database','Customer 360','Payroll & Salary','Field Visits & Expenses']){
+    for(const label of ['Free Audit Leads','Field Engineers','Customer Database','Customer 360','Payroll & Salary','Field Visits & Expenses','Website Settings']){
       assert.ok(items.find(el=>el.textContent.replace(/\s+/g,' ').trim()===label).classList.contains('boss-only'),'boss-only role check kept: '+label);
     }
     const workspaceLabels=['Field Engineer','Sales Executive','Service Technician','Operations Manager','Accountant & Finance','Subsidy Officer'];

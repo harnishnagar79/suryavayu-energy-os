@@ -183,7 +183,7 @@
 <section class="calc-hero">
 <span class="sv-pill"><i class="bi bi-lightning-charge-fill"></i>Torrent Power Ahmedabad tariff, from 1 April 2026</span>
 <h1>Your bill, same hisaab as Torrent Power</h1>
-<p class="mb-0" style="color:#c9dcd1;max-width:640px">Move the units or bill amount. See your saving, system size and PM Surya Ghar subsidy in one place.</p>
+<p class="mb-0" style="color:#c9dcd1;max-width:640px" data-site-text="page_calculator_description">Move the units or bill amount. See your saving, system size and PM Surya Ghar subsidy in one place.</p>
 <div class="calc-steps"><span><b>1</b>Your units</span><span><b>2</b>Your saving</span><span><b>3</b>Book a visit</span></div>
 </section>
 <div class="calc-grid">
@@ -226,7 +226,8 @@
 <div id="legacyCalculator" style="display:none" aria-hidden="true">
 <script>
 (() => {
-  let tier = { eff: 0.80, price: 62000 };
+  let tier = { eff: 0.80, price: typeof svSiteNumber === 'function' ? svSiteNumber('per_kw_price', 62000) : 62000 };
+  document.addEventListener('site-settings-ready', e => { tier.price = Number(e.detail.per_kw_price) || tier.price; try { calculate(); } catch (_) {} });
   const $ = id => document.getElementById(id);
   const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
   const fmt = n => Math.round(n).toLocaleString('en-IN');
@@ -775,7 +776,7 @@ const CP={mode:'units',units:300,bill:2753};
 function calcBillFromUnits(u){u=Math.max(0,Math.round(u));const a=Math.min(u,50),b=Math.min(Math.max(u-50,0),150),c=Math.min(Math.max(u-200,0),100),d=Math.max(u-300,0);const energy=a*3.20+b*3.95+c*5.00+d*5.50,fppas=u*3.72,fixed=25,duty=(energy+fppas+fixed)*0.15;return Math.round(energy+fppas+fixed+duty);}
 function calcUnitsFromBill(bill){let lo=0,hi=3000;for(let i=0;i<24;i++){const mid=Math.floor((lo+hi)/2);if(calcBillFromUnits(mid)<bill)lo=mid+1;else hi=mid;}return lo;}
 function calcSubsidy(kw){if(kw<=1)return Math.round(30000*kw);if(kw<=2)return 30000+(kw-1)*30000;return 78000;}
-function calcRender(){const units=CP.mode==='units'?Math.round(CP.units):calcUnitsFromBill(CP.bill),bill=calcBillFromUnits(units),kw=Math.max(1,Math.ceil(units/100)),cost=kw*62000,sub=calcSubsidy(kw),net=cost-sub;const yearSave=kw*1200,monthSave=Math.round(yearSave/12),after=Math.max(0,bill-monthSave);const payback=yearSave>0?(net/yearSave).toFixed(1):'—',fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN'),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+function calcRender(){const units=CP.mode==='units'?Math.round(CP.units):calcUnitsFromBill(CP.bill),bill=calcBillFromUnits(units),kw=Math.max(1,Math.ceil(units/100)),cost=kw*(typeof svSiteNumber==='function'?svSiteNumber('per_kw_price',62000):62000),sub=calcSubsidy(kw),net=cost-sub;const yearSave=kw*1200,monthSave=Math.round(yearSave/12),after=Math.max(0,bill-monthSave);const payback=yearSave>0?(net/yearSave).toFixed(1):'—',fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN'),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
 set('cUnitsOut',units+' kWh');set('cBillOut',fmt(bill));set('cBillNow',fmt(bill));set('cBillUnits',units+' units');set('cAvg','₹'+(bill/Math.max(units,1)).toFixed(2));set('cSolarBill',fmt(after));set('cSaveMonth',fmt(monthSave));set('cYearSave',fmt(yearSave));set('cPayback',payback+' years');set('cSysSize',kw+' kW');set('cSysSizeTop',kw+' kW');set('cSubsidy',fmt(sub));set('cCostLabel',kw+' kW');set('cCost',fmt(cost));set('cSubLine','−'+fmt(sub));set('cNet',fmt(net));set('cBeforeBig',fmt(bill));set('cAfterBig',fmt(after));
 const u=document.getElementById('cUnits');if(u)u.value=units;const wa=document.getElementById('cWhatsApp');if(wa)wa.href='https://wa.me/919484855042?text='+encodeURIComponent('Hi SuryaVayu, my bill is '+fmt(bill)+' for '+units+' units. Please send my '+kw+' kW solar plan.');document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('active',CP.mode==='units'&&Number(b.dataset.preset)===units));
 const a=Math.min(units,50),b=Math.min(Math.max(units-50,0),150),c=Math.min(Math.max(units-200,0),100),d=Math.max(units-300,0),fppas=units*3.72,duty=(a*3.20+b*3.95+c*5.00+d*5.50+fppas+25)*0.15,rows=document.querySelectorAll('#cFullBill .calc-row');if(rows.length===7){rows[0].children[1].textContent=fmt(a*3.20);rows[1].children[1].textContent=fmt(b*3.95);rows[2].children[1].textContent=fmt(c*5.00);rows[3].children[1].textContent=fmt(fppas);rows[5].children[1].textContent=fmt(duty);rows[6].children[1].textContent=fmt(bill);}}
@@ -784,6 +785,7 @@ function calcSetUnits(v){CP.mode='units';CP.units=Number(v)||300;calcRender();}
 function calcSetBill(v){CP.mode='bill';CP.bill=Number(v)||2753;calcRender();}
 function calcPreset(v){CP.mode='units';CP.units=v;calcMode('units');}
 document.addEventListener('DOMContentLoaded',()=>{calcRender();});
+document.addEventListener('site-settings-ready',()=>{calcRender();});
 </script>
 </body>
 </html>

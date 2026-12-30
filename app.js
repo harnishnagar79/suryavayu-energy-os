@@ -28,12 +28,12 @@ function createApp() {
   app.locals.sessionStore=store;
   app.use(session({name:'sv.sid',secret:config.secret,store,resave:false,saveUninitialized:false,rolling:true,cookie:{secure:config.production,httpOnly:true,sameSite:'lax',maxAge:config.sessionMs,path:'/'}}));
   app.use('/api',refreshIdentity,employeeAreaGuard,csrf,rateLimit('api',600,60));
-  for(const name of ['auth','bookings','employees','tasks','users','leads','solar','service','notifications','iot','subsidy','commercial','properties','field','crm','support','work','platform']) app.use(`/api/${name}`,require(`./routes/${name}`));
+  for(const name of ['auth','bookings','employees','tasks','users','leads','solar','service','notifications','iot','subsidy','commercial','properties','field','crm','support','work','platform','site-settings']) app.use(`/api/${name}`,require(`./routes/${name}`));
   app.use('/api',(req,res)=>res.status(404).json({error:'API endpoint not found'}));
   // Protected page shells: require a signed-in session before serving the page.
-  const protectedPages = new Set(['/pages/admin.html','/pages/dashboard.html','/pages/field.html','/pages/technician.html','/pages/sales.html','/pages/accounting.html','/pages/operations.html','/pages/service.html','/pages/support.html','/pages/subsidy-manage.html','/pages/iot.html','/pages/booking.html','/pages/access-roles.html','/pages/subsidy-admin.html','/pages/languages.html']);
+  const protectedPages = new Set(['/pages/admin.html','/pages/dashboard.html','/pages/field.html','/pages/technician.html','/pages/sales.html','/pages/accounting.html','/pages/operations.html','/pages/service.html','/pages/support.html','/pages/subsidy-manage.html','/pages/iot.html','/pages/booking.html','/pages/access-roles.html','/pages/subsidy-admin.html','/pages/languages.html','/pages/website-settings.html']);
   const staffOnlyPages = new Set(['/pages/admin.html','/pages/field.html','/pages/technician.html','/pages/sales.html','/pages/accounting.html','/pages/operations.html']);
-  const bossOnlyPages = new Set(['/pages/access-roles.html','/pages/subsidy-admin.html','/pages/languages.html']);
+  const bossOnlyPages = new Set(['/pages/access-roles.html','/pages/subsidy-admin.html','/pages/languages.html','/pages/website-settings.html']);
   const staffPageAreas = {'/pages/admin.html':'overview','/pages/field.html':'field','/pages/sales.html':'leads','/pages/technician.html':'service','/pages/operations.html':'overview','/pages/accounting.html':'payments','/pages/iot.html':'monitor','/pages/subsidy-manage.html':'subsidy'};
   app.use(async (req,res,next)=>{
     try{

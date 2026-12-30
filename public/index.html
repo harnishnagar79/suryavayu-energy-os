@@ -258,6 +258,8 @@
     .sv-audit-card{padding:20px}
     .sv-phone{width:290px}
   }
+  .sv-plan-price{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f6fbf8;border:1px solid #dcebe2;border-radius:12px;padding:9px 12px;margin:10px 0 12px;font-size:.78rem;color:#5d7166}
+  .sv-plan-price strong{font-family:'Syne',sans-serif;font-size:1.05rem;color:#0b7a52}
 </style>
 </head>
 <body>
@@ -272,10 +274,10 @@
   <div class="sv-wrap sv-hero-in">
     <div class="sv-hero-copy">
       <span class="sv-pill">PM SURYA GHAR SUBSIDY HELP UP TO &#8377;78,000</span>
-      <h1>Power your home with <span>clean solar</span> energy</h1>
-      <p>From roof check to installation, net meter and live panel monitoring. We handle your solar journey in one place and help you claim the PM Surya Ghar subsidy.</p>
+      <h1 data-site-text="hero_heading">Power your home with <span>clean solar</span> energy</h1>
+      <p data-site-text="hero_subline">From roof check to installation, net meter and live panel monitoring. We handle your solar journey in one place and help you claim the PM Surya Ghar subsidy.</p>
       <div class="sv-hero-cta">
-        <a href="pages/calculator.html" class="sv-btn sv-btn-gold" onclick="return goSolarPlan(event)"><i class="bi bi-calculator"></i>Get my free solar plan</a>
+        <a href="pages/calculator.html" class="sv-btn sv-btn-gold" onclick="return goSolarPlan(event)"><i class="bi bi-calculator"></i><span data-site-text="hero_cta">Get my free solar plan</span></a>
         <a href="pages/booking.html" class="sv-btn sv-btn-glass"><i class="bi bi-calendar2-check"></i>Book a site visit</a>
       </div>
       <ul class="sv-trust">
@@ -319,23 +321,23 @@
     </div>
     <div class="sv-gallery">
       <figure class="sv-gal big">
-        <img src="img/home-hero.jpg" alt="Rooftop solar array at sunset"/>
+        <img src="img/home-hero.jpg" alt="Rooftop solar array at sunset" data-site-photo="installation_photo_1"/>
         <figcaption>Rooftop solar at sunset</figcaption>
       </figure>
       <figure class="sv-gal">
-        <img src="img/home-worker.jpg" alt="Technicians installing solar panels on a roof" loading="lazy"/>
+        <img src="img/home-worker.jpg" alt="Technicians installing solar panels on a roof" loading="lazy" data-site-photo="installation_photo_2"/>
         <figcaption>Installation by trained technicians</figcaption>
       </figure>
       <figure class="sv-gal">
-        <img src="img/home-rooftop.jpg" alt="Wide view of a rooftop solar panel array" loading="lazy"/>
+        <img src="img/home-rooftop.jpg" alt="Wide view of a rooftop solar panel array" loading="lazy" data-site-photo="installation_photo_3"/>
         <figcaption>A full rooftop array</figcaption>
       </figure>
       <figure class="sv-gal">
-        <img src="img/home-evening.jpg" alt="Solar panels making power in evening light" loading="lazy"/>
+        <img src="img/home-evening.jpg" alt="Solar panels making power in evening light" loading="lazy" data-site-photo="installation_photo_4"/>
         <figcaption>Evening output from the roof</figcaption>
       </figure>
       <figure class="sv-gal">
-        <img src="img/home-panels.jpg" alt="Close-up of solar panel cells" loading="lazy"/>
+        <img src="img/home-panels.jpg" alt="Close-up of solar panel cells" loading="lazy" data-site-photo="installation_photo_5"/>
         <figcaption>High-efficiency panel close-up</figcaption>
       </figure>
     </div>
@@ -478,11 +480,12 @@
     <div class="sv-plans">
       <article class="sv-plan">
         <div class="sv-plan-media">
-          <img src="img/home-evening.jpg" alt="Solar panels on a home roof" loading="lazy"/>
+          <img src="img/home-evening.jpg" alt="Solar panels on a home roof" loading="lazy" data-site-photo="installation_photo_4"/>
         </div>
         <div class="sv-plan-body">
-          <h3><span class="kw">1 kW</span> Starter Residence</h3>
+          <h3><span class="kw">1 kW</span> <span data-site-text="package_1_name">Starter Residence</span></h3>
           <p class="tagline">For small bills and compact roofs</p>
+          <div class="sv-plan-price"><span>Package price</span><strong data-site-price="package_1_price">₹65,000</strong></div>
           <ul>
             <li><i class="bi bi-check-lg"></i>For homes with small bills and less roof</li>
             <li><i class="bi bi-check-lg"></i>About 4 to 5 units a day</li>
@@ -495,12 +498,13 @@
 
       <article class="sv-plan popular">
         <div class="sv-plan-media">
-          <img src="img/home-rooftop.jpg" alt="Family home rooftop solar array" loading="lazy"/>
+          <img src="img/home-rooftop.jpg" alt="Family home rooftop solar array" loading="lazy" data-site-photo="installation_photo_3"/>
           <span class="sv-pop-tag">MOST POPULAR</span>
         </div>
         <div class="sv-plan-body">
-          <h3><span class="kw">3 kW</span> Family Saver Plus</h3>
+          <h3><span class="kw">3 kW</span> <span data-site-text="package_2_name">Family Saver Plus</span></h3>
           <p class="tagline">Best fit for most family homes</p>
+          <div class="sv-plan-price"><span>Package price</span><strong data-site-price="package_2_price">₹1,41,000</strong></div>
           <ul>
             <li><i class="bi bi-check-lg"></i>For family homes using 10 to 12 units a day</li>
             <li><i class="bi bi-check-lg"></i>About 12 to 15 units a day</li>
@@ -514,11 +518,12 @@
 
       <article class="sv-plan">
         <div class="sv-plan-media">
-          <img src="img/home-worker.jpg" alt="Large rooftop solar installation" loading="lazy"/>
+          <img src="img/home-worker.jpg" alt="Large rooftop solar installation" loading="lazy" data-site-photo="installation_photo_2"/>
         </div>
         <div class="sv-plan-body">
-          <h3><span class="kw">5 kW+</span> Commercial Enterprise</h3>
+          <h3><span class="kw">5 kW+</span> <span data-site-text="package_3_name">Commercial Enterprise</span></h3>
           <p class="tagline">For shops, offices and factories</p>
+          <div class="sv-plan-price"><span>Package price</span><strong data-site-price="package_3_price">₹2,25,000</strong></div>
           <ul>
             <li><i class="bi bi-check-lg"></i>For shops, offices and factories</li>
             <li><i class="bi bi-check-lg"></i>Higher units and export credit</li>
@@ -562,6 +567,7 @@
       <div class="sv-audit-card">
         <h3>Request a free energy audit</h3>
         <p class="sub">Fill the form. It takes less than a minute.</p>
+        <p class="small mb-2" style="color:#64766c">Audit charge: <strong data-site-price="audit_price">₹0</strong></p>
         <div class="sv-audit-grid">
           <div class="sv-field">
             <label for="leadName" data-lang="fullName">Full Name *</label>

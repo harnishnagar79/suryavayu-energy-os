@@ -174,6 +174,60 @@ test('Platform v3: subsidy OTP/apply, rates + alert, languages, permissions, per
     const second = await seed.seedPlatformDemo(); assert.equal(second.staff, 6);
     const c2 = await countRows(); assert.deepEqual(c2, c1, 'demo seed is idempotent');
 
+    // ── Website Settings: public defaults, boss-only API, round trip, reset, upload ──
+    {
+      const anon = await new Client().init(base);
+      let sr = await anon.call('/api/site-settings');
+      assert.equal(sr.status, 200); assert.equal(sr.data.settings.company_name, 'SuryaVayu');
+      assert.equal(sr.data.settings.per_kw_price, '62000'); assert.equal(sr.data.settings.hero_image, 'img/home-hero.jpg');
+      assert.match(String(sr.headers.get('cache-control') || ''), /max-age=60/, 'public settings cached briefly');
+      // Anonymous, staff and customer cannot read or write admin settings.
+      assert.equal((await anon.call('/api/site-settings/admin')).status, 401);
+      assert.equal((await salesClient.call('/api/site-settings/admin')).status, 403, 'staff cannot read website settings');
+      assert.equal((await salesClient.call('/api/site-settings/admin', 'PUT', { key: 'company_name', value: 'Staff Edit' })).status, 403, 'staff cannot write website settings');
+      const siteCustUid = await mkUser('Website Settings Customer', '9000200021', 'customer');
+      await db.query('UPDATE users SET password=? WHERE id=?', [hash, siteCustUid]);
+      const siteCustomer = await new Client().init(base);
+      assert.equal((await siteCustomer.call('/api/auth/customer-login', 'POST', { identifier: '9000200021', password: 'Platform-Test-2026!' })).status, 200);
+      assert.equal((await siteCustomer.call('/api/site-settings/admin')).status, 403, 'customer cannot read website settings');
+      assert.equal((await siteCustomer.call('/api/site-settings/admin', 'PUT', { key: 'company_name', value: 'Customer Edit' })).status, 403, 'customer cannot write website settings');
+      // Boss reads full rows and saves changes; public endpoint sees them and audit row exists.
+      sr = await boss.call('/api/site-settings/admin'); assert.equal(sr.status, 200); assert.ok(sr.data.rows.some(x => x.key === 'hero_heading'));
+      sr = await boss.call('/api/site-settings/admin', 'PUT', { key: 'company_name', value: 'SuryaVayu Solar' });
+      assert.equal(sr.status, 200); assert.equal(sr.data.settings.company_name, 'SuryaVayu Solar');
+      sr = await boss.call('/api/site-settings/admin', 'PUT', { key: 'hero_heading', value: 'Edited hero heading' });
+      assert.equal(sr.status, 200, JSON.stringify(sr.data)); assert.equal(sr.data.settings.hero_heading, 'Edited hero heading');
+      sr = await boss.call('/api/site-settings/admin', 'PUT', { key: 'per_kw_price', value: '63000' });
+      assert.equal(sr.status, 200, JSON.stringify(sr.data)); assert.equal(sr.data.settings.per_kw_price, '63000');
+      sr = await anon.call('/api/site-settings'); assert.equal(sr.data.settings.company_name, 'SuryaVayu Solar'); assert.equal(sr.data.settings.per_kw_price, '63000');
+      const auditRows = (await db.query("SELECT * FROM settings_changes WHERE setting_key='site_company_name' ORDER BY id DESC LIMIT 1"))[0];
+      assert.equal(auditRows.length, 1, 'audit row written'); assert.equal(auditRows[0].new_value, 'SuryaVayu Solar');
+      // Validation errors reject bad input without changing settings.
+      assert.equal((await boss.call('/api/site-settings/admin', 'PUT', { key: 'per_kw_price', value: 'not-a-number' })).status, 400);
+      assert.equal((await boss.call('/api/site-settings/admin', 'PUT', { key: 'email', value: 'not-an-email' })).status, 400);
+      assert.equal((await boss.call('/api/site-settings/admin', 'PUT', { key: 'unknown_key', value: 'x' })).status, 400);
+      // Reset restores seeded default.
+      sr = await boss.call('/api/site-settings/admin/reset', 'POST', { key: 'company_name' });
+      assert.equal(sr.status, 200); assert.equal(sr.data.settings.company_name, 'SuryaVayu');
+      await boss.call('/api/site-settings/admin/reset', 'POST', { key: 'hero_heading' });
+      await boss.call('/api/site-settings/admin/reset', 'POST', { key: 'per_kw_price' });
+      // Photo upload stores like private documents and serves publicly through settings URL.
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64');
+      const fd = new FormData(); fd.append('key', 'hero_image'); fd.append('file', new Blob([png], { type: 'image/png' }), 'hero.png');
+      sr = await boss.call('/api/site-settings/admin/photo', 'POST', fd);
+      assert.equal(sr.status, 200, JSON.stringify(sr.data)); assert.match(sr.data.url, /^\/api\/site-settings\/photo\/[a-f0-9-]{36}\.png$/);
+      const photoRes = await nativeFetch(base + sr.data.url); assert.equal(photoRes.status, 200); assert.equal(photoRes.headers.get('content-type'), 'image/png');
+      assert.equal(Buffer.from(await photoRes.arrayBuffer()).equals(png), true, 'uploaded image round trips');
+      assert.equal((await anon.call('/api/site-settings')).data.settings.hero_image, sr.data.url);
+      const badFd = new FormData(); badFd.append('key', 'hero_image'); badFd.append('file', new Blob([Buffer.from('<svg></svg>')], { type: 'image/svg+xml' }), 'bad.svg');
+      assert.equal((await boss.call('/api/site-settings/admin/photo', 'POST', badFd)).status, 400, 'non image rejected');
+      await boss.call('/api/site-settings/admin/reset', 'POST', { key: 'hero_image' });
+      // Admin page and boss guard.
+      assert.equal((await boss.call('/pages/website-settings.html')).status, 200);
+      const staffPage = await salesClient.call('/pages/website-settings.html', 'GET', null, { redirect: 'manual' });
+      assert.equal(staffPage.status, 302, 'staff cannot open website settings page');
+    }
+
     // ── IoT selection UI: click customer shows detail below on the same page ──
     const html = fs.readFileSync(path.join(__dirname, '../public/pages/iot.html'), 'utf8');
     assert.match(html, /id="deviceList"/); assert.match(html, /id="monitorArea"/); assert.match(html, /addEventListener\('click', \(\) => selectDevice\(device\.device_id\)\)/);

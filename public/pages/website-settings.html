@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Website Settings — SuryaVayu</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+<style>
+  :root{--svw-navy:#061a14;--svw-navy2:#0a2b20;--svw-gold:#f5b400;--svw-gold-soft:rgba(245,180,0,.14);--svw-cream:#f6f3ea;--svw-green:#0b8a5a;--svw-green-dark:#076a45;--svw-ink:#10251d;--svw-muted:#6c7b73;--svw-line:#e5e6dc;--svw-card:#fffdf8}
+  body{margin:0;background:var(--svw-cream);color:var(--svw-ink);font-family:'Plus Jakarta Sans',sans-serif}
+  .svw-shell{display:flex;min-height:100vh}
+  .svw-side{width:248px;flex:0 0 248px;background:linear-gradient(180deg,#061a14 0%,#052018 60%,#08271d 100%);color:#c6d7cd;padding:18px 12px 20px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .svw-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:6px 8px 14px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:8px}
+  .svw-brand .logo{width:36px;height:36px;border-radius:50%;background:var(--svw-gold);display:grid;place-items:center;color:#061a14;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem}
+  .svw-brand strong{display:block;font-size:.84rem;line-height:1.1;color:#fff}
+  .svw-brand small{display:block;font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--svw-gold);font-weight:800;margin-top:3px}
+  .svw-side .sec{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:#739184;font-weight:800;padding:12px 10px 5px}
+  .svw-side a{color:#c0d2c8;text-decoration:none;border-radius:9px;padding:8px 10px;font-size:.79rem;font-weight:700;display:flex;align-items:center;gap:9px;border-left:3px solid transparent}
+  .svw-side a i{font-size:.9rem;width:16px;text-align:center}
+  .svw-side a:hover{background:rgba(255,255,255,.06);color:#fff}
+  .svw-side a.active{background:var(--svw-gold-soft);color:var(--svw-gold);border-left-color:var(--svw-gold)}
+  .svw-side .side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding:12px 9px 0;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:#6f8b7f;font-weight:800}
+  .svw-main{flex:1;min-width:0;padding:24px 26px 40px}
+  .svw-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .svw-badge{display:inline-flex;align-items:center;gap:6px;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--svw-green-dark);background:#e9f5ee;border:1px solid #cfe6d7;border-radius:999px;padding:4px 10px;margin-bottom:8px}
+  .svw-top h1{font-family:'Syne',sans-serif;font-weight:800;font-size:1.85rem;letter-spacing:-.03em;color:var(--svw-navy);margin:0 0 4px}
+  .svw-top p{color:var(--svw-muted);font-size:.82rem;margin:0}
+  .svw-btn-green{background:linear-gradient(135deg,#0e9a65,#08724b);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800;font-size:.78rem;display:inline-flex;align-items:center;gap:7px;box-shadow:0 8px 18px rgba(11,138,90,.22)}
+  .svw-btn-green:hover{filter:brightness(1.05);color:#fff}
+  .svw-btn-soft{background:#fff;border:1px solid var(--svw-line);color:#395248;border-radius:9px;padding:6px 10px;font-weight:700;font-size:.72rem;display:inline-flex;align-items:center;gap:5px}
+  .svw-btn-soft:hover{background:#f2f7f3;color:var(--svw-green-dark)}
+  .svw-btn-reset{background:transparent;border:1px solid #e5d6ae;color:#8a6510;border-radius:9px;padding:6px 9px;font-weight:700;font-size:.7rem}
+  .svw-btn-reset:hover{background:#fff6df}
+  .svw-msg{font-size:.78rem;font-weight:700;border-radius:10px;padding:0;margin:0 0 10px;min-height:0}
+  .svw-msg.ok{background:#e7f6ee;border:1px solid #bfe3ce;color:#076a45;padding:8px 12px}
+  .svw-msg.err{background:#fdeceb;border:1px solid #f4c7c2;color:#a12d24;padding:8px 12px}
+  .svw-tabs{display:flex;gap:4px;flex-wrap:wrap;background:#fffdf8;border:1px solid var(--svw-line);border-radius:13px;padding:5px;margin-bottom:16px;box-shadow:0 4px 14px rgba(6,26,20,.03)}
+  .svw-tab{border:0;background:transparent;color:#4c6358;font-weight:800;font-size:.76rem;padding:8px 14px;border-radius:9px;display:inline-flex;align-items:center;gap:6px}
+  .svw-tab:hover{background:#f1f6f2;color:var(--svw-green-dark)}
+  .svw-tab.active{background:linear-gradient(135deg,#0e9a65,#08724b);color:#fff;box-shadow:0 6px 14px rgba(11,138,90,.22)}
+  .svw-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .svw-card{background:var(--svw-card);border:1px solid var(--svw-line);border-radius:15px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(6,26,20,.035)}
+  .svw-card-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+  .svw-card-ico{width:32px;height:32px;border-radius:9px;background:#e8f5ee;color:var(--svw-green-dark);display:grid;place-items:center;flex:0 0 32px;font-size:.95rem}
+  .svw-card h2{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;margin:0;color:var(--svw-navy)}
+  .svw-card .sub{font-size:.7rem;color:var(--svw-muted);margin:2px 0 0}
+  .svw-row{padding:9px 0;border-top:1px dashed #e7e9df}
+  .svw-row:first-child{border-top:0;padding-top:0}
+  .svw-row label{display:block;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#6a7a71;margin-bottom:4px}
+  .svw-input-wrap{display:flex;gap:6px;align-items:center}
+  .svw-row input[type=text],.svw-row input[type=number],.svw-row textarea{width:100%;border:1px solid #dfe5dc;background:#fff;border-radius:9px;padding:8px 10px;font-size:.79rem;color:var(--svw-ink);outline:none}
+  .svw-row textarea{min-height:64px;resize:vertical}
+  .svw-row input:focus,.svw-row textarea:focus{border-color:#5fb48d;box-shadow:0 0 0 3px rgba(11,138,90,.1)}
+  .svw-unit{background:#eef5f0;border:1px solid #d9e6dd;color:#476156;border-radius:8px;padding:7px 8px;font-size:.7rem;font-weight:800;white-space:nowrap}
+  .svw-row-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+  .svw-grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .svw-toggle-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #e7e9df}
+  .svw-toggle-row:first-child{border-top:0;padding-top:0}
+  .svw-toggle-row strong{display:block;font-size:.78rem;color:var(--svw-ink)}
+  .svw-toggle-row small{display:block;font-size:.66rem;color:var(--svw-muted)}
+  .form-check-input:checked{background-color:var(--svw-green);border-color:var(--svw-green)}
+  .svw-photo-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed #e7e9df;flex-wrap:wrap}
+  .svw-photo-row:first-child{border-top:0;padding-top:0}
+  .svw-photo-preview{width:110px;height:70px;border-radius:10px;object-fit:cover;border:1px solid var(--svw-line);background:#eef3ee}
+  .svw-photo-info{flex:1;min-width:170px}
+  .svw-photo-info strong{display:block;font-size:.78rem}
+  .svw-photo-info small{color:var(--svw-muted);font-size:.66rem;display:block;margin-top:2px}
+  .svw-photo-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:7px}
+  .svw-change{padding:8px 0;border-top:1px dashed #e7e9df;font-size:.72rem;color:#486054}
+  .svw-change:first-child{border-top:0;padding-top:0}
+  .svw-change strong{color:var(--svw-ink)}
+  .svw-change small{display:block;color:var(--svw-muted);font-size:.64rem;margin-top:2px}
+  .svw-lang-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed #e7e9df;padding:9px 0}
+  .svw-lang-row:last-child{border-bottom:0}
+  .svw-muted{color:var(--svw-muted);font-size:.74rem}
+  @media(max-width:1100px){.svw-layout{grid-template-columns:1fr}.svw-side-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.svw-side-col .svw-card{margin-bottom:0}}
+  @media(max-width:900px){.svw-shell{flex-direction:column}.svw-side{width:100%;flex:none;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}.svw-brand{border:0;padding:0 8px 0 0;margin:0}.svw-side .sec,.svw-side .side-foot{display:none}.svw-side a{padding:7px 9px}.svw-main{padding:16px 14px 30px}.svw-side-col{grid-template-columns:1fr}}
+  @media(max-width:600px){.svw-grid2{grid-template-columns:1fr}.svw-top h1{font-size:1.45rem}.svw-tabs{overflow-x:auto;flex-wrap:nowrap}.svw-tab{white-space:nowrap}}
+</style>
+</head>
+<body>
+<div class="svw-shell">
+  <aside class="svw-side" aria-label="Admin navigation">
+    <a class="svw-brand" href="admin.html">
+      <span class="logo">H</span>
+      <span><strong>Harnish Nagar</strong><small>Executive / Boss</small></span>
+    </a>
+    <div class="sec">Overview</div>
+    <a href="admin.html"><i class="bi bi-grid-1x2"></i>Executive Overview</a>
+    <div class="sec">Admin</div>
+    <a href="website-settings.html" class="active"><i class="bi bi-gear-fill"></i>Website Settings</a>
+    <a href="subsidy-admin.html"><i class="bi bi-patch-check"></i>Subsidy Applications</a>
+    <a href="access-roles.html"><i class="bi bi-shield-lock"></i>Roles &amp; Access</a>
+    <a href="languages.html"><i class="bi bi-translate"></i>Languages</a>
+    <div class="sec">Customer &amp; Service</div>
+    <a href="admin.html#sec-bookings"><i class="bi bi-calendar2-check"></i>Site Bookings</a>
+    <a href="admin.html#sec-support"><i class="bi bi-headset"></i>Support Tickets</a>
+    <a href="admin.html#sec-profiles"><i class="bi bi-person-vcard"></i>Customer 360</a>
+    <div class="sec">Employee Workspaces</div>
+    <a href="field.html"><i class="bi bi-phone"></i>Field Engineer</a>
+    <a href="sales.html"><i class="bi bi-graph-up-arrow"></i>Sales Executive</a>
+    <a href="technician.html"><i class="bi bi-wrench"></i>Service Technician</a>
+    <a href="operations.html"><i class="bi bi-sliders"></i>Operations Manager</a>
+    <a href="accounting.html"><i class="bi bi-cash-stack"></i>Accountant &amp; Finance</a>
+    <a href="subsidy-manage.html"><i class="bi bi-file-earmark-check"></i>Subsidy Officer</a>
+    <a href="admin.html"><i class="bi bi-box-arrow-left"></i>Back to Admin</a>
+    <div class="side-foot">SuryaVayu Energy OS · v1.3</div>
+  </aside>
+
+  <main class="svw-main">
+    <div class="svw-top">
+      <div>
+        <span class="svw-badge"><i class="bi bi-gear-fill"></i> Admin · Website Settings</span>
+        <h1>Change your website content</h1>
+        <p>Edit the text, prices and photos. Changes go live on the website after you press Save.</p>
+      </div>
+      <button type="button" class="svw-btn-green" id="svwSaveAll"><i class="bi bi-check2-circle"></i> Save changes</button>
+    </div>
+    <div id="svwMsg" class="svw-msg" role="status" aria-live="polite"></div>
+
+    <nav class="svw-tabs" aria-label="Website settings sections">
+      <button type="button" class="svw-tab active" data-tab="text" onclick="svwTab('text')"><i class="bi bi-house-door"></i> Site text</button>
+      <button type="button" class="svw-tab" data-tab="prices" onclick="svwTab('prices')"><i class="bi bi-tag"></i> Prices</button>
+      <button type="button" class="svw-tab" data-tab="photos" onclick="svwTab('photos')"><i class="bi bi-image"></i> Photos</button>
+      <button type="button" class="svw-tab" data-tab="languages" onclick="svwTab('languages')"><i class="bi bi-translate"></i> Languages</button>
+    </nav>
+
+    <div class="svw-layout">
+      <div class="svw-main-col">
+        <section id="svwTab-text" class="svw-tab-panel">
+          <div class="svw-card">
+            <div class="svw-card-head"><span class="svw-card-ico"><i class="bi bi-house-heart"></i></span><div><h2>Home page &amp; company</h2><p class="sub">Top section and brand text that customers see first.</p></div></div>
+            <div id="svwHomeRows"><div class="svw-muted">Loading settings...</div></div>
+          </div>
+          <div class="svw-card">
+            <div class="svw-card-head"><span class="svw-card-ico"><i class="bi bi-telephone"></i></span><div><h2>Contact &amp; footer</h2><p class="sub">Shown in the top bar, contact page and footer.</p></div></div>
+            <div id="svwContactRows"></div>
+          </div>
+          <div class="svw-card">
+            <div class="svw-card-head"><span class="svw-card-ico"><i class="bi bi-file-text"></i></span><div><h2>Page descriptions</h2><p class="sub">Short line shown at the top of each public page.</p></div></div>
+            <div id="svwPageRows"></div>
+          </div>
+        </section>
+
+        <section id="svwTab-prices" class="svw-tab-panel" hidden>
+          <div class="svw-card">
+            <div class="svw-card-head"><span class="svw-card-ico"><i class="bi bi-box-seam"></i></span><div><h2>Packages &amp; prices</h2><p class="sub">Shown on the home page, calculator, EMI page and service page. Subsidy rates are set on the Subsidy Applications page.</p></div></div>
+            <div id="svwPriceRows"><div class="svw-muted">Loading settings...</div></div>
+          </div>
+        </section>
+
+        <section id="svwTab-photos" class="svw-tab-panel" hidden>
+          <div class="svw-card">
+            <div class="svw-card-head"><span class="svw-card-ico"><i class="bi bi-images"></i></span><div><h2>Website photos</h2><p class="sub">Upload a JPG, PNG or WebP image up to 5 MB. Remove resets the photo to the built-in default.</p></div></div>
+            <div id="svwPhotoRows"><div class="svw-muted">Loading settings...</div></div>
+          </div>
+        </section>
+
+        <section id="svwTab-languages" class="svw-tab-panel" hidden>
+          <div class="svw-card">
+            <div class="svw-card-head"><span class="svw-card-ico"><i class="bi bi-translate"></i></span><div><h2>Website languages</h2><p class="sub">Turn language options on or off and add a new language. English is always on. For translated words, open <a href="languages.html">Languages</a>.</p></div></div>
+            <div id="svwLangList"><div class="svw-muted">Loading languages...</div></div>
+          </div>
+          <div class="svw-card">
+            <div class="svw-card-head"><span class="svw-card-ico"><i class="bi bi-plus-lg"></i></span><div><h2>Add a language</h2><p class="sub">New languages can be turned on here or on the Languages page.</p></div></div>
+            <form id="svwLangForm" onsubmit="event.preventDefault();svwAddLang();">
+              <div class="row g-2">
+                <div class="col-md-5"><label class="svw-row d-block" for="svwLangName"><span class="d-block mb-1">Name</span><input id="svwLangName" type="text" placeholder="e.g. Marathi" maxlength="80" required/></label></div>
+                <div class="col-md-3"><label class="svw-row d-block" for="svwLangCode"><span class="d-block mb-1">Short code</span><input id="svwLangCode" type="text" placeholder="mr" maxlength="8" required/></label></div>
+                <div class="col-md-4"><label class="svw-row d-block" for="svwLangShow"><span class="d-block mb-1">Show on website</span><select id="svwLangShow" class="form-select form-select-sm"><option value="yes">Yes</option><option value="no">No</option></select></label></div>
+              </div>
+              <button class="svw-btn-green mt-2" type="submit"><i class="bi bi-plus-lg"></i> Add language</button>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <aside class="svw-side-col">
+        <div class="svw-card">
+          <div class="svw-card-head"><span class="svw-card-ico"><i class="bi bi-toggles"></i></span><div><h2>Show on website</h2><p class="sub">Turn a section on or off.</p></div></div>
+          <div id="svwToggleRows"><div class="svw-muted">Loading...</div></div>
+        </div>
+        <div class="svw-card">
+          <div class="svw-card-head"><span class="svw-card-ico"><i class="bi bi-clock-history"></i></span><div><h2>Last changes</h2><p class="sub">Who changed what and when.</p></div></div>
+          <div id="svwLastChanges"><div class="svw-muted">Loading...</div></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
+<script>
+let SVW = { settings: {}, rows: [], defaults: {}, lastChanges: [], languages: [] };
+const SVW_HOME = ['company_name','tagline','hero_heading','hero_subline','hero_cta'];
+const SVW_CONTACT = ['phone','email','address','office_hours','footer_text'];
+const SVW_PAGES = ['page_home_description','page_calculator_description','page_subsidy_description','page_service_description','page_booking_description','page_support_description','page_emi_description'];
+function svwMsg(text, ok) { const el = document.getElementById('svwMsg'); el.className = 'svw-msg ' + (ok ? 'ok' : 'err'); el.textContent = text || ''; if (!text) el.className = 'svw-msg'; }
+function svwRow(key) { return SVW.rows.find(r => r.key === key) || null; }
+function svwInputHtml(row) {
+  const attrs = 'id="svw_' + escapeHtml(row.key) + '" data-svw-key="' + escapeHtml(row.key) + '"';
+  let field;
+  if (row.key === 'footer_text' || row.key.startsWith('page_')) field = '<textarea ' + attrs + ' maxlength="' + (row.max || 500) + '">' + escapeHtml(row.value) + '</textarea>';
+  else if (row.type === 'number') field = '<input type="number" ' + attrs + ' value="' + escapeHtml(row.value) + '" min="' + row.min + '" max="' + row.max + '" step="any"/>';
+  else field = '<input type="text" ' + attrs + ' value="' + escapeHtml(row.value) + '" maxlength="' + (row.max || 500) + '"/>';
+  return '<div class="svw-row" data-svw-row="' + escapeHtml(row.key) + '"><label for="svw_' + escapeHtml(row.key) + '">' + escapeHtml(row.label) + (row.unit ? ' (' + escapeHtml(row.unit) + ')' : '') + '</label><div class="svw-input-wrap">' + field + (row.unit ? '<span class="svw-unit">' + escapeHtml(row.unit) + '</span>' : '') + '</div><div class="svw-row-actions"><button type="button" class="svw-btn-reset" onclick="svwReset(\'' + escapeHtml(row.key) + '\')">Reset to default</button><button type="button" class="svw-btn-soft" onclick="svwSaveRow(\'' + escapeHtml(row.key) + '\')"><i class="bi bi-check2"></i>Save</button></div></div>';
+}
+function svwRenderText() {
+  const render = keys => keys.map(k => { const row = svwRow(k); return row ? svwInputHtml(row) : ''; }).join('');
+  document.getElementById('svwHomeRows').innerHTML = '<div class="svw-grid2">' + render(SVW_HOME) + '</div>';
+  document.getElementById('svwContactRows').innerHTML = render(SVW_CONTACT);
+  document.getElementById('svwPageRows').innerHTML = render(SVW_PAGES);
+  const priceKeys = SVW.rows.filter(r => r.group === 'Prices').map(r => r.key);
+  document.getElementById('svwPriceRows').innerHTML = priceKeys.map(k => svwInputHtml(svwRow(k))).join('');
+  const toggles = SVW.rows.filter(r => r.type === 'boolean');
+  document.getElementById('svwToggleRows').innerHTML = toggles.map(r => '<div class="svw-toggle-row"><div><strong>' + escapeHtml(r.label) + '</strong><small>' + (r.key === 'show_language_selector' ? 'Language dropdown and footer links' : 'Show this section on the public home page') + '</small></div><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="svw_' + escapeHtml(r.key) + '" data-svw-toggle="' + escapeHtml(r.key) + '" ' + (r.value === '1' ? 'checked' : '') + ' onchange="svwToggle(this)"/></div></div>').join('');
+}
+function svwRenderPhotos() {
+  const keys = SVW.rows.filter(r => r.type === 'image');
+  document.getElementById('svwPhotoRows').innerHTML = keys.map(r => '<div class="svw-photo-row"><img class="svw-photo-preview" data-svw-preview="' + escapeHtml(r.key) + '" src="' + escapeHtml(r.value) + '" alt="' + escapeHtml(r.label) + '"/><div class="svw-photo-info"><strong>' + escapeHtml(r.label) + '</strong><small>JPG or PNG or WebP · up to 5 MB</small><div class="svw-photo-btns"><input type="file" accept="image/jpeg,image/png,image/webp" id="svw_file_' + escapeHtml(r.key) + '" data-svw-file="' + escapeHtml(r.key) + '" class="form-control form-control-sm" style="max-width:220px"/><button type="button" class="svw-btn-soft" onclick="svwUpload(\'' + escapeHtml(r.key) + '\')"><i class="bi bi-upload"></i>Replace</button><button type="button" class="svw-btn-reset" onclick="svwReset(\'' + escapeHtml(r.key) + '\')">Remove</button></div></div></div>').join('');
+}
+function svwRenderChanges() {
+  const host = document.getElementById('svwLastChanges');
+  if (!SVW.lastChanges || !SVW.lastChanges.length) { host.innerHTML = '<div class="svw-muted">No changes saved yet.</div>'; return; }
+  host.innerHTML = SVW.lastChanges.map(c => {
+    const val = c.newValue !== null && c.newValue !== undefined ? c.newValue : '';
+    const shown = val.startsWith('/api/site-settings/photo/') ? 'photo uploaded' : val;
+    return '<div class="svw-change"><strong>' + escapeHtml(c.changedBy || 'Admin') + '</strong> changed ' + escapeHtml(c.label) + ' to <strong>' + escapeHtml(String(shown).slice(0, 80)) + '</strong><small>' + escapeHtml(String(c.changedAt || '')) + '</small></div>';
+  }).join('');
+}
+function svwRenderLanguages() {
+  const list = SVW.languages || [];
+  const host = document.getElementById('svwLangList');
+  if (!list.length) { host.innerHTML = '<div class="svw-muted">No languages found.</div>'; return; }
+  host.innerHTML = list.map(l => '<div class="svw-lang-row"><div><strong>' + escapeHtml(l.name) + '</strong> <span class="badge bg-light text-dark border">' + escapeHtml(l.code) + '</span> ' + (l.is_default ? '<span class="demo-tag">Default</span>' : '') + '<div class="small text-muted">' + Object.keys(l.words || {}).length + ' translated words · ' + (l.enabled ? 'Shown on website' : 'Hidden') + '</div></div><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" ' + (l.enabled ? 'checked' : '') + ' ' + (l.code === 'en' ? 'disabled' : '') + ' onchange="svwToggleLang(\'' + escapeHtml(l.code) + '\',this.checked)"/></div></div>').join('');
+}
+function svwMergeState(payload) {
+  SVW.settings = payload.settings || SVW.settings;
+  SVW.rows = payload.rows || SVW.rows;
+  SVW.defaults = payload.defaults || SVW.defaults;
+  SVW.lastChanges = payload.lastChanges || SVW.lastChanges;
+}
+function svwApplySettings(payload) {
+  svwMergeState(payload);
+  svwRenderText(); svwRenderPhotos(); svwRenderChanges();
+}
+function svwRefreshRow(key) {
+  const row = svwRow(key); if (!row) return;
+  const el = document.querySelector('[data-svw-key="' + key + '"]'); if (el) el.value = row.value;
+  const img = document.querySelector('[data-svw-preview="' + key + '"]'); if (img) img.src = row.value;
+  const tog = document.querySelector('[data-svw-toggle="' + key + '"]'); if (tog) tog.checked = row.value === '1';
+}
+async function svwLoad() {
+  try {
+    const [settings, langs] = await Promise.all([
+      api('/api/site-settings/admin'),
+      api('/api/platform/admin/languages').catch(() => ({ languages: [] }))
+    ]);
+    SVW.languages = langs.languages || [];
+    svwApplySettings(settings);
+    svwRenderLanguages();
+  } catch (e) { svwMsg(e.message || 'Could not load website settings', false); }
+}
+function svwTab(name) {
+  document.querySelectorAll('.svw-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.svw-tab-panel').forEach(p => { p.hidden = p.id !== 'svwTab-' + name; });
+}
+function svwRowValue(key) { const el = document.querySelector('[data-svw-key="' + key + '"]'); return el ? el.value.trim() : ''; }
+async function svwSaveRow(key) {
+  const value = svwRowValue(key);
+  const btn = document.querySelector('[data-svw-row="' + key + '"] .svw-btn-soft');
+  if (btn) btn.disabled = true;
+  try {
+    const d = await api('/api/site-settings/admin', 'PUT', { key, value });
+    svwMergeState(d); svwRefreshRow(key);
+    const fresh = await api('/api/site-settings/admin');
+    svwMergeState(fresh); svwRefreshRow(key); svwRenderChanges();
+    svwMsg(d.message || 'Setting saved', true);
+  } catch (e) { svwMsg(e.message || 'Could not save setting', false); }
+  finally { if (btn) btn.disabled = false; }
+}
+async function svwSaveAll() {
+  const changes = {};
+  document.querySelectorAll('[data-svw-key]').forEach(el => {
+    const key = el.dataset.svwKey, value = el.value.trim();
+    if (String(SVW.settings[key] ?? '') !== value) changes[key] = value;
+  });
+  if (!Object.keys(changes).length) { svwMsg('No changes to save.', true); return; }
+  const btn = document.getElementById('svwSaveAll'); btn.disabled = true;
+  try {
+    let d = null;
+    for (const key of Object.keys(changes)) d = await api('/api/site-settings/admin', 'PUT', { key, value: changes[key] });
+    svwApplySettings(d);
+    const fresh = await api('/api/site-settings/admin');
+    svwApplySettings(fresh);
+    svwMsg('Website settings saved', true);
+  } catch (e) { svwMsg(e.message || 'Could not save changes', false); }
+  finally { btn.disabled = false; }
+}
+async function svwReset(key) {
+  try {
+    const d = await api('/api/site-settings/admin/reset', 'POST', { key });
+    svwMergeState(d); svwRefreshRow(key);
+    const fresh = await api('/api/site-settings/admin');
+    svwMergeState(fresh); svwRefreshRow(key); svwRenderChanges();
+    const fileInput = document.querySelector('[data-svw-file="' + key + '"]'); if (fileInput) fileInput.value = '';
+    svwMsg(d.message || 'Reset to default', true);
+  } catch (e) { svwMsg(e.message || 'Could not reset setting', false); }
+}
+async function svwToggle(el) {
+  const key = el.dataset.svwToggle;
+  try {
+    const d = await api('/api/site-settings/admin', 'PUT', { key, value: el.checked ? '1' : '0' });
+    svwMergeState(d); svwRefreshRow(key);
+    const fresh = await api('/api/site-settings/admin');
+    svwMergeState(fresh); svwRefreshRow(key); svwRenderChanges();
+    svwMsg('Website section updated', true);
+  } catch (e) { el.checked = !el.checked; svwMsg(e.message || 'Could not save switch', false); }
+}
+async function svwUpload(key) {
+  const fileInput = document.querySelector('[data-svw-file="' + key + '"]');
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) { svwMsg('Choose an image file first.', false); return; }
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { svwMsg('Only JPG, PNG or WebP images are accepted.', false); return; }
+  if (file.size > 5 * 1024 * 1024) { svwMsg('Image must be 5 MB or smaller.', false); return; }
+  try {
+    const fd = new FormData(); fd.append('key', key); fd.append('file', file);
+    const res = await fetch('/api/site-settings/admin/photo', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': await getCsrfToken() }, body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 403 && data.code === 'CSRF_INVALID') csrfToken = null;
+    if (!res.ok) throw new Error(data.error || 'Could not upload the image');
+    svwMergeState(data); svwRefreshRow(key);
+    if (fileInput) fileInput.value = '';
+    const fresh = await api('/api/site-settings/admin');
+    svwMergeState(fresh); svwRefreshRow(key); svwRenderChanges();
+    svwMsg(data.message || 'Photo saved', true);
+  } catch (e) { svwMsg(e.message || 'Could not upload the image', false); }
+}
+async function svwToggleLang(code, enabled) {
+  try {
+    const d = await api('/api/platform/admin/languages/' + code, 'PUT', { enabled });
+    SVW.languages = d.languages || SVW.languages;
+    svwRenderLanguages(); svwMsg(d.message || 'Language saved', true);
+  } catch (e) { svwRenderLanguages(); svwMsg(e.message || 'Could not update language', false); }
+}
+async function svwAddLang() {
+  try {
+    const body = { name: document.getElementById('svwLangName').value.trim(), code: document.getElementById('svwLangCode').value.trim().toLowerCase(), enabled: document.getElementById('svwLangShow').value === 'yes' };
+    const d = await api('/api/platform/admin/languages', 'POST', body);
+    SVW.languages = d.languages || [];
+    svwRenderLanguages(); document.getElementById('svwLangForm').reset();
+    svwMsg(d.message || 'Language added', true);
+  } catch (e) { svwMsg(e.message || 'Could not add language', false); }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('svwSaveAll').addEventListener('click', svwSaveAll);
+  loadCurrentUser().then(() => svwLoad());
+});
+</script>
+</body>
+</html>

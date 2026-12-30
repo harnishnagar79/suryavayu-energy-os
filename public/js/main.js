@@ -5,6 +5,73 @@
 // ============================================
 
 function escapeHtml(value) {return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let SITE_SETTINGS = null;
+function svSite(key, fallback = '') {
+  return SITE_SETTINGS && SITE_SETTINGS[key] !== undefined && SITE_SETTINGS[key] !== null ? String(SITE_SETTINGS[key]) : fallback;
+}
+function svSiteNumber(key, fallback) {
+  const n = Number(SITE_SETTINGS && SITE_SETTINGS[key]);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+function svMoney(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? '₹' + Math.round(n).toLocaleString('en-IN') : '₹0';
+}
+function svTelHref(phone) {
+  const digits = String(phone || '').replace(/[^0-9+]/g, '');
+  return 'tel:' + (digits || '+919484855042');
+}
+function applySiteSettings() {
+  const s = SITE_SETTINGS;
+  if (!s) return;
+  document.querySelectorAll('[data-site-text]').forEach(el => {
+    const v = s[el.dataset.siteText];
+    if (v !== undefined && v !== '') el.textContent = v;
+  });
+  document.querySelectorAll('[data-site-price]').forEach(el => {
+    const v = s[el.dataset.sitePrice];
+    if (v !== undefined && v !== '') el.textContent = svMoney(v);
+  });
+  document.querySelectorAll('[data-site-option-price]').forEach(el => {
+    const v = s[el.dataset.siteOptionPrice];
+    if (v !== undefined && v !== '') el.textContent = (el.dataset.siteOptionPrefix || '') + svMoney(v) + (el.dataset.siteOptionSuffix || '');
+  });
+  document.querySelectorAll('[data-site-photo]').forEach(el => {
+    const v = s[el.dataset.sitePhoto];
+    if (v) el.src = v;
+  });
+  const heroBg = document.querySelector('.sv-hero-bg');
+  if (heroBg && s.hero_image) heroBg.style.backgroundImage = 'url("' + String(s.hero_image).replace(/[\"()]/g, '') + '")';
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta && s.page_home_description && !isSubpage()) meta.setAttribute('content', s.page_home_description);
+  const toggle = (id, key) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = s[key] === '0' ? 'none' : '';
+  };
+  toggle('packages', 'show_packages');
+  toggle('monitoring', 'show_monitoring');
+  toggle('free-audit', 'show_audit_form');
+  const showLang = s.show_language_selector !== '0';
+  document.querySelectorAll('.sv-lang-select, .sv-lang').forEach(el => { el.style.display = showLang ? '' : 'none'; });
+  document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+    const href = svTelHref(s.phone);
+    a.setAttribute('href', href);
+    if (a.hasAttribute('data-site-phone')) a.textContent = s.phone || '';
+  });
+  document.querySelectorAll('a[href^="mailto:"]').forEach(a => { if (s.email) a.setAttribute('href', 'mailto:' + s.email); });
+  document.querySelectorAll('a[data-site-whatsapp]').forEach(a => { if (s.phone) a.setAttribute('href', 'https://wa.me/' + String(s.phone).replace(/[^0-9]/g, '')); });
+  document.dispatchEvent(new CustomEvent('site-settings-ready', { detail: s }));
+}
+async function loadSiteSettings() {
+  try {
+    const res = await fetch('/api/site-settings', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || !data.settings || typeof data.settings !== 'object') return null;
+    SITE_SETTINGS = data.settings;
+    return SITE_SETTINGS;
+  } catch (_) { return null; }
+}
 let csrfToken = null, csrfPromise = null;
 async function getCsrfToken() {
   if(csrfToken)return csrfToken;
@@ -190,7 +257,11 @@ function renderPublicFooter() {
   const mount = document.getElementById('footerMount');
   if (!mount) return;
   const base = isSubpage() ? '../' : '';
-  mount.innerHTML = `<footer class="sv3-footer"><div class="container"><div class="d-flex flex-wrap justify-content-between gap-3 pb-3" style="border-bottom:1px solid rgba(255,255,255,.12)"><div><a href="${base}index.html" class="sv3-brand text-white">${SV_LOGO_SVG(30)}<span>SURYAVAYU</span></a><p class="small mb-0 mt-2" style="max-width:560px;color:#9fb7aa">Rooftop solar for Gujarat homes. Illustrative stock imagery does not show completed SuryaVayu work or verified hardware. Service area and warranty terms require confirmation.</p></div><div class="d-flex flex-wrap gap-3 small"><a href="${base}index.html">Home</a><a href="${base}pages/calculator.html">Calculator</a><a href="${base}pages/subsidy.html">Subsidy</a><a href="${base}pages/booking.html">Book Visit</a><a href="${base}pages/emi.html">EMI/Pay</a><a href="${base}pages/service.html">Service</a><a href="${base}pages/support.html">Support</a></div></div><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 small" style="color:#8fa69a"><span>&copy; 2026 SuryaVayu &middot; All Rights Reserved.</span><span>Ahmedabad &middot; Gujarat &middot; India</span><div class="sv-lang" aria-label="Language"></div></div></div></footer>`;
+  const company = escapeHtml(svSite('company_name', 'SuryaVayu'));
+  const footerText = escapeHtml(svSite('footer_text', 'Rooftop solar for Gujarat homes. Illustrative stock imagery does not show completed SuryaVayu work or verified hardware. Service area and warranty terms require confirmation.'));
+  const address = escapeHtml(svSite('address', 'Ahmedabad, Gujarat'));
+  const langHtml = svSite('show_language_selector', '1') === '0' ? '' : '<div class="sv-lang" aria-label="Language"></div>';
+  mount.innerHTML = `<footer class="sv3-footer"><div class="container"><div class="d-flex flex-wrap justify-content-between gap-3 pb-3" style="border-bottom:1px solid rgba(255,255,255,.12)"><div><a href="${base}index.html" class="sv3-brand text-white">${SV_LOGO_SVG(30)}<span>${company.toUpperCase()}</span></a><p class="small mb-0 mt-2" style="max-width:560px;color:#9fb7aa">${footerText}</p></div><div class="d-flex flex-wrap gap-3 small"><a href="${base}index.html">Home</a><a href="${base}pages/calculator.html">Calculator</a><a href="${base}pages/subsidy.html">Subsidy</a><a href="${base}pages/booking.html">Book Visit</a><a href="${base}pages/emi.html">EMI/Pay</a><a href="${base}pages/service.html">Service</a><a href="${base}pages/support.html">Support</a></div></div><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 small" style="color:#8fa69a"><span>&copy; 2026 ${company} &middot; All Rights Reserved.</span><span>${address}</span>${langHtml}</div></div></footer>`;
   applyFooterLanguages();
 }
 function renderNavbar() {
@@ -209,11 +280,11 @@ function renderNavbar() {
   }).join('');
   mount.innerHTML = `
     <div class="sv3-top"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <div class="d-flex flex-wrap align-items-center gap-3"><a href="tel:+919484855042"><i class="bi bi-telephone-fill"></i>+91 94848 55042</a><a href="mailto:office@suryavayu.com"><i class="bi bi-envelope-fill"></i>office@suryavayu.com</a></div>
-      <div class="d-flex flex-wrap align-items-center gap-3"><span><i class="bi bi-geo-alt-fill"></i>Ahmedabad, Gujarat</span><span><i class="bi bi-clock-fill"></i>Mon to Sat 9 AM to 7 PM</span></div>
+      <div class="d-flex flex-wrap align-items-center gap-3"><a href="${svTelHref(svSite('phone', '+91 94848 55042'))}"><i class="bi bi-telephone-fill"></i>${escapeHtml(svSite('phone', '+91 94848 55042'))}</a><a href="mailto:${escapeHtml(svSite('email', 'office@suryavayu.com'))}"><i class="bi bi-envelope-fill"></i>${escapeHtml(svSite('email', 'office@suryavayu.com'))}</a></div>
+      <div class="d-flex flex-wrap align-items-center gap-3"><span><i class="bi bi-geo-alt-fill"></i>${escapeHtml(svSite('address', 'Ahmedabad, Gujarat'))}</span><span><i class="bi bi-clock-fill"></i>${escapeHtml(svSite('office_hours', 'Mon to Sat 9 AM to 7 PM'))}</span></div>
     </div></div>
     <header class="sv3-header"><nav class="container sv3-nav" aria-label="Main navigation">
-      <a class="sv3-brand" href="${base}index.html" aria-label="SuryaVayu home">${SV_LOGO_SVG(38)}<span>SURYAVAYU</span></a>
+      <a class="sv3-brand" href="${base}index.html" aria-label="${escapeHtml(svSite('company_name', 'SuryaVayu'))} home">${SV_LOGO_SVG(38)}<span>${escapeHtml(svSite('company_name', 'SuryaVayu').toUpperCase())}</span></a>
       <button class="sv3-toggle d-lg-none" type="button" aria-label="Open menu" onclick="document.getElementById('sv3Menu').classList.toggle('open')"><i class="bi bi-list"></i></button>
       <div class="sv3-menu" id="sv3Menu">
         <div class="sv3-links">${linksHtml}</div>
@@ -594,6 +665,9 @@ window.addEventListener('DOMContentLoaded', () => {
   document.documentElement.classList.add('js-ready');
   renderNavbar();
   renderPublicFooter();
+  loadSiteSettings().then(settings => {
+    if (settings) { applySiteSettings(); renderNavbar(); renderPublicFooter(); }
+  });
   loadPlatformLanguages().then(() => { renderNavbar(); renderPublicFooter(); });
   loadCurrentUser().then(()=>{
     if(document.getElementById('iotPower')||document.getElementById('flowSolarVal'))initRealtimeIotStream();

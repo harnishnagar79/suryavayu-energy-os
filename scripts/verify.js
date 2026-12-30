@@ -21,6 +21,7 @@ const requiredPages = [
   'public/pages/subsidy.html',
   'public/pages/support.html',
   'public/pages/technician.html',
+  'public/pages/website-settings.html',
 ];
 
 function read(relativePath) {

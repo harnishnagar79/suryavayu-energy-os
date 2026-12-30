@@ -82,3 +82,19 @@ test('Customer 360 v2: two-panel list, filters, real detail stats and tabs',asyn
     assert.ok(d.getElementById('c360ExistingActions').textContent.includes('Add Property'));
   }finally{dom.window.close();}
 });
+
+test('Website Settings admin page and public settings hooks are wired', () => {
+  const admin = fs.readFileSync('public/pages/admin.html', 'utf8');
+  assert.match(admin, /class="nav-link text-start boss-only" href="website-settings\.html"/);
+  const page = fs.readFileSync('public/pages/website-settings.html', 'utf8');
+  for (const id of ['svwTab-text','svwTab-prices','svwTab-photos','svwTab-languages','svwSaveAll','svwPhotoRows','svwToggleRows','svwLastChanges']) {
+    assert.ok(page.includes('id="' + id + '"'), 'missing website settings element ' + id);
+  }
+  assert.match(page, /Reset to default/); assert.match(page, /svwUpload/); assert.match(page, /svwToggleLang/);
+  assert.match(page, /\/api\/site-settings\/admin/);
+  const index = fs.readFileSync('public/index.html', 'utf8');
+  assert.match(index, /data-site-text="hero_heading"/); assert.match(index, /data-site-price="package_2_price"/);
+  assert.match(index, /data-site-photo="installation_photo_1"/);
+  const main = fs.readFileSync('public/js/main.js', 'utf8');
+  assert.match(main, /loadSiteSettings/); assert.match(main, /\/api\/site-settings/);
+});
