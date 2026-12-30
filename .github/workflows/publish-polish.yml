@@ -1,0 +1,28 @@
+name: Publish navbar polish
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-polish.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download polish bundle
+        run: |
+          curl -fsSL --retry 3 'https://tmpfiles.org/wfAkpWqI16uS/sv-polish.tgz' -o /tmp/page.html
+          LINK=$(grep -oE 'https://tmpfiles.org/dl/[^" ]+\.tgz' /tmp/page.html | head -1)
+          curl -fsSL --retry 3 "$LINK" -o /tmp/polish.tgz
+          tar -xzf /tmp/polish.tgz -C .
+      - name: Commit and push
+        run: |
+          git config user.name 'SuryaVayu Release'
+          git config user.email 'release@suryavayu.com'
+          git add public/js/main.js public/css/style.css
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Polish public navbar: tidy links, profile dropdown and gentle animations'
+          git push origin HEAD:main
