@@ -304,19 +304,28 @@
 <div class="d-flex" style="padding-top:62px;min-height:100vh">
 
   <!-- DESKTOP SIDEBAR -->
-  <aside class="admin-sidebar d-none d-lg-flex">
-    <div class="px-4 pb-3 mb-2" style="border-bottom:1px solid rgba(255,255,255,0.08)">
-      <div class="text-white-50 small text-uppercase fw-bold" style="font-size:0.68rem;letter-spacing:1.5px">Clean-Tech Control</div>
-      <div class="text-white fw-bold mt-1" id="sideRoleLabel">Loading profile...</div>
+  <aside class="admin-sidebar d-none d-lg-flex" aria-label="Admin navigation">
+    <div class="side-profile">
+      <div class="side-avatar" id="sideAvatar" aria-hidden="true">H</div>
+      <div class="side-profile-text">
+        <div class="side-name" id="sideProfileName">SuryaVayu User</div>
+        <div class="side-role" id="sideRoleLabel">Loading profile...</div>
+      </div>
     </div>
 
-    <nav class="nav flex-column mt-2">
+    <nav class="nav flex-column side-nav">
+      <div class="side-group">Overview</div>
       <button class="nav-link active text-start" onclick="showSec('overview',this)">
         <i class="bi bi-grid-1x2-fill"></i><span>Executive Overview</span>
       </button>
       <button class="nav-link text-start" id="navWork" onclick="showSec('work',this)">
         <i class="bi bi-journal-text"></i><span>My Work Entries</span>
       </button>
+      <button class="nav-link text-start" onclick="showSec('tasks',this)">
+        <i class="bi bi-list-task"></i><span>Operational Tasks</span>
+      </button>
+
+      <div class="side-group">Customers &amp; Service</div>
       <button class="nav-link text-start" onclick="showSec('bookings',this)">
         <i class="bi bi-calendar-check-fill"></i><span>Site Bookings</span>
       </button>
@@ -326,14 +335,8 @@
       <button class="nav-link text-start" onclick="showSec('svcreq',this)">
         <i class="bi bi-tools"></i><span>Service Tickets</span>
       </button>
-      <a class="nav-link text-start" href="iot.html">
-        <i class="bi bi-sun-fill"></i><span>Solar Telemetry / IoT Solar Monitor</span>
-      </a>
       <button class="nav-link text-start boss-only" onclick="showSec('leads',this)">
         <i class="bi bi-clipboard2-data-fill"></i><span>Free Audit Leads</span>
-      </button>
-      <button class="nav-link text-start boss-only" onclick="showSec('employees',this)">
-        <i class="bi bi-people-fill"></i><span>Field Engineers</span>
       </button>
       <button class="nav-link text-start boss-only" onclick="showSec('customers',this)">
         <i class="bi bi-person-lines-fill"></i><span>Customer Database</span>
@@ -341,41 +344,63 @@
       <button class="nav-link text-start boss-only" onclick="showSec('profiles',this)">
         <i class="bi bi-person-badge-fill"></i><span>Customer 360</span>
       </button>
-      <button class="nav-link text-start boss-only" onclick="showSec('salary',this)">
-        <i class="bi bi-cash-stack"></i><span>Payroll &amp; Salary</span>
-      </button>
-      <button class="nav-link text-start" onclick="showSec('tasks',this)">
-        <i class="bi bi-list-task"></i><span>Operational Tasks</span>
+
+      <div class="side-group">Sales &amp; Field</div>
+      <button class="nav-link text-start" onclick="showSec('crm',this)">
+        <i class="bi bi-bar-chart-steps"></i><span>Sales CRM</span>
       </button>
       <button class="nav-link text-start boss-only" onclick="showSec('fieldops',this)">
         <i class="bi bi-geo-alt-fill"></i><span>Field Visits &amp; Expenses</span>
       </button>
-      <button class="nav-link text-start" onclick="showSec('crm',this)">
-        <i class="bi bi-bar-chart-steps"></i><span>Sales CRM</span>
+      <a class="nav-link text-start" href="iot.html">
+        <i class="bi bi-sun-fill"></i><span>Solar Telemetry</span>
+      </a>
+
+      <div class="side-group">Team &amp; Finance</div>
+      <button class="nav-link text-start boss-only" onclick="showSec('employees',this)">
+        <i class="bi bi-people-fill"></i><span>Field Engineers</span>
+      </button>
+      <button class="nav-link text-start boss-only" onclick="showSec('salary',this)">
+        <i class="bi bi-cash-stack"></i><span>Payroll &amp; Salary</span>
       </button>
 
-      <div class="mt-3 pt-2 px-3 border-top border-secondary border-opacity-25">
-        <div class="text-white-50 small fw-bold text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:1px">Employee Workspaces</div>
-        <a class="nav-link py-1 px-2 small" href="field.html" target="_blank"><i class="bi bi-phone me-1 text-success"></i>Field Engineer</a>
-        <a class="nav-link py-1 px-2 small" href="sales.html" target="_blank"><i class="bi bi-graph-up-arrow me-1 text-primary"></i>Sales Executive</a>
-        <a class="nav-link py-1 px-2 small" href="technician.html" target="_blank"><i class="bi bi-wrench me-1 text-info"></i>Service Technician</a>
-        <a class="nav-link py-1 px-2 small" href="operations.html" target="_blank"><i class="bi bi-sliders me-1 text-warning"></i>Operations Manager</a>
-        <a class="nav-link py-1 px-2 small" href="accounting.html" target="_blank"><i class="bi bi-cash me-1 text-emerald" style="color:#10B981"></i>Accountant &amp; Finance</a>
-      </div>
+      <div class="side-group">Admin</div>
+      <a class="nav-link text-start" href="subsidy-admin.html">
+        <i class="bi bi-patch-check"></i><span>Subsidy Applications</span>
+      </a>
+      <a class="nav-link text-start" href="access-roles.html">
+        <i class="bi bi-shield-lock"></i><span>Roles &amp; Access</span>
+      </a>
+      <a class="nav-link text-start" href="languages.html">
+        <i class="bi bi-translate"></i><span>Languages</span>
+      </a>
+
+      <div class="side-group">Employee Workspaces</div>
+      <a class="nav-link text-start" href="field.html" target="_blank">
+        <i class="bi bi-phone"></i><span>Field Engineer</span>
+      </a>
+      <a class="nav-link text-start" href="sales.html" target="_blank">
+        <i class="bi bi-graph-up-arrow"></i><span>Sales Executive</span>
+      </a>
+      <a class="nav-link text-start" href="technician.html" target="_blank">
+        <i class="bi bi-wrench"></i><span>Service Technician</span>
+      </a>
+      <a class="nav-link text-start" href="operations.html" target="_blank">
+        <i class="bi bi-sliders"></i><span>Operations Manager</span>
+      </a>
+      <a class="nav-link text-start" href="accounting.html" target="_blank">
+        <i class="bi bi-cash"></i><span>Accountant &amp; Finance</span>
+      </a>
+      <a class="nav-link text-start" href="subsidy-manage.html" target="_blank">
+        <i class="bi bi-file-earmark-check"></i><span>Subsidy Officer</span>
+      </a>
     </nav>
-    <div class="px-3 pb-2" id="adminLinksV3" style="border-top:1px solid rgba(255,255,255,.08);padding-top:10px">
-      <div class="text-white-50 small fw-bold text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:1px">Admin</div>
-      <a class="nav-link py-1 px-2 small" href="access-roles.html"><i class="bi bi-shield-lock me-1 text-warning"></i>Roles &amp; Access</a>
-      <a class="nav-link py-1 px-2 small" href="subsidy-admin.html"><i class="bi bi-patch-check me-1 text-success"></i>Subsidy Applications</a>
-      <a class="nav-link py-1 px-2 small" href="languages.html"><i class="bi bi-translate me-1 text-info"></i>Languages</a>
-      <div class="text-white-50 small fw-bold text-uppercase mt-2 mb-1" style="font-size:0.65rem;letter-spacing:1px">Employee Workspaces</div>
-      <a class="nav-link py-1 px-2 small" href="subsidy-manage.html"><i class="bi bi-file-earmark-check me-1 text-success"></i>Subsidy Officer</a>
-    </div>
 
-    <div class="mt-auto px-3 pb-3" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1rem">
-      <button class="nav-link text-start w-100 text-danger rounded-3 p-2" onclick="logout()" style="background:rgba(239,68,68,0.1)">
-        <i class="bi bi-box-arrow-right"></i><span>Sign Out Console</span>
+    <div class="side-footer">
+      <button type="button" class="admin-signout" onclick="logout()">
+        <i class="bi bi-box-arrow-right"></i><span>Sign Out</span>
       </button>
+      <div class="side-version">SURYA VAYU ENERGY OS &middot; v1.3</div>
     </div>
   </aside>
 
@@ -3229,7 +3254,13 @@ window.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     CU = user;
-    const label = user.role === 'boss' ? 'Executive / Boss' : '👷 ' + user.name;
+    const label = user.role === 'boss' ? 'Executive / Boss' : 'Staff';
+    const displayName = String(user.name || 'SuryaVayu User').trim() || 'SuryaVayu User';
+    const initial = displayName.charAt(0).toUpperCase();
+    const sideNameEl = document.getElementById('sideProfileName');
+    const sideAvatarEl = document.getElementById('sideAvatar');
+    if (sideNameEl) sideNameEl.textContent = displayName;
+    if (sideAvatarEl) sideAvatarEl.textContent = initial;
     document.getElementById('sideRoleLabel').textContent = label;
     document.getElementById('adminRoleBadge').textContent = label;
 

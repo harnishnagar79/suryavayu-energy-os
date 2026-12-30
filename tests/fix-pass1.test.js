@@ -198,17 +198,24 @@ test('Fix Pass 1: accounting page gives staff the safe list and hides salary dat
   }finally{dom.window.close();}
 });
 
-test('Admin sidebar has the exact Executive / Boss section, item order and working targets',()=>{
+test('Admin sidebar has the grouped v2 menu, profile and clean sign out',()=>{
   const dom=new JSDOM(read('public/pages/admin.html'));
   try{
     const d=dom.window.document;
+    const sidebar=d.querySelector('.admin-sidebar');
     const nav=d.querySelector('.admin-sidebar nav.nav.flex-column');
+    assert.ok(sidebar,'desktop sidebar exists');
     assert.ok(nav,'desktop sidebar navigation exists');
-    const items=[...nav.children].filter(el=>el.matches('a.nav-link, button.nav-link'));
+    const groups=[...nav.querySelectorAll('.side-group')].map(el=>el.textContent.replace(/\s+/g,' ').trim());
+    assert.deepEqual(groups,['Overview','Customers & Service','Sales & Field','Team & Finance','Admin','Employee Workspaces']);
+    const items=[...nav.querySelectorAll('a.nav-link, button.nav-link')];
     assert.deepEqual(items.map(el=>el.textContent.replace(/\s+/g,' ').trim()),[
-      'Executive Overview','My Work Entries','Site Bookings','Support Tickets','Service Tickets',
-      'Solar Telemetry / IoT Solar Monitor','Free Audit Leads','Field Engineers','Customer Database',
-      'Customer 360','Payroll & Salary','Operational Tasks','Field Visits & Expenses','Sales CRM'
+      'Executive Overview','My Work Entries','Operational Tasks',
+      'Site Bookings','Support Tickets','Service Tickets','Free Audit Leads','Customer Database','Customer 360',
+      'Sales CRM','Field Visits & Expenses','Solar Telemetry',
+      'Field Engineers','Payroll & Salary',
+      'Subsidy Applications','Roles & Access','Languages',
+      'Field Engineer','Sales Executive','Service Technician','Operations Manager','Accountant & Finance','Subsidy Officer'
     ]);
     for(const el of items){
       const target=(el.getAttribute('onclick')||'').match(/showSec\('([^']+)'/);
@@ -219,18 +226,28 @@ test('Admin sidebar has the exact Executive / Boss section, item order and worki
     for(const label of ['Free Audit Leads','Field Engineers','Customer Database','Customer 360','Payroll & Salary','Field Visits & Expenses']){
       assert.ok(items.find(el=>el.textContent.replace(/\s+/g,' ').trim()===label).classList.contains('boss-only'),'boss-only role check kept: '+label);
     }
-    const workspaces=nav.querySelector('div.mt-3');
-    assert.ok(workspaces,'Employee Workspaces block exists');
-    assert.equal(workspaces.querySelector('div').textContent.trim(),'Employee Workspaces');
-    const workspaceLinks=[...workspaces.querySelectorAll('a')];
-    assert.deepEqual(workspaceLinks.map(el=>el.textContent.replace(/\s+/g,' ').trim()),[
-      'Field Engineer','Sales Executive','Service Technician','Operations Manager','Accountant & Finance'
-    ]);
-    for(const el of workspaceLinks)assert.ok(fs.existsSync(path.join(__dirname,'..','public','pages',el.getAttribute('href'))),'workspace link exists: '+el.getAttribute('href'));
+    const workspaceLabels=['Field Engineer','Sales Executive','Service Technician','Operations Manager','Accountant & Finance','Subsidy Officer'];
+    for(const label of workspaceLabels){
+      const el=items.find(x=>x.textContent.replace(/\s+/g,' ').trim()===label);
+      assert.equal(el.getAttribute('target'),'_blank','workspace opens in new tab: '+label);
+    }
+    assert.equal(items.filter(el=>el.textContent.replace(/\s+/g,' ').trim()==='Field Engineer').length,1,'workspace link appears once');
+    assert.ok(!d.getElementById('adminLinksV3'),'duplicate admin block removed');
+    assert.equal(d.querySelectorAll('.admin-sidebar .side-role').length,1);
+    assert.ok(d.getElementById('sideProfileName'));
+    assert.ok(d.getElementById('sideAvatar'));
+    const signout=sidebar.querySelector('.side-footer .admin-signout');
+    assert.ok(signout,'sidebar footer has sign out');
+    assert.equal(signout.getAttribute('onclick'),'logout()');
+    assert.equal(signout.textContent.replace(/\s+/g,' ').trim(),'Sign Out');
     const dash=d.getElementById('adminDashboardLink');
     assert.ok(dash);
     assert.equal(dash.getAttribute('href'),'dashboard.html');
     assert.equal(dash.textContent.replace(/\s+/g,' ').trim(),'Dashboard');
+    const css=read('public/css/style.css');
+    assert.match(css,/\.admin-sidebar\s*\{[^}]*position:\s*sticky/);
+    assert.match(css,/\.admin-sidebar\s*\{[^}]*overflow-y:\s*auto/);
+    assert.match(css,/\.admin-sidebar \.nav-link\.active::before/);
     assert.match(read('public/pages/admin.html'),/const label = user\.role === 'boss' \? 'Executive \/ Boss'/);
   }finally{dom.window.close();}
 });
