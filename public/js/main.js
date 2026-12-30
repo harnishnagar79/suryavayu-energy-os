@@ -67,29 +67,81 @@ function pageUrl(file) {
   return `${isSubpage() ? '../' : ''}${file}`;
 }
 
+const ROLE_LABELS = {
+  boss: 'Boss', employee: 'Staff', customer: 'Customer',
+  field_engineer: 'Field Engineer', sales_executive: 'Sales Executive',
+  service_technician: 'Service Technician', operations_manager: 'Operations Manager',
+  accountant: 'Accountant & Finance', subsidy_officer: 'Subsidy Officer'
+};
+function profileRoleLabel() {
+  const key = CU && (CU.work_role || CU.role);
+  return ROLE_LABELS[key] || 'Member';
+}
+function closeProfileMenu() {
+  const wrap = document.getElementById('profileWrap');
+  const btn = document.getElementById('profileBtn');
+  if (wrap) wrap.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+function toggleProfileMenu(event) {
+  if (event) event.stopPropagation();
+  const wrap = document.getElementById('profileWrap');
+  if (!wrap) return;
+  const open = wrap.classList.toggle('open');
+  const btn = document.getElementById('profileBtn');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function bindProfileMenu() {
+  if (window.__sv3ProfileBound) return;
+  window.__sv3ProfileBound = true;
+  document.addEventListener('click', event => {
+    const wrap = document.getElementById('profileWrap');
+    if (wrap && wrap.classList.contains('open') && !wrap.contains(event.target)) closeProfileMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeProfileMenu();
+  });
+}
 function updateNavForUser() {
   const loginBtn  = document.getElementById('loginBtn');
   const logoutBtn = document.getElementById('logoutBtn');
   const adminBtn  = document.getElementById('adminBtn');
   const dashBtn   = document.getElementById('dashBtn');
+  const profileWrap = document.getElementById('profileWrap');
   const base = isSubpage() ? '' : 'pages/';
 
   if (!CU) {
     if (loginBtn) { loginBtn.textContent = LANG[curLang].login; loginBtn.href = base + 'login.html'; loginBtn.classList.remove('d-none'); }
     if (logoutBtn) logoutBtn.classList.add('d-none');
+    if (profileWrap) profileWrap.classList.add('d-none');
     if (adminBtn) adminBtn.style.display = 'none';
     if (dashBtn) dashBtn.style.display = 'none';
+    closeProfileMenu();
     return;
   }
 
   const isStaff = CU.role === 'boss' || CU.role === 'employee';
+  const fullName = String(CU.name || 'Account').trim() || 'Account';
+  const firstName = fullName.split(/\s+/)[0];
   if (loginBtn) {
-    loginBtn.textContent = (CU.name || 'Account').split(' ')[0];
     loginBtn.href = pageUrl(isStaff ? 'pages/admin.html' : 'pages/dashboard.html');
+    loginBtn.classList.add('d-none');
   }
+  if (profileWrap) profileWrap.classList.remove('d-none');
+  const avatar = document.getElementById('profileAvatar');
+  const nameEl = document.getElementById('profileName');
+  const fullEl = document.getElementById('profileFullName');
+  const roleEl = document.getElementById('profileRole');
+  const headAvatar = document.getElementById('profileHeadAvatar');
+  if (avatar) avatar.textContent = firstName.charAt(0).toUpperCase();
+  if (headAvatar) headAvatar.textContent = firstName.charAt(0).toUpperCase();
+  if (nameEl) nameEl.textContent = firstName;
+  if (fullEl) fullEl.textContent = fullName;
+  if (roleEl) roleEl.textContent = profileRoleLabel();
   if (logoutBtn) logoutBtn.classList.remove('d-none');
-  if (adminBtn) adminBtn.style.display = isStaff ? 'block' : 'none';
-  if (dashBtn) dashBtn.style.display = (CU.role === 'customer') ? 'block' : 'none';
+  if (adminBtn) adminBtn.style.display = isStaff ? 'flex' : 'none';
+  if (dashBtn) dashBtn.style.display = (CU.role === 'customer') ? 'flex' : 'none';
+  bindProfileMenu();
 }
 
 // ── SHARED NAVBAR ──────────────────────────────
@@ -144,6 +196,9 @@ function renderPublicFooter() {
 function renderNavbar() {
   const mount = document.getElementById('navbarMount');
   if (!mount) return;
+  // Login keeps its own approved compact layout: logo and Back to Home only.
+  if (document.body && document.body.classList.contains('login-page')) { mount.innerHTML = ''; return; }
+  bindProfileMenu();
   const subpage = isSubpage();
   const base = subpage ? '../' : '';
   const currentFile = (location.pathname.split('/').pop() || 'index.html');
@@ -161,14 +216,26 @@ function renderNavbar() {
       <a class="sv3-brand" href="${base}index.html" aria-label="SuryaVayu home">${SV_LOGO_SVG(38)}<span>SURYAVAYU</span></a>
       <button class="sv3-toggle d-lg-none" type="button" aria-label="Open menu" onclick="document.getElementById('sv3Menu').classList.toggle('open')"><i class="bi bi-list"></i></button>
       <div class="sv3-menu" id="sv3Menu">
-        <div class="sv3-links">${linksHtml}
-          <a class="sv3-link d-none" id="adminBtn" href="${base}pages/admin.html">Admin</a>
-          <a class="sv3-link d-none" id="dashBtn" href="${base}pages/dashboard.html">Dashboard</a>
-        </div>
+        <div class="sv3-links">${linksHtml}</div>
         <div class="sv3-actions">
           <select class="form-select form-select-sm sv-lang-select" id="langSel" aria-label="Language" onchange="changeLang(this.value)">${languageOptions()}</select>
           <a class="sv3-signin" id="loginBtn" href="${base}pages/login.html" data-lang="login">Sign in</a>
-          <button class="sv3-signin d-none" id="logoutBtn" onclick="logout()" data-lang="logout">Logout</button>
+          <div class="sv3-profile d-none" id="profileWrap">
+            <button type="button" class="sv3-profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu" onclick="toggleProfileMenu(event)">
+              <span class="sv3-avatar" id="profileAvatar" aria-hidden="true">H</span>
+              <span class="sv3-profile-name" id="profileName">Account</span>
+              <i class="bi bi-chevron-down sv3-chev" aria-hidden="true"></i>
+            </button>
+            <div class="sv3-profile-menu" id="profileMenu" role="menu">
+              <div class="sv3-profile-head">
+                <span class="sv3-avatar sv3-avatar-lg" id="profileHeadAvatar" aria-hidden="true">H</span>
+                <div class="sv3-profile-meta"><strong id="profileFullName">Account</strong><span id="profileRole">Member</span></div>
+              </div>
+              <a class="sv3-profile-item d-none" id="adminBtn" href="${base}pages/admin.html" role="menuitem"><i class="bi bi-grid-1x2"></i><span>Admin</span></a>
+              <a class="sv3-profile-item d-none" id="dashBtn" href="${base}pages/dashboard.html" role="menuitem"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+              <button type="button" class="sv3-profile-item sv3-logout d-none" id="logoutBtn" onclick="logout()" role="menuitem"><i class="bi bi-box-arrow-right"></i><span data-lang="logout">Logout</span></button>
+            </div>
+          </div>
           <a class="sv3-cta" href="${base}pages/booking.html"><i class="bi bi-calendar2-check"></i>Book site visit</a>
         </div>
       </div>
@@ -488,6 +555,40 @@ async function submitLead(event) {
   }
 }
 
+// ── GENTLE SCROLL REVEAL ──────────────────────
+function initScrollReveal() {
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const selector = '.sv3-stat, .sv3-app-card, .sv-card, .sv-plan, .sv-step, .trust-card, .calc-panel, .calc-result, .emi-hero, .emi-plan, .emi-tile, .sub-step, .sv-hero-dark, .sv-stat, .sv-audit-card, .sv-ok-card, .sv3-sidebar ~ * .card, main section:not(.sv-hero) > .sv-wrap, main section:not(.sv-hero) > .container, .container > .row.g-3 > [class*="col-"]';
+  const seen = new WeakSet();
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.06, rootMargin: '0px 0px -28px 0px' });
+  const scan = () => {
+    if (!document.body) return;
+    document.querySelectorAll(selector).forEach(el => {
+      if (seen.has(el) || el.classList.contains('sv-reveal')) return;
+      if (el.offsetParent === null) return;
+      if (el.closest('.sv-hero, .sv-monitor .sv-phone-col, .sv3-header, .sv3-menu, .sv3-footer, .modal, .offcanvas, .toast, [hidden], .d-none')) return;
+      seen.add(el);
+      el.classList.add('sv-reveal');
+      io.observe(el);
+    });
+  };
+  scan();
+  let timer = null;
+  if ('MutationObserver' in window) {
+    new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(scan, 140); })
+      .observe(document.body, { childList: true, subtree: true });
+  }
+  window.svRevealRefresh = scan;
+}
+
 // ── INIT ON EVERY PAGE ────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
   document.documentElement.classList.add('js-ready');
@@ -498,6 +599,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if(document.getElementById('iotPower')||document.getElementById('flowSolarVal'))initRealtimeIotStream();
   });
   initTimeOfDayGreeting();
+  initScrollReveal();
 
   // If telemetry elements exist on current page, start live telemetry sync
 
