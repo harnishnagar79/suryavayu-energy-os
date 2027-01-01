@@ -45,6 +45,7 @@ const DEFAULTS = {
   show_monitoring: '1',
   show_audit_form: '1',
   show_language_selector: '1',
+  admin_theme: 'light',
   // Photos
   hero_image: 'img/home-hero.jpg',
   installation_photo_1: 'img/home-hero.jpg',
@@ -94,6 +95,7 @@ const META = {
   show_monitoring: { label: 'Monitoring section', group: 'Website switches', type: 'boolean' },
   show_audit_form: { label: 'Audit form on home', group: 'Website switches', type: 'boolean' },
   show_language_selector: { label: 'Language selector', group: 'Website switches', type: 'boolean' },
+  admin_theme: { label: 'Admin panel default theme', group: 'Website switches', type: 'select', options: ['light', 'dark'] },
   hero_image: { label: 'Hero image', group: 'Photos', type: 'image' },
   installation_photo_1: { label: 'Installation photo 1 (gallery main)', group: 'Photos', type: 'image' },
   installation_photo_2: { label: 'Installation photo 2 (team at work)', group: 'Photos', type: 'image' },
@@ -111,6 +113,11 @@ function validateValue(key, raw) {
   const m = META[key];
   if (!m) throw bad('Unknown setting');
   if (m.type === 'boolean') return raw === true || raw === 1 || raw === '1' || raw === 'true' || raw === 'on' ? '1' : '0';
+  if (m.type === 'select') {
+    const value = String(raw == null ? '' : raw).trim();
+    if (!m.options.includes(value)) throw bad(m.label + ' must be one of: ' + m.options.join(', '));
+    return value;
+  }
   if (raw === undefined || raw === null || typeof raw === 'object') throw bad('Enter a valid value for ' + m.label);
   const value = String(raw).trim();
   if (!value) throw bad(m.label + ' is required');
@@ -133,6 +140,7 @@ function rowsFrom(settings) {
   return KEYS.map(key => ({
     key, label: META[key].label, group: META[key].group, type: META[key].type || 'text',
     unit: META[key].unit || '', min: META[key].min, max: META[key].max,
+    options: META[key].options || undefined,
     value: settings[key], default: DEFAULTS[key]
   }));
 }

@@ -138,7 +138,8 @@ const ROLE_LABELS = {
   boss: 'Boss', employee: 'Staff', customer: 'Customer',
   field_engineer: 'Field Engineer', sales_executive: 'Sales Executive',
   service_technician: 'Service Technician', operations_manager: 'Operations Manager',
-  accountant: 'Accountant & Finance', subsidy_officer: 'Subsidy Officer'
+  accountant: 'Accountant & Finance', subsidy_officer: 'Subsidy Officer',
+  hr: 'HR', solar_monitor: 'Solar Monitor', general_employee: 'General Employee'
 };
 function profileRoleLabel() {
   const key = CU && (CU.work_role || CU.role);
@@ -181,8 +182,8 @@ function updateNavForUser() {
     if (loginBtn) { loginBtn.textContent = LANG[curLang].login; loginBtn.href = base + 'login.html'; loginBtn.classList.remove('d-none'); }
     if (logoutBtn) logoutBtn.classList.add('d-none');
     if (profileWrap) profileWrap.classList.add('d-none');
-    if (adminBtn) adminBtn.style.display = 'none';
-    if (dashBtn) dashBtn.style.display = 'none';
+    if (adminBtn) adminBtn.classList.add('d-none');
+    if (dashBtn) dashBtn.classList.add('d-none');
     closeProfileMenu();
     return;
   }
@@ -206,8 +207,8 @@ function updateNavForUser() {
   if (fullEl) fullEl.textContent = fullName;
   if (roleEl) roleEl.textContent = profileRoleLabel();
   if (logoutBtn) logoutBtn.classList.remove('d-none');
-  if (adminBtn) adminBtn.style.display = isStaff ? 'flex' : 'none';
-  if (dashBtn) dashBtn.style.display = (CU.role === 'customer') ? 'flex' : 'none';
+  if (adminBtn) adminBtn.classList.toggle('d-none', !isStaff);
+  if (dashBtn) dashBtn.classList.toggle('d-none', CU.role !== 'customer');
   bindProfileMenu();
 }
 

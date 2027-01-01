@@ -207,7 +207,7 @@ test('Admin sidebar has the grouped v2 menu, profile and clean sign out',()=>{
     assert.ok(sidebar,'desktop sidebar exists');
     assert.ok(nav,'desktop sidebar navigation exists');
     const groups=[...nav.querySelectorAll('.side-group')].map(el=>el.textContent.replace(/\s+/g,' ').trim());
-    assert.deepEqual(groups,['Overview','Customers & Service','Sales & Field','Team & Finance','Admin','Employee Workspaces']);
+    assert.deepEqual(groups,['Main Menu','Records','Workspace','Team & Finance','Admin','Employee Workspaces']);
     const items=[...nav.querySelectorAll('a.nav-link, button.nav-link')];
     assert.deepEqual(items.map(el=>el.textContent.replace(/\s+/g,' ').trim()),[
       'Executive Overview','My Work Entries','Operational Tasks',
@@ -215,7 +215,8 @@ test('Admin sidebar has the grouped v2 menu, profile and clean sign out',()=>{
       'Sales CRM','Field Visits & Expenses','Solar Telemetry',
       'Field Engineers','Payroll & Salary',
       'Website Settings','Subsidy Applications','Roles & Access','Languages',
-      'Field Engineer','Sales Executive','Service Technician','Operations Manager','Accountant & Finance','Subsidy Officer'
+      'Field Engineer','Sales Executive','Service Technician','Operations Manager','Accountant & Finance','Subsidy Officer',
+      'HR','Solar Monitor','General Employee'
     ]);
     for(const el of items){
       const target=(el.getAttribute('onclick')||'').match(/showSec\('([^']+)'/);
@@ -407,4 +408,161 @@ test('Rebuilt login page keeps approved design, OTP boxes, countdown, resend and
     assert.equal(d.getElementById('csResendTimer').textContent,'1:30');
     assert.equal(d.getElementById('csResendBtn').disabled,true);
   }finally{dom.window.close();}
+});
+
+test('Profile menu keeps Admin visible for boss and staff, Dashboard for customers, and hides both when logged out', async () => {
+  for (const [role, name, expectAdmin, expectDash] of [['boss','Boss User',true,false],['employee','Staff User',true,false],['customer','Customer User',false,true]]) {
+    const {w,dom}=await page('support.html',{'/api/auth/me':{user:{id:1,name,role}}});
+    try{
+      w.CU={id:1,name,role};
+      w.renderNavbar();
+      w.updateNavForUser();
+      const admin=w.document.getElementById('adminBtn'), dash=w.document.getElementById('dashBtn');
+      assert.equal(admin.classList.contains('d-none'), !expectAdmin, role+' admin menu visibility');
+      assert.equal(dash.classList.contains('d-none'), !expectDash, role+' dashboard menu visibility');
+      if(expectAdmin) assert.equal(admin.getAttribute('href'),'../pages/admin.html');
+    } finally {dom.window.close();}
+  }
+  const {w,dom}=await page('support.html',{'/api/auth/me':{user:null}});
+  try{
+    w.CU=null; w.renderNavbar(); w.updateNavForUser();
+    assert.ok(w.document.getElementById('adminBtn').classList.contains('d-none'));
+    assert.ok(w.document.getElementById('dashBtn').classList.contains('d-none'));
+    assert.equal(w.document.getElementById('loginBtn').classList.contains('d-none'),false);
+  } finally {dom.window.close();}
+});
+
+test('Executive Overview clicks keep the sidebar and mobile tab active and load bookings once', async () => {
+  const {w,dom,calls}=await page('admin.html',{
+    '/api/auth/me':{user:{id:1,name:'Boss User',role:'boss'}},
+    '/api/bookings':{success:true,bookings:[]},
+    '/api/service':{success:true,requests:[]},
+    '/api/support':{success:true,tickets:[]}
+  });
+  try{
+    const d=w.document;
+    const solarLink=d.querySelector('.admin-sidebar .nav-link[data-sec="solar"]');
+    assert.ok(solarLink && /showSec\('solar'/.test(solarLink.getAttribute('onclick')||''),'Solar Telemetry opens in-admin section');
+    const iotLink=d.querySelector('.admin-sidebar a[href="iot.html"]');
+    assert.ok(!iotLink || /Solar Monitor/.test(iotLink.getAttribute('data-label')||''),'iot.html link is the Solar Monitor employee workspace');
+    assert.ok(d.getElementById('sec-solar'));
+    const before=calls.filter(c=>c.url==='/api/bookings').length;
+    w.ovOpenBookings('pending');
+    await new Promise(r=>setTimeout(r,20));
+    assert.equal(calls.filter(c=>c.url==='/api/bookings').length, before+1, 'card click must not call loadBookings twice');
+    assert.ok(d.getElementById('sec-bookings').classList.contains('active'));
+    assert.ok(d.querySelector('.admin-sidebar .nav-link[data-sec="bookings"]').classList.contains('active'));
+    assert.ok(d.querySelector('.mob-tab[data-sec="bookings"]').classList.contains('active'));
+    w.showSec('support', null);
+    assert.ok(d.querySelector('.admin-sidebar .nav-link[data-sec="support"]').classList.contains('active'));
+    assert.ok(d.querySelector('.mob-tab[data-sec="support"]').classList.contains('active'));
+    w.showSec('solar', null);
+    assert.ok(d.querySelector('.admin-sidebar .nav-link[data-sec="solar"]').classList.contains('active'));
+    assert.ok(d.querySelector('.mob-tab[data-sec="solar"]').classList.contains('active'));
+    assert.equal(d.querySelectorAll('#sec-overview .sv3-stat').length,0,'duplicate sv3-stat row removed');
+    const stats=[...d.querySelectorAll('#sec-overview .ex-stats .ex-stat')];
+    assert.ok(stats.some(b=>b.querySelector('#exActiveProjects')),'Active Projects folded into ex-stats');
+    assert.ok(stats.some(b=>b.querySelector('#exPendingPayments')),'Pending Payments folded into ex-stats');
+    assert.ok(d.getElementById('ovMoneyIn'),'Money Received stays visible in profit card');
+    const payBtn=stats.find(b=>b.querySelector('#exPendingPayments'));
+    assert.match(payBtn.getAttribute('onclick'),/ovOpenPayments/);
+    assert.doesNotMatch(payBtn.getAttribute('onclick'),/salary/);
+    w.CU={id:1,name:'Boss User',role:'boss'};
+    w.ovOpenPayments();
+    assert.ok(d.getElementById('sec-work').classList.contains('active'));
+    assert.equal(d.getElementById('workFilterType').value,'payment');
+    assert.ok(d.querySelector('.admin-sidebar .nav-link[data-sec="work"]').classList.contains('active'));
+  } finally {dom.window.close();}
+});
+
+test('Admin sidebar v5 shared partial, admin sub-pages and dark mode are wired', async () => {
+  const admin=read('public/pages/admin.html');
+  for(const m of ['admin-v4.css','admin-sidebar.js','id="adminSidebar"','id="sbSearch"','id="sbToday"','id="sbCollapseBtn"','id="adminThemeToggle"','sb-group-toggle','data-pin-key','sb-help','Help &amp; Guide','sb-ext']) assert.ok(admin.includes(m),'missing '+m);
+  assert.doesNotMatch(admin,/sv3-stat/);
+  for(const f of ['website-settings.html','subsidy-admin.html','access-roles.html','languages.html']){
+    const html=read('public/pages/'+f);
+    assert.ok(html.includes('admin-v4.css'),f+' shared admin css');
+    assert.ok(html.includes('admin-sidebar.js'),f+' shared sidebar script');
+    assert.ok(html.includes('data-admin-sidebar'),f+' shared sidebar mount');
+    assert.doesNotMatch(html,/class="svw-side"/,'old sidebar removed: '+f);
+    assert.doesNotMatch(html,/class="app-side"/,'old sidebar removed: '+f);
+    assert.doesNotMatch(html,/Harnish Nagar/,'no hardcoded boss name: '+f);
+  }
+  const ws=read('public/pages/website-settings.html');
+  assert.match(ws,/svwThemeRow/); assert.match(ws,/admin_theme/);
+  const css=read('public/css/admin-v4.css');
+  assert.match(css,/html\[data-admin-theme="dark"\]/);
+  assert.match(css,/\.admin-sidebar\.admin-sb\.sb-collapsed/);
+  assert.match(css,/\.admin-sidebar\.admin-sb\.sb-mobile-open/);
+  const dom=new JSDOM(read('public/pages/admin.html'),{url:'http://localhost:3000/pages/admin.html',runScripts:'outside-only',pretendToBeVisual:true});
+  try{
+    const w=dom.window; w.eval(read('public/js/admin-sidebar.js'));
+    const d=w.document;
+    const labels=sel=>[...d.querySelectorAll(sel)].map(el=>el.textContent.replace(/\s+/g,' ').trim());
+    const staticGroups=labels('.admin-sidebar .side-group > span');
+    const staticItems=labels('.admin-sidebar .nav-link > span:first-of-type');
+    assert.deepEqual(staticGroups,Array.from(w.svAdminSidebarGroups,g=>g.label));
+    assert.deepEqual(staticItems,Array.from(w.svAdminSidebarGroups).flatMap(g=>Array.from(g.items,i=>i.label)));
+  } finally {dom.window.close();}
+  const sub=await page('languages.html',{'/api/auth/me':{user:{id:1,name:'Boss User',role:'boss'}},'/api/platform/admin/languages':{success:true,languages:[],keys:[]}});
+  try{
+    sub.w.eval(read('public/js/admin-sidebar.js'));
+    await new Promise(r=>setTimeout(r,25));
+    const d=sub.w.document;
+    assert.ok(d.querySelector('.admin-sidebar .nav-link[data-page="languages.html"]').classList.contains('active'),'current sub-page item active');
+    assert.equal(d.querySelector('.admin-sidebar a[data-sec="bookings"]').getAttribute('href'),'admin.html#sec-bookings');
+    assert.ok(d.querySelector('.admin-sidebar .side-group'),'shared grouped sidebar rendered');
+    assert.equal(d.querySelectorAll('.admin-sidebar .side-group').length,6);
+  } finally {sub.dom.window.close();}
+});
+
+test('Admin theme toggle saves the boss choice to site settings and applies at once', async () => {
+  const {w,dom,calls}=await page('admin.html',{
+    '/api/auth/me':{user:{id:1,name:'Boss User',role:'boss'}},
+    '/api/site-settings/admin':{success:true,settings:{admin_theme:'light'},rows:[]},
+    '/api/users/overview':{success:true,stats:{totalBookings:2,pendingBookings:1,openSupport:3,openMaintenance:4,freeAuditLeads:5}}
+  });
+  try{
+    w.eval(read('public/js/admin-sidebar.js'));
+    await new Promise(r=>setTimeout(r,30));
+    assert.notEqual(w.document.documentElement.getAttribute('data-admin-theme'),'dark');
+    w.document.getElementById('adminThemeToggle').click();
+    await new Promise(r=>setTimeout(r,40));
+    assert.equal(w.document.documentElement.getAttribute('data-admin-theme'),'dark');
+    const put=calls.find(c=>c.url==='/api/site-settings/admin'&&c.opts.method==='PUT');
+    assert.ok(put,'boss theme saved to database');
+    assert.equal(JSON.parse(put.opts.body).key,'admin_theme');
+    assert.equal(JSON.parse(put.opts.body).value,'dark');
+    assert.equal(w.localStorage.getItem('svAdminTheme'),'dark');
+    const badge=w.document.querySelector('[data-sb-badge="bookings"]');
+    assert.equal(badge.textContent,'1');
+    assert.equal(badge.classList.contains('d-none'),false);
+    assert.match(w.document.getElementById('sbTodayText').textContent,/2 bookings, 1 need approval/);
+    w.document.querySelector('.sb-star[data-pin-key="bookings"]').click();
+    assert.ok(w.document.querySelector('#sbPinned .nav-link[data-sec="bookings"]'),'pinned item shown at top');
+    assert.ok(JSON.parse(w.localStorage.getItem('svAdminPins_1')||'[]').includes('bookings'));
+    w.document.getElementById('sbCollapseBtn').click();
+    assert.ok(w.document.getElementById('adminSidebar').classList.contains('sb-collapsed'));
+    assert.equal(w.localStorage.getItem('svAdminSidebarCollapsed'),'1');
+    const search=w.document.getElementById('sbSearch');
+    search.value='solar'; search.dispatchEvent(new w.Event('input'));
+    const visible=[...w.document.querySelectorAll('.sb-group-items > .sb-row:not(.sb-hidden)')];
+    assert.equal(visible.length,2);
+    assert.ok(visible.some(el=>/Solar Telemetry/.test(el.textContent)));
+    assert.ok(visible.some(el=>/Solar Monitor/.test(el.textContent)));
+  } finally {dom.window.close();}
+});
+
+test('Staff theme switch stays local and boss-only sidebar rows stay hidden', async () => {
+  const {w,dom,calls}=await page('admin.html',{'/api/auth/me':{user:{id:2,name:'Staff User',role:'employee'}}});
+  try{
+    w.eval(read('public/js/admin-sidebar.js'));
+    await new Promise(r=>setTimeout(r,35));
+    w.document.getElementById('adminThemeToggle').click();
+    await new Promise(r=>setTimeout(r,35));
+    assert.equal(w.document.documentElement.getAttribute('data-admin-theme'),'dark');
+    assert.equal(calls.some(c=>c.url==='/api/site-settings/admin'&&c.opts.method==='PUT'),false,'staff theme is local only');
+    assert.equal(w.document.querySelector('.admin-sidebar .nav-link[data-sec="leads"]').style.display,'none');
+    assert.equal(w.document.getElementById('sbTodayText').textContent,'Today · live counts for boss');
+  } finally {dom.window.close();}
 });

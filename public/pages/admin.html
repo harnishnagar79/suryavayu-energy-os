@@ -227,8 +227,10 @@
 </style>
 
 </style>
+<link href="../css/admin-v4.css" rel="stylesheet"/>
+<script>try{if(localStorage.getItem('svAdminTheme')==='dark')document.documentElement.setAttribute('data-admin-theme','dark')}catch(e){}</script>
 </head>
-<body style="background:var(--sv-bg);min-height:100vh">
+<body class="sv-command-center" style="background:var(--sv-bg);min-height:100vh">
 
 <!-- TOPBAR -->
 <nav class="navbar sv-navbar light fixed-top px-3 px-md-4" style="height:62px">
@@ -245,6 +247,8 @@
     </a>
 
     <div class="d-flex align-items-center gap-2 gap-md-3">
+      <button type="button" class="sb-mobile-btn d-lg-none" id="adminMenuBtn" aria-label="Open admin menu"><i class="bi bi-list"></i></button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="adminThemeToggle" title="Switch light / dark" aria-label="Switch light / dark"><i class="bi bi-moon-stars-fill"></i></button>
       <div class="px-2 py-1 rounded-3 bg-light border d-flex align-items-center gap-2">
         <span class="pulse-dot"></span>
         <span class="text-dark small fw-bold" id="adminRoleBadge">Authenticating...</span>
@@ -285,121 +289,200 @@
 
 <!-- Mobile Tab Navigation Bar (Horizontal Scrollable Rail) -->
 <div class="d-lg-none overflow-auto" id="mobTabNav" style="padding-top:62px;background:#061B12;white-space:nowrap;padding-left:0.75rem;padding-right:0.75rem;padding-bottom:0.6rem;padding-top:calc(62px + 0.6rem);border-bottom:1px solid rgba(255,255,255,0.1)">
-  <button class="btn btn-sm active mob-tab me-1" onclick="showSec('overview',this)" style="background:rgba(245,158,11,0.25);color:#FBBF24;border:1px solid rgba(245,158,11,0.4);border-radius:20px;font-size:0.8rem">📊 Overview</button>
-  <button class="btn btn-sm mob-tab me-1" onclick="showSec('bookings',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📅 Bookings</button>
-  <button class="btn btn-sm mob-tab me-1" onclick="showSec('support',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">🎧 Support</button>
-  <button class="btn btn-sm mob-tab me-1" onclick="showSec('svcreq',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">🔧 Service</button>
-  <button class="btn btn-sm mob-tab me-1" onclick="showSec('solar',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">☀️ Solar</button>
-  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('leads',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📋 Leads</button>
-  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('employees',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">👷 Employees</button>
-  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('customers',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">👥 Customers</button>
-  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('profiles',this)">Customer 360</button>
-  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('fieldops',this)">Field Ops</button>
-  <button class="btn btn-sm mob-tab me-1" onclick="showSec('crm',this)">CRM</button>
-  <button class="btn btn-sm mob-tab boss-tab me-1" onclick="showSec('salary',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">💰 Salary</button>
-  <button class="btn btn-sm mob-tab me-1" onclick="showSec('tasks',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📋 Tasks</button>
-  <button class="btn btn-sm mob-tab me-1" onclick="showSec('work',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📝 My Work</button>
+  <button class="btn btn-sm active mob-tab me-1" data-sec="overview" onclick="showSec('overview',this)" style="background:rgba(245,158,11,0.25);color:#FBBF24;border:1px solid rgba(245,158,11,0.4);border-radius:20px;font-size:0.8rem">📊 Overview</button>
+  <button class="btn btn-sm mob-tab me-1" data-sec="bookings" onclick="showSec('bookings',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📅 Bookings</button>
+  <button class="btn btn-sm mob-tab me-1" data-sec="support" onclick="showSec('support',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">🎧 Support</button>
+  <button class="btn btn-sm mob-tab me-1" data-sec="svcreq" onclick="showSec('svcreq',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">🔧 Service</button>
+  <button class="btn btn-sm mob-tab me-1" data-sec="solar" onclick="showSec('solar',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">☀️ Solar</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" data-sec="leads" onclick="showSec('leads',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📋 Leads</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" data-sec="employees" onclick="showSec('employees',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">👷 Employees</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" data-sec="customers" onclick="showSec('customers',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">👥 Customers</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" data-sec="profiles" onclick="showSec('profiles',this)">Customer 360</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" data-sec="fieldops" onclick="showSec('fieldops',this)">Field Ops</button>
+  <button class="btn btn-sm mob-tab me-1" data-sec="crm" onclick="showSec('crm',this)">CRM</button>
+  <button class="btn btn-sm mob-tab boss-tab me-1" data-sec="salary" onclick="showSec('salary',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">💰 Salary</button>
+  <button class="btn btn-sm mob-tab me-1" data-sec="tasks" onclick="showSec('tasks',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📋 Tasks</button>
+  <button class="btn btn-sm mob-tab me-1" data-sec="work" onclick="showSec('work',this)" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.12);border-radius:20px;font-size:0.8rem">📝 My Work</button>
 </div>
 
 <div class="d-flex" style="padding-top:62px;min-height:100vh">
 
   <!-- DESKTOP SIDEBAR -->
-  <aside class="admin-sidebar d-none d-lg-flex" aria-label="Admin navigation">
-    <div class="side-profile">
-      <div class="side-avatar" id="sideAvatar" aria-hidden="true">H</div>
-      <div class="side-profile-text">
-        <div class="side-name" id="sideProfileName">SuryaVayu User</div>
-        <div class="side-role" id="sideRoleLabel">Loading profile...</div>
+  <aside class="admin-sidebar admin-sb d-none d-lg-flex" id="adminSidebar" aria-label="Admin navigation">
+    <div class="sb-top">
+      <div class="sb-profile-wrap" id="sbProfileWrap">
+        <button type="button" class="sb-profile" id="sbProfileBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="side-avatar sb-avatar" id="sideAvatar">U<span class="sb-online" title="Signed in"></span></span>
+          <span class="side-profile-text sb-profile-text">
+            <span class="side-name sb-name" id="sideProfileName">SuryaVayu User</span>
+            <span class="side-role sb-role" id="sideRoleLabel">Loading profile...</span>
+          </span>
+          <i class="bi bi-chevron-down sb-chev"></i>
+        </button>
+        <button type="button" class="sb-collapse" id="sbCollapseBtn" title="Collapse sidebar" aria-label="Collapse sidebar"><i class="bi bi-chevron-double-left"></i></button>
+        <div class="sb-menu" id="sbProfileMenu" role="menu">
+          <div class="sb-menu-head"><strong id="sbMenuName">Account</strong><span id="sbMenuRole">Member</span></div>
+          <a class="sb-menu-item" id="sbMenuAdmin" href="admin.html" role="menuitem"><i class="bi bi-grid-1x2"></i>Admin panel</a>
+          <button type="button" class="sb-menu-item sb-signout" role="menuitem" onclick="logout()"><i class="bi bi-box-arrow-right"></i>Sign Out</button>
+        </div>
       </div>
+      <label class="sb-search"><i class="bi bi-search"></i><input type="search" id="sbSearch" placeholder="Search menu" aria-label="Search menu" autocomplete="off"/><kbd>Ctrl K</kbd></label>
+      <div class="sb-actions">
+        <a class="sb-btn sb-btn-gold" href="booking.html" title="Open booking form"><i class="bi bi-plus-lg"></i>New Booking</a>
+        <a class="sb-btn sb-btn-soft" href="../index.html#free-audit" title="Open free audit lead form"><i class="bi bi-person-plus"></i>Add Lead</a>
+      </div>
+      <a class="sb-today" id="sbToday" href="admin.html#sec-bookings:pending"><span class="sb-dot"></span><span id="sbTodayText">Today · loading</span></a>
     </div>
 
-    <nav class="nav flex-column side-nav">
-      <div class="side-group">Overview</div>
-      <button class="nav-link active text-start" onclick="showSec('overview',this)">
-        <i class="bi bi-grid-1x2-fill"></i><span>Executive Overview</span>
-      </button>
-      <button class="nav-link text-start" id="navWork" onclick="showSec('work',this)">
-        <i class="bi bi-journal-text"></i><span>My Work Entries</span>
-      </button>
-      <button class="nav-link text-start" onclick="showSec('tasks',this)">
-        <i class="bi bi-list-task"></i><span>Operational Tasks</span>
-      </button>
+    <nav class="nav flex-column side-nav sb-nav" id="sbNav" aria-label="Admin sections">
+      <div class="sb-pinned" id="sbPinned" hidden></div>
+      <div class="sb-group" data-group="main">
+        <button type="button" class="side-group sb-group-toggle" aria-expanded="true"><span>Main Menu</span><i class="bi bi-chevron-down"></i></button>
+        <div class="sb-group-items">
+          <div class="sb-row" data-pin-key="overview">
+            <button type="button" class="nav-link active text-start" data-sec="overview" data-label="Executive Overview" onclick="showSec('overview',this)"><i class="bi bi-grid-1x2-fill"></i><span>Executive Overview</span></button>
+            <button type="button" class="sb-star" data-pin-key="overview" title="Pin Executive Overview" aria-label="Pin Executive Overview"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="work">
+            <button type="button" class="nav-link text-start" id="navWork" data-sec="work" data-label="My Work Entries" onclick="showSec('work',this)"><i class="bi bi-journal-text"></i><span>My Work Entries</span></button>
+            <button type="button" class="sb-star" data-pin-key="work" title="Pin My Work Entries" aria-label="Pin My Work Entries"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="tasks">
+            <button type="button" class="nav-link text-start" data-sec="tasks" data-label="Operational Tasks" onclick="showSec('tasks',this)"><i class="bi bi-list-task"></i><span>Operational Tasks</span></button>
+            <button type="button" class="sb-star" data-pin-key="tasks" title="Pin Operational Tasks" aria-label="Pin Operational Tasks"><i class="bi bi-star"></i></button>
+          </div>
+        </div>
+      </div>
 
-      <div class="side-group">Customers &amp; Service</div>
-      <button class="nav-link text-start" onclick="showSec('bookings',this)">
-        <i class="bi bi-calendar-check-fill"></i><span>Site Bookings</span>
-      </button>
-      <button class="nav-link text-start" onclick="showSec('support',this)">
-        <i class="bi bi-headset"></i><span>Support Tickets</span>
-      </button>
-      <button class="nav-link text-start" onclick="showSec('svcreq',this)">
-        <i class="bi bi-tools"></i><span>Service Tickets</span>
-      </button>
-      <button class="nav-link text-start boss-only" onclick="showSec('leads',this)">
-        <i class="bi bi-clipboard2-data-fill"></i><span>Free Audit Leads</span>
-      </button>
-      <button class="nav-link text-start boss-only" onclick="showSec('customers',this)">
-        <i class="bi bi-person-lines-fill"></i><span>Customer Database</span>
-      </button>
-      <button class="nav-link text-start boss-only" onclick="showSec('profiles',this)">
-        <i class="bi bi-person-badge-fill"></i><span>Customer 360</span>
-      </button>
+      <div class="sb-group" data-group="records">
+        <button type="button" class="side-group sb-group-toggle" aria-expanded="true"><span>Records</span><i class="bi bi-chevron-down"></i></button>
+        <div class="sb-group-items">
+          <div class="sb-row" data-pin-key="bookings">
+            <button type="button" class="nav-link text-start" data-sec="bookings" data-label="Site Bookings" onclick="showSec('bookings',this)"><i class="bi bi-calendar-check-fill"></i><span>Site Bookings</span><span class="sb-badge d-none" data-sb-badge="bookings"></span></button>
+            <button type="button" class="sb-star" data-pin-key="bookings" title="Pin Site Bookings" aria-label="Pin Site Bookings"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="support">
+            <button type="button" class="nav-link text-start" data-sec="support" data-label="Support Tickets" onclick="showSec('support',this)"><i class="bi bi-headset"></i><span>Support Tickets</span><span class="sb-badge d-none" data-sb-badge="support"></span></button>
+            <button type="button" class="sb-star" data-pin-key="support" title="Pin Support Tickets" aria-label="Pin Support Tickets"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="svcreq">
+            <button type="button" class="nav-link text-start" data-sec="svcreq" data-label="Service Tickets" onclick="showSec('svcreq',this)"><i class="bi bi-tools"></i><span>Service Tickets</span><span class="sb-badge gold d-none" data-sb-badge="svcreq"></span></button>
+            <button type="button" class="sb-star" data-pin-key="svcreq" title="Pin Service Tickets" aria-label="Pin Service Tickets"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="leads">
+            <button type="button" class="nav-link text-start boss-only" data-sec="leads" data-label="Free Audit Leads" onclick="showSec('leads',this)"><i class="bi bi-clipboard2-data-fill"></i><span>Free Audit Leads</span><span class="sb-badge d-none" data-sb-badge="leads"></span></button>
+            <button type="button" class="sb-star" data-pin-key="leads" title="Pin Free Audit Leads" aria-label="Pin Free Audit Leads"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="customers">
+            <button type="button" class="nav-link text-start boss-only" data-sec="customers" data-label="Customer Database" onclick="showSec('customers',this)"><i class="bi bi-person-lines-fill"></i><span>Customer Database</span></button>
+            <button type="button" class="sb-star" data-pin-key="customers" title="Pin Customer Database" aria-label="Pin Customer Database"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="profiles">
+            <button type="button" class="nav-link text-start boss-only" data-sec="profiles" data-label="Customer 360" onclick="showSec('profiles',this)"><i class="bi bi-person-badge-fill"></i><span>Customer 360</span></button>
+            <button type="button" class="sb-star" data-pin-key="profiles" title="Pin Customer 360" aria-label="Pin Customer 360"><i class="bi bi-star"></i></button>
+          </div>
+        </div>
+      </div>
 
-      <div class="side-group">Sales &amp; Field</div>
-      <button class="nav-link text-start" onclick="showSec('crm',this)">
-        <i class="bi bi-bar-chart-steps"></i><span>Sales CRM</span>
-      </button>
-      <button class="nav-link text-start boss-only" onclick="showSec('fieldops',this)">
-        <i class="bi bi-geo-alt-fill"></i><span>Field Visits &amp; Expenses</span>
-      </button>
-      <a class="nav-link text-start" href="iot.html">
-        <i class="bi bi-sun-fill"></i><span>Solar Telemetry</span>
-      </a>
+      <div class="sb-group" data-group="workspace">
+        <button type="button" class="side-group sb-group-toggle" aria-expanded="true"><span>Workspace</span><i class="bi bi-chevron-down"></i></button>
+        <div class="sb-group-items">
+          <div class="sb-row" data-pin-key="crm">
+            <button type="button" class="nav-link text-start" data-sec="crm" data-label="Sales CRM" onclick="showSec('crm',this)"><i class="bi bi-bar-chart-steps"></i><span>Sales CRM</span></button>
+            <button type="button" class="sb-star" data-pin-key="crm" title="Pin Sales CRM" aria-label="Pin Sales CRM"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="fieldops">
+            <button type="button" class="nav-link text-start boss-only" data-sec="fieldops" data-label="Field Visits &amp; Expenses" onclick="showSec('fieldops',this)"><i class="bi bi-geo-alt-fill"></i><span>Field Visits &amp; Expenses</span></button>
+            <button type="button" class="sb-star" data-pin-key="fieldops" title="Pin Field Visits &amp; Expenses" aria-label="Pin Field Visits &amp; Expenses"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="solar">
+            <button type="button" class="nav-link text-start" data-sec="solar" data-label="Solar Telemetry" onclick="showSec('solar',this)"><i class="bi bi-sun-fill"></i><span>Solar Telemetry</span></button>
+            <button type="button" class="sb-star" data-pin-key="solar" title="Pin Solar Telemetry" aria-label="Pin Solar Telemetry"><i class="bi bi-star"></i></button>
+          </div>
+        </div>
+      </div>
 
-      <div class="side-group">Team &amp; Finance</div>
-      <button class="nav-link text-start boss-only" onclick="showSec('employees',this)">
-        <i class="bi bi-people-fill"></i><span>Field Engineers</span>
-      </button>
-      <button class="nav-link text-start boss-only" onclick="showSec('salary',this)">
-        <i class="bi bi-cash-stack"></i><span>Payroll &amp; Salary</span>
-      </button>
+      <div class="sb-group" data-group="team">
+        <button type="button" class="side-group sb-group-toggle" aria-expanded="true"><span>Team &amp; Finance</span><i class="bi bi-chevron-down"></i></button>
+        <div class="sb-group-items">
+          <div class="sb-row" data-pin-key="employees">
+            <button type="button" class="nav-link text-start boss-only" data-sec="employees" data-label="Field Engineers" onclick="showSec('employees',this)"><i class="bi bi-people-fill"></i><span>Field Engineers</span></button>
+            <button type="button" class="sb-star" data-pin-key="employees" title="Pin Field Engineers" aria-label="Pin Field Engineers"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="salary">
+            <button type="button" class="nav-link text-start boss-only" data-sec="salary" data-label="Payroll &amp; Salary" onclick="showSec('salary',this)"><i class="bi bi-cash-stack"></i><span>Payroll &amp; Salary</span></button>
+            <button type="button" class="sb-star" data-pin-key="salary" title="Pin Payroll &amp; Salary" aria-label="Pin Payroll &amp; Salary"><i class="bi bi-star"></i></button>
+          </div>
+        </div>
+      </div>
 
-      <div class="side-group">Admin</div>
-      <a class="nav-link text-start boss-only" href="website-settings.html" id="navWebsiteSettings">
-        <i class="bi bi-gear-fill"></i><span>Website Settings</span>
-      </a>
-      <a class="nav-link text-start" href="subsidy-admin.html">
-        <i class="bi bi-patch-check"></i><span>Subsidy Applications</span>
-      </a>
-      <a class="nav-link text-start" href="access-roles.html">
-        <i class="bi bi-shield-lock"></i><span>Roles &amp; Access</span>
-      </a>
-      <a class="nav-link text-start" href="languages.html">
-        <i class="bi bi-translate"></i><span>Languages</span>
-      </a>
+      <div class="sb-group" data-group="admin">
+        <button type="button" class="side-group sb-group-toggle" aria-expanded="true"><span>Admin</span><i class="bi bi-chevron-down"></i></button>
+        <div class="sb-group-items">
+          <div class="sb-row" data-pin-key="website-settings">
+            <a class="nav-link text-start boss-only" href="website-settings.html" id="navWebsiteSettings" data-page="website-settings.html" data-label="Website Settings"><i class="bi bi-gear-fill"></i><span>Website Settings</span></a>
+            <button type="button" class="sb-star" data-pin-key="website-settings" title="Pin Website Settings" aria-label="Pin Website Settings"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="subsidy-admin">
+            <a class="nav-link text-start" href="subsidy-admin.html" data-page="subsidy-admin.html" data-label="Subsidy Applications"><i class="bi bi-patch-check"></i><span>Subsidy Applications</span></a>
+            <button type="button" class="sb-star" data-pin-key="subsidy-admin" title="Pin Subsidy Applications" aria-label="Pin Subsidy Applications"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="access-roles">
+            <a class="nav-link text-start" href="access-roles.html" data-page="access-roles.html" data-label="Roles &amp; Access"><i class="bi bi-shield-lock"></i><span>Roles &amp; Access</span></a>
+            <button type="button" class="sb-star" data-pin-key="access-roles" title="Pin Roles &amp; Access" aria-label="Pin Roles &amp; Access"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="languages">
+            <a class="nav-link text-start" href="languages.html" data-page="languages.html" data-label="Languages"><i class="bi bi-translate"></i><span>Languages</span></a>
+            <button type="button" class="sb-star" data-pin-key="languages" title="Pin Languages" aria-label="Pin Languages"><i class="bi bi-star"></i></button>
+          </div>
+        </div>
+      </div>
 
-      <div class="side-group">Employee Workspaces</div>
-      <a class="nav-link text-start" href="field.html" target="_blank">
-        <i class="bi bi-phone"></i><span>Field Engineer</span>
-      </a>
-      <a class="nav-link text-start" href="sales.html" target="_blank">
-        <i class="bi bi-graph-up-arrow"></i><span>Sales Executive</span>
-      </a>
-      <a class="nav-link text-start" href="technician.html" target="_blank">
-        <i class="bi bi-wrench"></i><span>Service Technician</span>
-      </a>
-      <a class="nav-link text-start" href="operations.html" target="_blank">
-        <i class="bi bi-sliders"></i><span>Operations Manager</span>
-      </a>
-      <a class="nav-link text-start" href="accounting.html" target="_blank">
-        <i class="bi bi-cash"></i><span>Accountant &amp; Finance</span>
-      </a>
-      <a class="nav-link text-start" href="subsidy-manage.html" target="_blank">
-        <i class="bi bi-file-earmark-check"></i><span>Subsidy Officer</span>
-      </a>
+      <div class="sb-group" data-group="workspaces">
+        <button type="button" class="side-group sb-group-toggle" aria-expanded="true"><span>Employee Workspaces</span><em class="sb-group-count" data-count="9"></em><i class="bi bi-chevron-down"></i></button>
+        <div class="sb-group-items">
+          <div class="sb-row" data-pin-key="field">
+            <a class="nav-link text-start" href="field.html" target="_blank" data-page="field.html" data-label="Field Engineer"><i class="bi bi-phone"></i><span>Field Engineer</span><i class="bi bi-box-arrow-up-right sb-ext" aria-hidden="true"></i></a>
+            <button type="button" class="sb-star" data-pin-key="field" title="Pin Field Engineer" aria-label="Pin Field Engineer"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="sales">
+            <a class="nav-link text-start" href="sales.html" target="_blank" data-page="sales.html" data-label="Sales Executive"><i class="bi bi-graph-up-arrow"></i><span>Sales Executive</span><i class="bi bi-box-arrow-up-right sb-ext" aria-hidden="true"></i></a>
+            <button type="button" class="sb-star" data-pin-key="sales" title="Pin Sales Executive" aria-label="Pin Sales Executive"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="technician">
+            <a class="nav-link text-start" href="technician.html" target="_blank" data-page="technician.html" data-label="Service Technician"><i class="bi bi-wrench"></i><span>Service Technician</span><i class="bi bi-box-arrow-up-right sb-ext" aria-hidden="true"></i></a>
+            <button type="button" class="sb-star" data-pin-key="technician" title="Pin Service Technician" aria-label="Pin Service Technician"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="operations">
+            <a class="nav-link text-start" href="operations.html" target="_blank" data-page="operations.html" data-label="Operations Manager"><i class="bi bi-sliders"></i><span>Operations Manager</span><i class="bi bi-box-arrow-up-right sb-ext" aria-hidden="true"></i></a>
+            <button type="button" class="sb-star" data-pin-key="operations" title="Pin Operations Manager" aria-label="Pin Operations Manager"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="accounting">
+            <a class="nav-link text-start" href="accounting.html" target="_blank" data-page="accounting.html" data-label="Accountant &amp; Finance"><i class="bi bi-cash"></i><span>Accountant &amp; Finance</span><i class="bi bi-box-arrow-up-right sb-ext" aria-hidden="true"></i></a>
+            <button type="button" class="sb-star" data-pin-key="accounting" title="Pin Accountant &amp; Finance" aria-label="Pin Accountant &amp; Finance"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="subsidy-manage">
+            <a class="nav-link text-start" href="subsidy-manage.html" target="_blank" data-page="subsidy-manage.html" data-label="Subsidy Officer"><i class="bi bi-file-earmark-check"></i><span>Subsidy Officer</span><i class="bi bi-box-arrow-up-right sb-ext" aria-hidden="true"></i></a>
+            <button type="button" class="sb-star" data-pin-key="subsidy-manage" title="Pin Subsidy Officer" aria-label="Pin Subsidy Officer"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="hr">
+            <a class="nav-link text-start" href="operations.html" target="_blank" data-page="operations.html" data-role="hr" data-label="HR"><i class="bi bi-people"></i><span>HR</span><i class="bi bi-box-arrow-up-right sb-ext" aria-hidden="true"></i></a>
+            <button type="button" class="sb-star" data-pin-key="hr" title="Pin HR" aria-label="Pin HR"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="solar_monitor">
+            <a class="nav-link text-start" href="iot.html" target="_blank" data-page="iot.html" data-role="solar_monitor" data-label="Solar Monitor"><i class="bi bi-broadcast-pin"></i><span>Solar Monitor</span><i class="bi bi-box-arrow-up-right sb-ext" aria-hidden="true"></i></a>
+            <button type="button" class="sb-star" data-pin-key="solar_monitor" title="Pin Solar Monitor" aria-label="Pin Solar Monitor"><i class="bi bi-star"></i></button>
+          </div>
+          <div class="sb-row" data-pin-key="general_employee">
+            <a class="nav-link text-start" href="field.html" target="_blank" data-page="field.html" data-role="general_employee" data-label="General Employee"><i class="bi bi-person-badge"></i><span>General Employee</span><i class="bi bi-box-arrow-up-right sb-ext" aria-hidden="true"></i></a>
+            <button type="button" class="sb-star" data-pin-key="general_employee" title="Pin General Employee" aria-label="Pin General Employee"><i class="bi bi-star"></i></button>
+          </div>
+        </div>
+      </div>
     </nav>
 
     <div class="side-footer">
+      <button type="button" class="admin-help sb-help"><i class="bi bi-question-circle"></i><span>Help &amp; Guide</span></button>
       <button type="button" class="admin-signout" onclick="logout()">
         <i class="bi bi-box-arrow-right"></i><span>Sign Out</span>
       </button>
@@ -461,11 +544,13 @@
         <button type="button" class="ex-stat teal" onclick="showSec('customers',null)"><div class="top"><div><div class="num" id="st-cust">&mdash;</div><div class="lbl">Customers Active</div><div class="sub">With solar account</div></div><span class="ico" style="background:#e7f6ee;color:#0f8a5f"><i class="bi bi-people"></i></span></div><div class="bar"><span style="width:100%"></span></div></button>
         <button type="button" class="ex-stat red" onclick="showSec('support',null)"><div class="top"><div><div class="num" id="st-support">&mdash;</div><div class="lbl">Open Support</div><div class="sub">Customer care queue</div></div><span class="ico" style="background:#fdeceb;color:#c33f34"><i class="bi bi-headset"></i></span></div><div class="bar"><span style="width:100%"></span></div></button>
         <button type="button" class="ex-stat amber" onclick="showSec('svcreq',null)"><div class="top"><div><div class="num" id="st-service">&mdash;</div><div class="lbl">Open Maintenance</div><div class="sub">Service tickets</div></div><span class="ico" style="background:#fff2d9;color:#b5740b"><i class="bi bi-tools"></i></span></div><div class="bar"><span style="width:100%"></span></div></button>
+        <button type="button" class="ex-stat blue" onclick="showSec('fieldops',null)"><div class="top"><div><div class="num" id="exActiveProjects">&mdash;</div><div class="lbl">Active Projects</div><div class="sub">Not yet commissioned</div></div><span class="ico" style="background:#e8f1ff;color:#2f7fe0"><i class="bi bi-diagram-3"></i></span></div><div class="bar"><span style="width:100%"></span></div></button>
+        <button type="button" class="ex-stat red" onclick="ovOpenPayments()"><div class="top"><div><div class="num" id="exPendingPayments">&mdash;</div><div class="lbl">Pending Payments</div><div class="sub" id="exPendingPaymentsSub">Customers pending</div></div><span class="ico" style="background:#fdeceb;color:#c33f34"><i class="bi bi-cash-coin"></i></span></div><div class="bar"><span style="width:100%"></span></div></button>
       </div>
 
       <div class="ex-grid mb-3">
-        <div class="ex-card">
-          <div class="ex-card-head"><div><h6 class="mb-0">Company profit</h6><div class="text-muted" style="font-size:.68rem">Money received and spent in the selected period</div></div><div class="meta" id="ovProfitRange">&mdash;</div></div>
+        <div class="ex-card ex-clickable" onclick="ovOpenPayments()" title="Open payment records">
+          <div class="ex-card-head"><div><h6 class="mb-0">Company profit</h6><div class="text-muted" style="font-size:.68rem">Money received and spent in the selected period</div></div><div class="meta d-flex align-items-center gap-2 justify-content-end"><span id="ovProfitRange">&mdash;</span><a href="#" onclick="event.stopPropagation();ovOpenPayments();return false" class="text-decoration-none fw-bold" style="color:#0b6b4a">Payments &rarr;</a></div></div>
           <div class="ex-money-grid">
             <div class="ex-money in"><div class="lbl">Money in<br/>(payments)</div><div class="val" id="ovMoneyIn">&#8377;0</div></div>
             <div class="ex-money out"><div class="lbl">Money out<br/>(expenses)</div><div class="val" id="ovMoneyOut">&#8377;0</div></div>
@@ -479,17 +564,17 @@
           </div>
         </div>
 
-        <div class="ex-card">
-          <div class="ex-card-head"><h6 class="mb-0">Bookings by status</h6><div class="meta">In this period</div></div>
+        <div class="ex-card ex-clickable" onclick="ovOpenBookings('all')" title="Open all bookings">
+          <div class="ex-card-head"><h6 class="mb-0">Bookings by status</h6><div class="meta"><a href="#" onclick="event.stopPropagation();ovOpenBookings('all');return false" class="text-decoration-none fw-bold" style="color:#0b6b4a">All bookings &rarr;</a></div></div>
           <div class="ex-donut-wrap">
             <div class="ex-donut-box"><canvas id="ovBookingsChart"></canvas><div class="ex-donut-center"><strong id="ovDonutTotal">0</strong><span>TOTAL</span></div></div>
             <div class="ex-donut-list">
-              <div class="ex-donut-row"><span><i style="background:#0f8a5f"></i>Completed surveys</span><strong id="ovDonutCompleted">0</strong></div>
-              <div class="ex-donut-row"><span><i style="background:#f4a20f"></i>Approved &amp; scheduled</span><strong id="ovDonutApproved">0</strong></div>
-              <div class="ex-donut-row"><span><i style="background:#e0554c"></i>Pending approval</span><strong id="ovDonutPending">0</strong></div>
+              <div class="ex-donut-row" style="cursor:pointer" onclick="event.stopPropagation();ovOpenBookings('completed')"><span><i style="background:#0f8a5f"></i>Completed surveys</span><strong id="ovDonutCompleted">0</strong></div>
+              <div class="ex-donut-row" style="cursor:pointer" onclick="event.stopPropagation();ovOpenBookings('approved')"><span><i style="background:#f4a20f"></i>Approved &amp; scheduled</span><strong id="ovDonutApproved">0</strong></div>
+              <div class="ex-donut-row" style="cursor:pointer" onclick="event.stopPropagation();ovOpenBookings('pending')"><span><i style="background:#e0554c"></i>Pending approval</span><strong id="ovDonutPending">0</strong></div>
             </div>
           </div>
-          <div class="ex-free-audit"><span>Free audit leads</span><span><span id="st-leads" class="d-none">0</span><span id="ovFreeLeads">0</span> &nbsp;<a href="#" onclick="showSec('leads',null);return false">View &rarr;</a></span></div>
+          <div class="ex-free-audit"><span>Free audit leads</span><span><span id="st-leads" class="d-none">0</span><span id="ovFreeLeads">0</span> &nbsp;<a href="#" onclick="event.stopPropagation();showSec('leads',null);return false">View &rarr;</a></span></div>
         </div>
       </div>
 
@@ -528,12 +613,6 @@
           </div>
         </div>
       </div>
-    <div class="row g-3 mb-3">
-      <div class="col-6 col-lg-3"><button type="button" class="sv3-stat w-100 text-start border-0" onclick="ovOpenBookings('all')"><div class="lbl">Total Bookings</div><div class="val" id="exTotalBookings">—</div><div class="small text-muted" id="exTotalBookingsSub">In selected period</div></button></div>
-      <div class="col-6 col-lg-3"><button type="button" class="sv3-stat w-100 text-start border-0" onclick="showSec('fieldops',null)"><div class="lbl">Active Projects</div><div class="val" id="exActiveProjects">—</div><div class="small text-muted">Not yet commissioned</div></button></div>
-      <div class="col-6 col-lg-3"><button type="button" class="sv3-stat w-100 text-start border-0" onclick="showSec('salary',null)"><div class="lbl">Money Received</div><div class="val" id="exMoneyReceived">—</div><div class="small text-muted">Payments in period</div></button></div>
-      <div class="col-6 col-lg-3"><button type="button" class="sv3-stat w-100 text-start border-0" onclick="showSec('salary',null)"><div class="lbl">Pending Payments</div><div class="val" id="exPendingPayments">—</div><div class="small text-muted" id="exPendingPaymentsSub">Customers pending</div></button></div>
-    </div>
     <div class="row g-3 mb-3">
       <div class="col-lg-6"><div class="ex-card h-100"><div class="ex-card-head"><h6 class="mb-0">New bookings in this period</h6><div class="meta"><a href="#" onclick="showSec('bookings',null);return false" class="text-decoration-none fw-bold" style="color:#0b6b4a">All bookings &rarr;</a></div></div><div id="exNewBookings" class="ex-list"><div class="ex-empty">Loading...</div></div></div></div>
       <div class="col-lg-6"><div class="ex-card h-100"><div class="ex-card-head"><h6 class="mb-0">Open customer problems</h6><div class="meta">Support + service tickets</div></div><div id="exOpenProblems" class="ex-list"><div class="ex-empty">Loading...</div></div></div></div>
@@ -1181,7 +1260,16 @@
         </div>
       </div>
     </div>
-<div id="sec-crm" class="admin-section"><div class="d-flex justify-content-between align-items-center mb-3"><h4>Sales CRM</h4><button class="btn btn-outline-secondary" onclick="loadCrm()">Refresh</button></div><p class="text-muted">Record actual opportunities and follow-up activity. Amounts are estimates, not received payments.</p><form id="crmCreateForm" class="card p-3 mb-3"><div class="row g-2"><div class="col-md-4"><label for="crmTitle" class="form-label">Opportunity title</label><input id="crmTitle" class="form-control" required maxlength="200"></div><div class="col-md-2"><label for="crmCustomer" class="form-label">Customer ID</label><input id="crmCustomer" class="form-control" type="number" min="1" required></div><div class="col-md-2"><label for="crmValue" class="form-label">Estimated value (₹)</label><input id="crmValue" class="form-control" type="number" min="0" value="0" step="0.01"></div><div class="col-md-2"><label for="crmKw" class="form-label">Proposed kWp</label><input id="crmKw" class="form-control" type="number" min="0.01" step="0.01" required></div><div class="col-md-2"><label for="crmRep" class="form-label">Rep employee ID (admin)</label><input id="crmRep" class="form-control" type="number" min="1"></div></div><label for="crmFollowup" class="form-label mt-2">Next follow-up</label><input id="crmFollowup" class="form-control" type="date"><label for="crmNotes" class="form-label mt-2">Notes</label><textarea id="crmNotes" class="form-control" maxlength="5000"></textarea><button class="btn btn-primary mt-2" type="submit">Create opportunity</button></form><div class="table-responsive card"><table class="table"><thead><tr><th>Opportunity / Customer</th><th>Value / Rep</th><th>Stage / Next action</th><th>Update</th></tr></thead><tbody id="crmTbody"></tbody></table></div></div>
+<div id="sec-crm" class="admin-section">
+      <div class="sv-page-head">
+        <div>
+          <span class="section-badge"><i class="bi bi-bar-chart-steps me-1"></i>SALES PIPELINE</span>
+          <h4 class="fw-bold mb-1">Sales CRM</h4>
+          <p>Record actual opportunities and follow-up activity. Amounts are estimates, not received payments.</p>
+        </div>
+        <div class="sv-page-actions"><button class="btn btn-sm btn-outline-secondary" onclick="loadCrm()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button></div>
+      </div>
+      <form id="crmCreateForm" class="card p-3 mb-3"><div class="row g-2"><div class="col-md-4"><label for="crmTitle" class="form-label">Opportunity title</label><input id="crmTitle" class="form-control" required maxlength="200"></div><div class="col-md-2"><label for="crmCustomer" class="form-label">Customer ID</label><input id="crmCustomer" class="form-control" type="number" min="1" required></div><div class="col-md-2"><label for="crmValue" class="form-label">Estimated value (₹)</label><input id="crmValue" class="form-control" type="number" min="0" value="0" step="0.01"></div><div class="col-md-2"><label for="crmKw" class="form-label">Proposed kWp</label><input id="crmKw" class="form-control" type="number" min="0.01" step="0.01" required></div><div class="col-md-2"><label for="crmRep" class="form-label">Rep employee ID (admin)</label><input id="crmRep" class="form-control" type="number" min="1"></div></div><label for="crmFollowup" class="form-label mt-2">Next follow-up</label><input id="crmFollowup" class="form-control" type="date"><label for="crmNotes" class="form-label mt-2">Notes</label><textarea id="crmNotes" class="form-control" maxlength="5000"></textarea><button class="btn btn-primary mt-2" type="submit">Create opportunity</button></form><div class="table-responsive card"><table class="table"><thead><tr><th>Opportunity / Customer</th><th>Value / Rep</th><th>Stage / Next action</th><th>Update</th></tr></thead><tbody id="crmTbody"></tbody></table></div></div>
     <!-- EMPLOYEE WORK ENTRIES -->
     <div id="sec-work" class="admin-section">
       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -1473,6 +1561,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/main.js"></script>
+<script src="../js/admin-sidebar.js"></script>
 <script>
 let _assignId = null;
 
@@ -1489,7 +1578,7 @@ function formatAdminDate(value) {
   });
 }
 
-function showSec(name, el) {
+function showSec(name, el, opts) {
   document.querySelectorAll('.admin-section').forEach(s => {
     s.classList.remove('active', 'd-block');
     s.style.display = 'none';
@@ -1501,34 +1590,71 @@ function showSec(name, el) {
   }
   document.querySelectorAll('.admin-sidebar .nav-link').forEach(l => l.classList.remove('active'));
   document.querySelectorAll('.mob-tab').forEach(l => {
+    l.classList.remove('active');
     l.style.background = 'rgba(255,255,255,.08)';
     l.style.color = 'rgba(255,255,255,.8)';
   });
+  const markTabs = () => {
+    document.querySelectorAll('.mob-tab[data-sec="' + name + '"]').forEach(t => {
+      t.classList.add('active');
+      t.style.background = 'rgba(245,158,11,.25)';
+      t.style.color = '#FBBF24';
+    });
+  };
+  const markSidebar = () => {
+    const links = [...document.querySelectorAll('.admin-sidebar .nav-link[data-sec="' + name + '"]')];
+    if (links.length) { links.forEach(l => l.classList.add('active')); return; }
+    const fallback = [...document.querySelectorAll('.admin-sidebar .nav-link')].find(l => String(l.getAttribute('onclick') || '').includes("showSec('" + name + "'"));
+    if (fallback) fallback.classList.add('active');
+  };
   if (el) {
     el.classList.add('active');
     if (el.classList.contains('mob-tab')) {
       el.style.background = 'rgba(245,158,11,.25)';
       el.style.color = '#FBBF24';
     }
+    if (el.getAttribute && el.getAttribute('data-sec')) { markSidebar(); markTabs(); }
+  } else {
+    // Card and quick action clicks: keep the matching sidebar row and mobile tab highlighted.
+    markSidebar();
+    markTabs();
   }
-  if (name === 'bookings')  loadBookings('all', null);
-  if (name === 'support')   loadSupportTickets('all', null);
-  if (name === 'solar')     loadSolar();
-  if (name === 'svcreq')    loadSvcReq();
-  if (name === 'leads')     loadLeads();
-  if (name === 'employees') loadEmp();
-  if (name === 'customers') loadCust();
-  if (name === 'salary')    loadSalary();
-  if (name === 'tasks')     loadTasks();
-  if (name === 'profiles') loadProfiles();
-  if (name === 'fieldops') loadFieldOps();
-  if (name === 'crm') loadCrm();
-  if (name === 'work') loadWorkEntries();
-  if (name === 'overview' && CU?.role === 'boss') {
-    loadOverview();
-    loadLeads();
+  if (!(opts && opts.skipLoad)) {
+    if (name === 'bookings')  loadBookings('all', null);
+    if (name === 'support')   loadSupportTickets('all', null);
+    if (name === 'solar')     loadSolar();
+    if (name === 'svcreq')    loadSvcReq();
+    if (name === 'leads')     loadLeads();
+    if (name === 'employees') loadEmp();
+    if (name === 'customers') loadCust();
+    if (name === 'salary')    loadSalary();
+    if (name === 'tasks')     loadTasks();
+    if (name === 'profiles') loadProfiles();
+    if (name === 'fieldops') loadFieldOps();
+    if (name === 'crm') loadCrm();
+    if (name === 'work') loadWorkEntries();
+    if (name === 'overview' && CU?.role === 'boss') {
+      loadOverview();
+      loadLeads();
+    }
   }
+  try { history.replaceState(null, '', '#sec-' + name); } catch (_) {}
 }
+
+// Deep links from admin sub-pages: admin.html#sec-bookings or admin.html#sec-bookings:pending
+window.svHandleAdminHash = function () {
+  const raw = String(location.hash || '').replace(/^#/, '');
+  if (!raw) return;
+  const m = /^sec-([a-z0-9_-]+)(?::([a-z0-9_-]+))?$/i.exec(raw);
+  if (!m) return;
+  const name = m[1], filter = m[2];
+  if (!document.getElementById('sec-' + name)) return;
+  const bossOnly = ['leads', 'customers', 'profiles', 'fieldops', 'employees', 'salary'].includes(name);
+  if (bossOnly && CU?.role !== 'boss') { showSec('work', document.getElementById('navWork')); return; }
+  if (name === 'bookings' && filter) { ovOpenBookings(filter); return; }
+  showSec(name, null);
+};
+window.addEventListener('hashchange', () => { if (window.svHandleAdminHash) window.svHandleAdminHash(); });
 
 document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
 const ovEl = document.getElementById('sec-overview');
@@ -1666,8 +1792,15 @@ function applyOvCustom() {
   loadOverview();
 }
 function ovOpenBookings(filter) {
-  showSec('bookings', null);
+  showSec('bookings', null, { skipLoad: true });
   loadBookings(filter || 'all', null);
+}
+function ovOpenPayments() {
+  // Closest existing section with real payment records: My Work Entries (payment entries).
+  showSec('work', null, { skipLoad: true });
+  const sel = document.getElementById('workFilterType');
+  if (sel) sel.value = 'payment';
+  loadWorkEntries();
 }
 
 async function loadOverview() {
@@ -3551,8 +3684,7 @@ async function c360ReloadSolar(){
 function c360OpenFullRecord(){if(_c360SelectedId)openCustomer360(_c360SelectedId);}
 function c360AddProperty(){if(_c360SelectedId)openAddPropertyModal(_c360SelectedId);}
 function c360GoBookings(){
-  const tab=[...document.querySelectorAll('.admin-sidebar .nav-link, .mob-tab')].find(el=>String(el.getAttribute('onclick')||'').includes("showSec('bookings'"));
-  showSec('bookings',tab||null);
+  showSec('bookings',null);
 }
 async function openCustomer360(id){_activeProfileUserId=Number(id);document.getElementById('c360Name').textContent='Loading...';document.getElementById('c360Meta').textContent='';for(const target of ['c360Overview','c360Properties','c360Bookings','c360Visits','c360Notes'])document.getElementById(target).replaceChildren();new bootstrap.Modal(document.getElementById('customer360Modal')).show();try{const d=await api('/api/users/profile/'+_activeProfileUserId);if(!d.profile)throw Error('Customer profile unavailable');const p=d.profile,c=p.customer||{},properties=p.properties||[],bookings=p.bookings||[],visits=p.visits||[],tickets=p.serviceTickets||[],notes=p.notes||[];document.getElementById('c360Name').textContent=c.name||'Customer';document.getElementById('c360Meta').textContent=`Customer #${c.id} · ${c.phone||''} · ${c.email||''}`;const overview=document.getElementById('c360Overview');for(const [label,value] of [['Role',String(c.role||'customer').toUpperCase()],['Region',c.state||'Not recorded'],['Properties',properties.length],['Site audits',bookings.length],['Service requests',tickets.length],['Installed capacity',p.solarSystem?.capacity_kw==null?'Not recorded':p.solarSystem.capacity_kw+' kW']])overview.append(svNode('p','small',label+': '+value));
  for(const record of properties)svRecordCard(document.getElementById('c360Properties'),record.property_name,[record.property_type,record.address,`${record.city||''} ${record.pincode||''}`,'Consumer: '+(record.consumer_no||'Not recorded'),'Roof: '+(record.roof_area_sqft??'Not recorded')+' sqft']);

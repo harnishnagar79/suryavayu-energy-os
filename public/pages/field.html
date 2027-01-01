@@ -103,8 +103,12 @@
     color: #ffffff;
   }
 </style>
+<link href="../css/admin-v4.css" rel="stylesheet"/>
+<script>try{if(localStorage.getItem('svAdminTheme')==='dark')document.documentElement.setAttribute('data-admin-theme','dark')}catch(e){}</script>
 </head>
-<body>
+<body class="sv-workspace-page sv-role-field" data-ws-kicker="Field operations" data-ws-title="Field Engineer Workspace" data-ws-desc="See today's site visits, inspection reports and expense claims.">
+<div class="sv-shell">
+<aside class="admin-sidebar admin-sb d-none d-lg-flex" id="adminSidebar" data-admin-sidebar aria-label="Admin navigation"></aside>
 
 <!-- TOP APP HEADER -->
 <header class="fops-header">
@@ -140,7 +144,11 @@
   </div>
 </header>
 
-<main class="container py-3">
+<main class="sv-workspace-main">
+<div class="sv-workspace-top">
+  <div class="sv-ws-title"><span class="sv-kicker"><i class="bi bi-person-workspace"></i>Field operations</span><h1>Field Engineer Workspace</h1><p class="sv-workspace-sub">See today's site visits, inspection reports and expense claims.</p></div>
+  <div class="sv-workspace-actions"><button type="button" class="admin-theme-toggle" id="adminThemeToggle" title="Switch light / dark" aria-label="Switch light / dark"><i class="bi bi-moon-stars-fill"></i></button></div>
+</div>
 
   <!-- KPI SUMMARY ROW -->
   <div class="row g-2 mb-3">
@@ -256,6 +264,7 @@
 
   </div>
 </main>
+</div>
 
 <!-- MODAL: Technical Inspection Observed Checklist -->
 <div class="modal fade" id="inspectionModal" tabindex="-1">
@@ -441,6 +450,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/main.js"></script>
+<script src="../js/admin-sidebar.js"></script>
 <script src="../js/role-workspace.js"></script>
 <script>
 // ============================================

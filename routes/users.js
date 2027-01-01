@@ -321,7 +321,7 @@ router.get('/overview', requireBoss, async (req, res) => {
     }
     const totalSavings = Number((totalUnits * billRate).toFixed(2));
     const devices = await rows('SELECT id,connection_status,mode FROM iot_devices');
-    const systemsOnline = devices.filter(d => d.connection_status === 'online').length;
+    const systemsOnline = devices.filter(d => ['online', 'connected'].includes(d.connection_status)).length;
     const devicesTotal = devices.length;
     const alerts = await rows(
       `SELECT pa.id,pa.performance_pct,pa.status,pa.created_at,pa.message,u.name AS customer_name,ss.capacity_kw

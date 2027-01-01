@@ -21,7 +21,10 @@ const ROLE_DEFAULTS = {
   sales_executive: ['leads', 'customers'],
   service_technician: ['bookings', 'service', 'monitor', 'customers'],
   accountant: ['payments', 'subsidy'],
-  subsidy_officer: ['subsidy', 'customers']
+  subsidy_officer: ['subsidy', 'customers'],
+  hr: ['overview', 'staff', 'customers'],
+  solar_monitor: ['monitor', 'customers'],
+  general_employee: ['bookings', 'field', 'customers']
 };
 const ROLES = [
   { key: 'field_engineer', label: 'Field Engineer', page: 'field.html' },
@@ -29,7 +32,10 @@ const ROLES = [
   { key: 'service_technician', label: 'Service Technician', page: 'technician.html' },
   { key: 'operations_manager', label: 'Operations Manager', page: 'operations.html' },
   { key: 'accountant', label: 'Accountant & Finance', page: 'accounting.html' },
-  { key: 'subsidy_officer', label: 'Subsidy Officer', page: 'subsidy-manage.html' }
+  { key: 'subsidy_officer', label: 'Subsidy Officer', page: 'subsidy-manage.html' },
+  { key: 'hr', label: 'HR', page: 'operations.html' },
+  { key: 'solar_monitor', label: 'Solar Monitor', page: 'iot.html' },
+  { key: 'general_employee', label: 'General Employee', page: 'field.html' }
 ];
 const ROLE_PAGE = Object.fromEntries(ROLES.map(r => [r.key, r.page]));
 const ROLE_LABEL = Object.fromEntries(ROLES.map(r => [r.key, r.label]));
@@ -37,6 +43,9 @@ const SUBSIDY_DEFAULTS = { r1: 30000, r2: 60000, r3: 78000, scheme: 'PM Surya Gh
 
 function roleFromDesignation(designation) {
   const d = String(designation || '').toLowerCase();
+  if (d.includes('human resource') || /\bhr\b/.test(d)) return 'hr';
+  if (d.includes('solar monitor') || d.includes('monitoring')) return 'solar_monitor';
+  if (d.includes('general employee')) return 'general_employee';
   if (d.includes('subsidy')) return 'subsidy_officer';
   if (d.includes('sales')) return 'sales_executive';
   if (d.includes('service') || d.includes('technician')) return 'service_technician';

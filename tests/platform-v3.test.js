@@ -180,6 +180,7 @@ test('Platform v3: subsidy OTP/apply, rates + alert, languages, permissions, per
       let sr = await anon.call('/api/site-settings');
       assert.equal(sr.status, 200); assert.equal(sr.data.settings.company_name, 'SuryaVayu');
       assert.equal(sr.data.settings.per_kw_price, '62000'); assert.equal(sr.data.settings.hero_image, 'img/home-hero.jpg');
+      assert.equal(sr.data.settings.admin_theme, 'light', 'admin theme defaults to light');
       assert.match(String(sr.headers.get('cache-control') || ''), /max-age=60/, 'public settings cached briefly');
       // Anonymous, staff and customer cannot read or write admin settings.
       assert.equal((await anon.call('/api/site-settings/admin')).status, 401);
@@ -207,6 +208,13 @@ test('Platform v3: subsidy OTP/apply, rates + alert, languages, permissions, per
       assert.equal((await boss.call('/api/site-settings/admin', 'PUT', { key: 'email', value: 'not-an-email' })).status, 400);
       assert.equal((await boss.call('/api/site-settings/admin', 'PUT', { key: 'unknown_key', value: 'x' })).status, 400);
       // Reset restores seeded default.
+      sr =       // Admin theme default: boss can save dark, public admin pages read it, invalid values reject.
+      sr = await boss.call('/api/site-settings/admin', 'PUT', { key: 'admin_theme', value: 'dark' });
+      assert.equal(sr.status, 200, JSON.stringify(sr.data)); assert.equal(sr.data.settings.admin_theme, 'dark');
+      sr = await anon.call('/api/site-settings'); assert.equal(sr.data.settings.admin_theme, 'dark');
+      assert.equal((await boss.call('/api/site-settings/admin', 'PUT', { key: 'admin_theme', value: 'neon' })).status, 400);
+      sr = await boss.call('/api/site-settings/admin/reset', 'POST', { key: 'admin_theme' });
+      assert.equal(sr.status, 200); assert.equal(sr.data.settings.admin_theme, 'light');
       sr = await boss.call('/api/site-settings/admin/reset', 'POST', { key: 'company_name' });
       assert.equal(sr.status, 200); assert.equal(sr.data.settings.company_name, 'SuryaVayu');
       await boss.call('/api/site-settings/admin/reset', 'POST', { key: 'hero_heading' });

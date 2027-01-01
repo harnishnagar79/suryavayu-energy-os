@@ -10,13 +10,16 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const stat = (label, id, value, sub = '') => `<div class="col-6 col-lg-3"><div class="sv3-stat"><div class="lbl">${label}</div><div class="val" id="${id}">${value}</div>${sub ? `<div class="small text-muted">${sub}</div>` : ''}</div></div>`;
   const card = (title, body, link = '') => `<div class="sv3-app-card mb-3"><div class="d-flex justify-content-between align-items-center gap-2 mb-2"><h2 class="sv-num fs-5 mb-0">${title}</h2>${link}</div>${body}</div>`;
-  const empty = t => `<div class="small text-muted">${t}</div>`;
+  const empty = t => `<div class="sv-empty"><i class="bi bi-inbox"></i><span>${t}</span></div>`;
   const panel = document.createElement('div');
   panel.id = 'roleV3Panel';
-  panel.className = 'container py-3';
-  const host = document.querySelector('main') || document.querySelector('.container-fluid');
-  if (host) host.parentNode.insertBefore(panel, host); else document.body.prepend(panel);
-  panel.innerHTML = '<div class="text-muted small py-3">Loading your workspace…</div>';
+  panel.className = 'role-v3-panel';
+  const host = document.querySelector('.sv-workspace-main') || document.querySelector('main') || document.querySelector('.container-fluid');
+  if (host) {
+    const head = host.querySelector('.sv-workspace-top');
+    host.insertBefore(panel, head ? head.nextSibling : host.firstChild);
+  } else document.body.prepend(panel);
+  panel.innerHTML = '<div class="sv-empty py-3"><span class="spinner-border spinner-border-sm me-2"></span>Loading your workspace…</div>';
 
   async function load() {
     let d;
