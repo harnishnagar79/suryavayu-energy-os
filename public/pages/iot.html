@@ -77,7 +77,7 @@
 .iot-table td,.iot-table th{white-space:nowrap}
 .iot-table td:nth-child(2),.iot-table td:nth-child(3){white-space:normal;min-width:140px}
 @media(max-width:575px){.iot-shell{padding-left:10px!important;padding-right:10px!important}.iot-monitor canvas{max-height:140px!important;height:140px!important}.iot-metric-num,#mVoltage,#mCurrent,#mPower,#mEnergy,#mState,#mLastSeen{font-size:.88rem!important}}
-</style><link href="../css/admin-v4.css" rel="stylesheet"/><script>try{if(localStorage.getItem('svAdminTheme')==='dark')document.documentElement.setAttribute('data-admin-theme','dark')}catch(e){}</script></head>
+</style><link href="../css/admin-v4.css" rel="stylesheet"/><link href="../css/redesign-v6.css" rel="stylesheet"/><script>try{if(localStorage.getItem('svAdminTheme')==='dark')document.documentElement.setAttribute('data-admin-theme','dark')}catch(e){}</script></head>
 <body class="sv-workspace-page sv-role-monitor" data-ws-kicker="IoT Monitoring" data-ws-title="Solar Panel Monitor" data-ws-desc="Live voltage, current, power and energy readings for solar devices.">
 <div class="sv-shell">
 <aside class="admin-sidebar admin-sb d-none d-lg-flex" id="adminSidebar" data-admin-sidebar aria-label="Admin navigation"></aside>
@@ -705,5 +705,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 });
 </script>
+<script src="../js/v6-workspace.js"></script>
 </body>
 </html>

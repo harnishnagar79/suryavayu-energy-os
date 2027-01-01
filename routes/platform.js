@@ -402,5 +402,25 @@ router.get('/workspace', requireStaff, async (req, res) => {
   } catch (e) { error(res, e, 'workspace'); }
 });
 
+// Free MyMemory auto-translate for the Languages page. Turns an English word into the picked language.
+router.get('/admin/translate', requireBoss, async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().slice(0, 200);
+    const to = String(req.query.to || '').trim().toLowerCase();
+    if (!q) return res.status(400).json({ error: 'Enter a word to translate' });
+    if (to === 'en' || !/^[a-z]{2,5}$/.test(to)) return res.status(400).json({ error: 'Pick a non-English language code' });
+    const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + encodeURIComponent('en|' + to);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const r = await fetch(url, { signal: controller.signal });
+      const data = await r.json();
+      const text = data && data.responseData && data.responseData.translatedText ? String(data.responseData.translatedText).trim() : '';
+      if (!text) return res.status(502).json({ error: 'MyMemory returned no translation' });
+      return res.json({ success: true, text });
+    } finally { clearTimeout(timer); }
+  } catch (e) { return res.status(502).json({ error: 'Could not reach MyMemory' }); }
+});
+
 module.exports = router;
 module.exports.stageLabel = stageLabel;

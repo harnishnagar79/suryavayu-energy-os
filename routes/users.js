@@ -189,6 +189,24 @@ router.get('/profile/:id', requireBoss, async (req, res) => {
   }
 });
 
+// ── PUT /api/users/profile/:id ────────────────
+// Boss edits basic customer details from the merged Customers page.
+router.put('/profile/:id', requireBoss, async (req, res) => {
+  const scope = require('../services/customer-scope');
+  try {
+    const customerId = scope.id(req.params.id, 'customer');
+    const name = scope.text(req.body.name, 'name', 100);
+    const phone = scope.text(req.body.phone, 'phone', 20);
+    const email = req.body.email === undefined || req.body.email === null || req.body.email === '' ? null : scope.text(req.body.email, 'email', 150);
+    const state = req.body.state === undefined || req.body.state === null || req.body.state === '' ? null : scope.text(req.body.state, 'state', 100);
+    if (!/^[6-9]\d{9}$/.test(phone)) scope.fail('Enter a valid 10-digit mobile number');
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) scope.fail('Enter a valid email address');
+    const [out] = await db.query("UPDATE users SET name=?,phone=?,email=?,state=? WHERE id=? AND role='customer'", [name, phone, email, state, customerId]);
+    if (!out.affectedRows) scope.fail('Customer not found', 404);
+    res.json({ success: true, message: 'Customer details saved' });
+  } catch (e) { scope.respond(res, e, 'customer_update'); }
+});
+
 // ── POST /api/users/profile/:id/notes ─────────
 // Add internal note to Customer 360 profile
 router.post('/profile/:id/notes',requireBoss,async(req,res)=>{
