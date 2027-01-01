@@ -126,6 +126,7 @@ async function clearDemoTx(c) {
   await del(c, 'inventory_transactions', `item_id IN (${II}) OR project_id IN (${PR}) OR notes LIKE '[DEMO]%'`);
   await del(c, 'inventory_items', `is_demo=TRUE OR sku LIKE 'DEMO-%' OR sku LIKE 'DEMOV3-%'`);
   await del(c, 'projects', `is_demo=TRUE OR customer_id IN (${U})`);
+  await del(c, 'quotation_items', `quotation_id IN (SELECT id FROM quotations WHERE customer_id IN (${U}) OR quotation_no LIKE 'DEMO-%' OR notes LIKE '[DEMO]%')`);
   await del(c, 'quotations', `customer_id IN (${U}) OR quotation_no LIKE 'DEMO-%' OR notes LIKE '[DEMO]%'`);
   await del(c, 'iot_telemetry_logs', `device_id LIKE 'SV_DEMO_%' OR device_id IN (${D})`);
   await del(c, 'solar_readings', `is_demo=TRUE OR device_id LIKE 'SV_DEMO_%' OR solar_system_id IN (${SS})`);
@@ -358,7 +359,7 @@ async function seedDemo() {
         followup_recommendation: vStatus === 'cancelled' ? 'Customer postponed the audit' : 'Proceed with proposal',
         customer_acknowledged: vStatus === 'completed' ? 1 : 0, is_demo: 1
       }, counts);
-      visits.push({ id, x, eng: b.eng, visitDate: spec.offset });
+      visits.push({ id, x, eng: b.eng, visitDate: spec.offset, bookingId: b.id, status: vStatus });
     }
     // One petrol/travel expense per visit (50 rows): all visits get distance, km rate and petrol cost.
     const fuelStatus = i => (i === 0 ? 'pending' : (i === 1 || i === 10 ? 'approved' : (i % 17 === 0 ? 'rejected' : (i % 5 === 0 || i % 7 === 0 ? 'pending' : 'approved'))));
@@ -557,7 +558,7 @@ async function seedDemo() {
       }, counts);
     }
 
-    // 8 quotations across draft, sent, accepted, rejected (if the quotation table exists).
+    // 8 quotations across draft, sent, accepted, rejected, linked to field visits with line items.
     const quoteStatuses = ['draft', 'draft', 'sent', 'sent', 'accepted', 'accepted', 'rejected', 'rejected'];
     for (let i = 0; i < 8; i++) {
       const x = customers[i], kw = x.capacity;
@@ -566,16 +567,35 @@ async function seedDemo() {
       const net = gross - subsidy;
       const units = Math.round(kw * 4.2 * 365);
       const savings = Math.round(units * 8);
-      await put(c, 'quotations', {
+      const panelCount = Math.max(2, Math.ceil(kw * 1000 / 550));
+      const visit = visits.find(v => v.x.userId === x.userId && v.status !== 'cancelled') || null;
+      const status = quoteStatuses[i];
+      const line1 = Math.round(gross * 0.55), line2 = Math.round(gross * 0.20), line3 = gross - line1 - line2;
+      const quoteItems = [
+        { item_name: `Solar PV modules ${panelCount} x 550W DCR`, description: '[DEMO] Mono PERC half-cut DCR approved modules', quantity: panelCount, unit: 'Nos', unit_price: Number((line1 / panelCount).toFixed(2)), line_total: line1 },
+        { item_name: 'Grid-tied string inverter (IP65)', description: '[DEMO] String inverter with 5-year warranty', quantity: 1, unit: 'Nos', unit_price: line2, line_total: line2 },
+        { item_name: 'Mounting structure, BOS & installation', description: '[DEMO] Galvanised structure, cabling, ACDB/DCDB, installation and commissioning', quantity: 1, unit: 'Set', unit_price: line3, line_total: line3 }
+      ];
+      const quoteId = await put(c, 'quotations', {
         quotation_no: `DEMO-QT-${String(i + 1).padStart(3, '0')}`, customer_id: x.userId, property_id: x.propertyId,
-        booking_id: bookings[i]?.id || null, system_size_kw: kw, panel_count: Math.max(2, Math.ceil(kw * 1000 / 550)),
+        booking_id: visit ? visit.bookingId : (bookings[i]?.id || null), field_visit_id: visit ? visit.id : null,
+        created_by: staff.sales1.userId, created_by_name: staff.sales1.name,
+        system_size_kw: kw, panel_count: panelCount,
         gross_amount: gross, subsidy_amount: subsidy, net_payable: net,
+        subtotal: gross, discount_amount: 0, gst_percent: 0, gst_amount: 0, total_amount: gross,
         estimated_annual_units_kwh: units, estimated_annual_savings: savings,
         payback_years: Number((net / Math.max(1, savings)).toFixed(1)),
-        status: quoteStatuses[i], valid_until: dayOf(today, 15 + i),
+        status, valid_until: dayOf(today, 15 + i),
         notes: `[DEMO] Quotation for ${x.name}, ${kw} kW at ${x.area.name}.`,
-        created_at: tsOf(today, -(i + 1), '13:00:00')
+        sent_at: status === 'draft' ? null : tsOf(today, -(i + 1), '14:00:00'),
+        responded_at: ['accepted', 'rejected'].includes(status) ? tsOf(today, -(i + 1) + 1, '11:00:00') : null,
+        emi_months: status === 'accepted' ? 12 : null,
+        emi_monthly: status === 'accepted' ? Number((net / 12).toFixed(2)) : null,
+        created_at: tsOf(today, -(i + 1), '13:00:00'), is_demo: 1
       }, counts);
+      for (let k = 0; k < quoteItems.length; k++) {
+        await put(c, 'quotation_items', { quotation_id: quoteId, sort_order: k + 1, ...quoteItems[k], is_demo: 1 }, counts);
+      }
     }
 
     // 8 AMC contracts with visits due soon so technician workspace shows AMC due.
@@ -660,8 +680,19 @@ async function seedDemo() {
   };
 }
 
+// Startup-safe demo seed: cheap check first; seeds only when the full demo set is absent.
+// Never duplicates rows on restart because seedDemo() clears old demo rows inside one transaction.
+async function ensureDemoData() {
+  const [[c]] = await db.query("SELECT COUNT(*) n FROM users WHERE phone LIKE '90001%' AND email LIKE '%@demo.suryavayu.in' AND role='customer' AND is_demo=TRUE");
+  const [[e]] = await db.query("SELECT COUNT(*) n FROM employees WHERE phone LIKE '90001%' AND email LIKE '%@demo.suryavayu.in' AND is_demo=TRUE");
+  const customers = Number(c && c.n || 0), staff = Number(e && e.n || 0);
+  if (customers >= 60 && staff >= 12) return { seeded: false, skipped: true, customers, staff };
+  const out = await seedDemo();
+  return { seeded: true, skipped: false, customers: 60, staff: 12, today: out.today, counts: out.counts };
+}
+
 module.exports = {
-  seedDemo, cleanDemo, clearDemoTx,
+  seedDemo, cleanDemo, clearDemoTx, ensureDemoData,
   DEMO_STAFF: STAFF, DEMO_CUSTOMERS: CUSTOMERS,
   DEMO_STAFF_PASSWORD, DEMO_CUSTOMER_PASSWORD, DEMO_EMAIL_DOMAIN, DEMO_PHONE_PREFIX
 };

@@ -6,6 +6,7 @@ function areaForRequest(method, path) {
   if (!p || p.startsWith('auth/') || p.startsWith('notifications') || p === 'users/me') return null;
   if (p === 'employees/directory') return null;
   if (p.startsWith('platform/')) return null;
+  if (p.startsWith('quotes')) return null; // route enforces Sales / Boss / own-customer rules itself
   if (p.startsWith('employees')) return 'staff';
   if (p.startsWith('users/overview') || p.startsWith('users/stats')) return 'overview';
   if (p.startsWith('users')) return 'customers';

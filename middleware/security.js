@@ -29,7 +29,9 @@ function validateBody(req,res,next) {
       // Platform v3 needs a bounded string list for permissions and a flat string map for translated words.
       const plainList = key === 'permissions' && Array.isArray(value) && value.length <= 50 && value.every(v => typeof v === 'string' && v.length <= 80);
       const flatWords = key === 'words' && !Array.isArray(value) && Object.keys(value).length <= 300 && Object.entries(value).every(([k, v]) => /^[A-Za-z0-9_.-]{1,80}$/.test(k) && typeof v === 'string' && v.length <= 500 && !v.includes('\0'));
-      if (!plainList && !flatWords) return res.status(400).json({error:'Fields must be plain values'});
+      // Quotation line items: bounded flat rows accepted only on /api/quotes routes.
+      const quoteItems = key === 'items' && /^\/api\/quotes(\/|$)/.test(String(req.originalUrl || '').split('?')[0]) && Array.isArray(value) && value.length <= 50 && value.every(v => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length <= 8 && Object.entries(v).every(([k, val]) => ['item_name','name','description','quantity','unit','unit_price','line_total','sort_order'].includes(k) && (val === null || typeof val === 'string' || typeof val === 'number')));
+      if (!plainList && !flatWords && !quoteItems) return res.status(400).json({error:'Fields must be plain values'});
       continue;
     }
     if (typeof value === 'string' && (value.length > 10000 || value.includes('\0'))) return res.status(400).json({error:'Field too long or invalid'});

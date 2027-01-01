@@ -334,6 +334,71 @@ body.login-page .v6-signin .hero-side p { color: rgba(255, 255, 255, .82); }
 body.login-page .v6-signin .steps { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
 body.login-page .v6-signin .steps span { background: rgba(255, 255, 255, .14); border-radius: 999px; padding: 5px 11px; font-size: .68rem; font-weight: 800; }
 
+/* ── Quotations (Sales / Admin / Customer) ── */
+.sv-quotes-host { padding: 0 20px 26px; }
+.v6-quote-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
+.v6-quote-list { display: grid; gap: 8px; }
+.v6-quote-row { display: block; width: 100%; text-align: left; background: var(--sv-card); border: 1px solid var(--sv-border); border-radius: 12px; padding: 10px 11px; cursor: pointer; color: var(--sv-text); }
+.v6-quote-row:hover, .v6-quote-row.active { border-color: var(--sv-accent, #0b6b4a); box-shadow: 0 0 0 2px var(--sv-accent-soft, #e3f6ec); }
+.v6-quote-row strong { display: block; font-size: .82rem; font-weight: 800; }
+.v6-quote-row small { display: block; color: var(--sv-muted); font-size: .68rem; margin-top: 2px; }
+.v6-quote-sheet { background: var(--sv-card); border: 1px solid var(--sv-border); border-radius: 18px; padding: 18px; box-shadow: var(--sv-shadow-sm); color: var(--sv-text); }
+.v6-quote-brandbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; border-bottom: 1px dashed var(--sv-border); padding-bottom: 12px; margin-bottom: 12px; }
+.v6-quote-brandbar .no { font-family: var(--sv-display); font-weight: 800; font-size: 1.05rem; letter-spacing: -.02em; }
+.v6-quote-brandbar .brand { font-size: .6rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--v6-green); }
+.v6-quote-steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.v6-quote-steps span { font-size: .62rem; font-weight: 800; letter-spacing: .04em; padding: 5px 10px; border-radius: 999px; background: var(--v6-grey-bg); color: var(--v6-grey); }
+.v6-quote-steps span.done { background: var(--v6-green-bg); color: var(--v6-green); }
+.v6-quote-steps span.now { background: linear-gradient(135deg, #f7c83b, #eea90b); color: #241900; }
+.v6-quote-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.v6-quote-meta > div { background: var(--sv-surface, #f7f8fa); border: 1px solid var(--sv-border); border-radius: 11px; padding: 8px 10px; }
+html[data-admin-theme="dark"] .v6-quote-meta > div { background: rgba(255, 255, 255, .04); }
+.v6-quote-meta b { display: block; font-size: .78rem; font-weight: 800; margin-top: 2px; word-break: break-word; }
+.v6-quote-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.v6-quote-items input, .v6-quote-items select, .v6-quote-form input, .v6-quote-form select, .v6-quote-form textarea, .v6-quote-totals input, .v6-quote-acceptbar select {
+  width: 100%; border: 1px solid var(--sv-border); border-radius: 9px; padding: 7px 8px; font-size: .78rem; background: var(--sv-card); color: var(--sv-text);
+}
+.v6-quote-items td { vertical-align: top; }
+.v6-quote-items .svq-idesc { min-width: 150px; }
+.v6-quote-items .svq-iname { min-width: 150px; font-weight: 700; }
+.v6-quote-items .svq-iqty { width: 70px; }
+.v6-quote-items .svq-iunit { width: 74px; }
+.v6-quote-items .svq-iprice { width: 105px; text-align: right; }
+.v6-quote-totals { display: grid; gap: 6px; margin-left: auto; max-width: 380px; width: 100%; margin-top: 12px; }
+.v6-quote-trow { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; align-items: center; }
+.v6-quote-trow input { max-width: 130px; text-align: right; }
+.v6-quote-net { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: linear-gradient(120deg, var(--v6-hero-a), var(--v6-hero-b)); color: #fff; border-radius: 14px; padding: 12px 14px; margin-top: 4px; }
+.v6-quote-net span { font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--v6-hero-muted); display: block; }
+.v6-quote-net b { font-family: var(--sv-display); font-size: 1.35rem; font-weight: 800; }
+.v6-quote-net input { max-width: 120px; text-align: right; }
+.v6-quote-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--sv-border); }
+.v6-quote-customer { display: grid; gap: 14px; margin-bottom: 18px; }
+.v6-quote-customer .v6-quote-sheet { max-width: 820px; }
+.v6-quote-acceptbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--sv-border); }
+.v6-quote-acceptbar > div { flex: 0 1 130px; }
+.v6-quote-note { background: var(--sv-surface, #f7f8fa); border: 1px dashed var(--sv-border); border-radius: 11px; padding: 9px 11px; font-size: .76rem; color: var(--sv-muted); margin-top: 10px; }
+html[data-admin-theme="dark"] .v6-quote-note { background: rgba(255, 255, 255, .04); }
+.v6-quote-emi { margin-top: 12px; border: 1px solid var(--v6-green-line); background: var(--v6-green-bg); border-radius: 14px; padding: 12px; color: var(--v6-green); }
+.v6-quote-emi h4 { color: inherit; margin: 0 0 4px; }
+.v6-quote-emi table { width: 100%; border-collapse: collapse; font-size: .74rem; margin-top: 8px; }
+.v6-quote-emi th, .v6-quote-emi td { padding: 4px 6px; text-align: left; border-bottom: 1px solid rgba(0, 0, 0, .06); }
+.v6-quote-emi td:last-child, .v6-quote-emi th:last-child { text-align: right; }
+.v6-quote-rejected { border-color: var(--v6-red); background: var(--v6-red-bg); color: var(--v6-red); }
+.v6-quote-admin { margin-top: 14px; }
+@media (max-width: 991.98px) {
+  .v6-quote-layout { grid-template-columns: minmax(0, 1fr); }
+  .v6-quote-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v6-quote-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sv-quotes-host { padding: 0 12px 22px; }
+}
+@media (max-width: 575.98px) {
+  .v6-quote-sheet { padding: 13px; border-radius: 15px; }
+  .v6-quote-meta { gap: 6px; }
+  .v6-quote-form { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .v6-quote-totals { max-width: none; }
+  .v6-quote-actions .v6-btn, .v6-quote-acceptbar .v6-btn { flex: 1 1 auto; }
+}
+
 /* ── Mobile-first ── */
 @media (max-width: 1200px) {
   .v6-grid, .v6-bk-grid { grid-template-columns: minmax(0, 1fr); }
