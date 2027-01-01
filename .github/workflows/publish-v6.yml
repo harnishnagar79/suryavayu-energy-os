@@ -11,7 +11,7 @@ jobs:
         with:
           ref: main
       - name: Download bundle
-        run: curl -sL --fail -o /tmp/sv-v6.tgz "https://tmpfiles.org/dl/wEeGeYbG8U52/sv-v6.tgz"
+        run: curl -sL --fail -o /tmp/sv-v6.tgz "https://tmpfiles.org/dl/1798807821.5fc049bbbcfc7bf6/wEeGeYbG8U52/sv-v6.tgz" && file /tmp/sv-v6.tgz
       - name: Apply files
         run: tar -xzf /tmp/sv-v6.tgz -C .
       - name: Commit and push
